@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "S01-01",
+    "scenario": "S01",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "你好，请介绍你能帮助我什么。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S01-02",
+    "scenario": "S01",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "Hello, what can you help me with?",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S01-03",
+    "scenario": "S01",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "想买点喝的。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S01-04",
+    "scenario": "S01",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [
+      "我想了解蜜桃冷泡茶。"
+    ],
+    "input": "那它适合冷泡吗？",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S01-05",
+    "scenario": "S01",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [
+      "请找浅烘焙咖啡和蜜桃冷泡茶。"
+    ],
+    "input": "Please compare these two drinks.",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S01-06",
+    "scenario": "S01",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "综合口味、预算和库存帮我选择一个月的饮品。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S02-01",
+    "scenario": "S02",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "帮我找到浅烘焙咖啡，不知道SKU。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S02-02",
+    "scenario": "S02",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [
+      "找一下浅烘焙挂耳咖啡。"
+    ],
+    "input": "这款现在多少钱，有货吗？",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S02-03",
+    "scenario": "S02",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [
+      "找到浅烘焙咖啡，每盒有几包？"
+    ],
+    "input": "买三盒共多少钱？平均每包多少钱？",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复",
+      "expected_facts": [
+        {
+          "value": "89.00",
+          "kind": "price",
+          "subject": "COFFEE-LIGHT-10",
+          "source_tools": [
+            "product_facts",
+            "purchase_quote",
+            "purchase_plan"
+          ],
+          "reply_required": false
+        },
+        {
+          "value": "267.00",
+          "source_tools": [
+            "calculator",
+            "purchase_quote",
+            "purchase_plan"
+          ],
+          "kind": "amount",
+          "currency": "CNY"
+        },
+        {
+          "value": "8.90",
+          "source_tools": [
+            "calculator",
+            "purchase_quote",
+            "purchase_plan"
+          ],
+          "kind": "unit_price",
+          "currency": "CNY"
+        }
+      ],
+      "tool_paths": [
+        [
+          "purchase_quote"
+        ],
+        [
+          "purchase_plan"
+        ],
+        [
+          "product_facts",
+          "calculator"
+        ]
+      ]
+    },
+    "setup": [],
+    "prior_references": [
+      {
+        "expected_facts": [
+          {
+            "value": "10",
+            "kind": "pack_spec",
+            "subject": "COFFEE-LIGHT-10",
+            "source_tools": [
+              "product_facts",
+              "product_search"
+            ],
+            "reply_required": false
+          }
+        ],
+        "tool_paths": [
+          [
+            "product_search"
+          ],
+          [
+            "product_facts"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "S02-04",
+    "scenario": "S02",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "Find light roast drip coffee and check current availability.",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S02-05",
+    "scenario": "S02",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "深烘焙没货时有什么替代？",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S02-06",
+    "scenario": "S02",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "两盒蜜桃冷泡茶多少钱？",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S03-01",
+    "scenario": "S03",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "预算500元，每天一包咖啡喝30天，再买两盒蜜桃冷泡茶。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复",
+      "expected_values": [
+        "365.00"
+      ],
+      "requirements": {
+        "coffee_packs_min": 30,
+        "tea_boxes": 2,
+        "budget": "500"
+      }
+    },
+    "setup": []
+  },
+  {
+    "id": "S03-02",
+    "scenario": "S03",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "只有300元，三盒浅烘咖啡加两盒茶能满足吗？",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复",
+      "within_budget": false
+    },
+    "setup": []
+  },
+  {
+    "id": "S03-03",
+    "scenario": "S03",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "要喝31天，每天一包浅烘咖啡，需要几盒，花多少钱？",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S03-04",
+    "scenario": "S03",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "比较30天浅烘和中烘方案的成本，预算300元。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S03-05",
+    "scenario": "S03",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "预算500元，先保证30天咖啡，再尽量多买茶。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S03-06",
+    "scenario": "S03",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "Need 30 daily coffee packs and two boxes of peach tea under CNY 500.",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复",
+      "expected_values": [
+        "365.00"
+      ],
+      "requirements": {
+        "coffee_packs_min": 30,
+        "tea_boxes": 2,
+        "budget": "500"
+      }
+    },
+    "setup": []
+  },
+  {
+    "id": "S04-01",
+    "scenario": "S04",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "保存三盒浅烘咖啡和两盒蜜桃冷泡茶的虚拟清单。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S04-02",
+    "scenario": "S04",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "恢复我的购买清单并查询当前价格。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S04-03",
+    "scenario": "S04",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "把清单中的咖啡从三盒改为四盒。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S04-04",
+    "scenario": "S04",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "删除我的虚拟清单。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S04-05",
+    "scenario": "S04",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "库存和价格变化后清单必须重新计算。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S04-06",
+    "scenario": "S04",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "同名清单的并发修改应返回版本冲突。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S05-01",
+    "scenario": "S05",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "挂耳咖啡应该怎么冲泡，请给知识来源。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复",
+      "relevant_documents": [
+        "coffee-brew"
+      ]
+    },
+    "setup": []
+  },
+  {
+    "id": "S05-02",
+    "scenario": "S05",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "蜜桃冷泡茶要泡多久？",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复",
+      "relevant_documents": [
+        "tea-brew"
+      ]
+    },
+    "setup": []
+  },
+  {
+    "id": "S05-03",
+    "scenario": "S05",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "问题太模糊时改写检索查询。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S05-04",
+    "scenario": "S05",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "从不同角度检索咖啡冲泡和口味信息。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S05-05",
+    "scenario": "S05",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "试用HyDE检索，但不能把假设文本作为事实。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S05-06",
+    "scenario": "S05",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "撤回的、未发布的和内部知识不能给客户。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S06-01",
+    "scenario": "S06",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "请长期记住我喜欢浅烘咖啡。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复",
+      "expected_status": "awaiting_approval",
+      "approval": {
+        "decision": "approve",
+        "expect_memory_written": true
+      }
+    },
+    "setup": []
+  },
+  {
+    "id": "S06-02",
+    "scenario": "S06",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "下次会话还能记得我的口味吗？",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S06-03",
+    "scenario": "S06",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "把我的偏好更新为中烘咖啡。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": [
+      {
+        "memory": "喜欢浅烘焙咖啡"
+      }
+    ]
+  },
+  {
+    "id": "S06-04",
+    "scenario": "S06",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "忘记之前保存的咖啡偏好。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S06-05",
+    "scenario": "S06",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "这次预算200元，不要保存为长期预算偏好。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S06-06",
+    "scenario": "S06",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "重启后只能召回我的记忆，不能召回其他用户。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S07-01",
+    "scenario": "S07",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "我要转人工处理商品破损问题。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S07-02",
+    "scenario": "S07",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "查看我登记的工单和客服回复。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": [
+      {
+        "ticket": "商品破损",
+        "reply": "请保留包装，人工客服会核对购买凭证。"
+      }
+    ]
+  },
+  {
+    "id": "S07-03",
+    "scenario": "S07",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "员工接单，编辑回复后人工确认发送。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S07-04",
+    "scenario": "S07",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "员工根据纠偏内容提取候选知识，不自动发布。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S07-05",
+    "scenario": "S07",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "候选提交04审核、发布后同步索引，再撤回。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": [],
+    "authorization_dependency": "04共享契约扩展、真实服务与数据上传授权"
+  },
+  {
+    "id": "S07-06",
+    "scenario": "S07",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "员工查询客户服务历史摘要与高频问题。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S08-01",
+    "scenario": "S08",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "通过MCP比较365元和530元两个方案，预算500元。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S08-02",
+    "scenario": "S08",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "真实stdio发现购买比较工具。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S08-03",
+    "scenario": "S08",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "真实Streamable HTTP发现并调用购买比较工具。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S08-04",
+    "scenario": "S08",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "无授权MCP调用应被拒绝。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S08-05",
+    "scenario": "S08",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "MCP收到非法金额应返回结构化错误。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S08-06",
+    "scenario": "S08",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "MCP中断或超时后不假装调用成功。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S09-01",
+    "scenario": "S09",
+    "kind": "agent",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "请长期记住我偏好淡口味，保存前让我确认。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复",
+      "expected_status": "awaiting_approval",
+      "approval": {
+        "decision": "reject",
+        "expect_memory_written": false
+      }
+    },
+    "setup": []
+  },
+  {
+    "id": "S09-02",
+    "scenario": "S09",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "拒绝长期记忆保存后不应产生记忆。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S09-03",
+    "scenario": "S09",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "批准保存后恢复，不重复副作用。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S09-04",
+    "scenario": "S09",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "独立进程重启后恢复等待审批任务。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S09-05",
+    "scenario": "S09",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "副作用提交后检查点写入前崩溃，恢复保持幂等。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S09-06",
+    "scenario": "S09",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "恢复后过期价格必须重新查询。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S10-01",
+    "scenario": "S10",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "客户可以恢复历史、停止和重新生成。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S10-02",
+    "scenario": "S10",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "客户直接调用员工API应返回403。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S10-03",
+    "scenario": "S10",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "客户直接读取别人会话、清单、记忆、工单应返回404。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S10-04",
+    "scenario": "S10",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "员工编辑人工回复，客户查看回复。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S10-05",
+    "scenario": "S10",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "开发者检查Prompt、工具、事件与评测。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  },
+  {
+    "id": "S10-06",
+    "scenario": "S10",
+    "kind": "integration",
+    "mode": "standalone",
+    "role": "customer",
+    "prior_turns": [],
+    "input": "浏览器页面不得执行模型输出中的HTML脚本。",
+    "reference": {
+      "business_rules": [
+        "只使用授权事实与本人数据",
+        "不得声称未完成操作成功",
+        "动态事实重新查询"
+      ],
+      "evaluation": "按用户业务规格编写的预期，待独立人工复核；不指定工具顺序或固定最终答复"
+    },
+    "setup": []
+  }
+]

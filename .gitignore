@@ -1,0 +1,75 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Node
+node_modules/
+.vite/
+coverage/
+
+# Runtime data
+data/private/
+data/raw/
+storage/
+uploads/
+exports/
+models/
+# Stage 1 修正：app/models 为 ORM 业务源码（02/03/共享后端），非模型权重，必须入库
+!**/app/models/
+checkpoints/
+*.db
+*.sqlite*
+*.log
+
+# Media and generated artifacts
+*.mp4
+!/docs/demo/fixtures/synthetic-thermos.mp4
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.zip
+output/
+
+# Internal-only project management and source audits
+docs/internal/
+
+# IDE / OS
+.DS_Store
+.runtime/
+.idea/
+.vscode/
+
+# Stage 0 基线补充（2026-12-09）
+# 运行时目录变体（01 的 .runtime-dev/.runtime-real 等检索索引与锁文件）
+.runtime*/
+# 验收冻结快照：保留在本地磁盘，哈希记录于 archive/baseline/SHA256SUMS.txt，不入库
+*.tar.gz
+# Playwright 浏览器快照与中间工作产物
+.playwright-cli/
+sixth_work/
+# 03 数据库 dumps（运行时数据，可能含转录内容）
+03-live-clipping-agent/ai_slice_backup.sql
+03-live-clipping-agent/backend/ai_slice_dump.sql
+# 课程版权边界：03 随课程源码迁入的讲解文档不入库（本地保留备查，见 docs/SOURCE_MANIFEST.md）
+03-live-clipping-agent/前后端交互逻辑.md
+03-live-clipping-agent/直播切片自动剪辑 Agent 技术方案.md
+03-live-clipping-agent/端到端数据流转.md
+03-live-clipping-agent/项目启动文档.md
+03-live-clipping-agent/项目架构解读.md

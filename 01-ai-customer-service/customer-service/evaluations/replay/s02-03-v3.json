@@ -1,0 +1,198 @@
+{
+  "kind": "redacted_real_run_replay",
+  "source": "output/real-api-s02-03-v3.json",
+  "redacted": true,
+  "case_id": "S02-03",
+  "owner": "owner-redacted",
+  "session": "session-redacted",
+  "note": "用户已授权真实运行的脱敏回放；仅用于离线评分/完成保护回归，不是新的真实模型运行，也不构成整体验收通过。",
+  "turns": [
+    {
+      "task_id": "task-a",
+      "message": "找到浅烘焙咖啡，每盒有几包？",
+      "result": {
+        "status": "completed",
+        "reply": "已找到浅烘焙咖啡：**晨光浅烘焙挂耳咖啡**（SKU：COFFEE-LIGHT-10）\n\n- 每盒包数：**10 包/盒**（挂耳式，浅烘焙，花果香）\n- 当前价格：89.00 元/盒（CNY）\n- 可售库存：120 盒\n- 数据观测时间：2026-12-07 16:22（UTC）\n\n如需按预算或数量核算（例如整箱/多盒组合），告诉我目标盒数或预算即可。",
+        "complete": true,
+        "answer_kind": "business",
+        "citations": [],
+        "gaps": [],
+        "evidence": [
+          {
+            "data": {
+              "items": [
+                {
+                  "attributes": {
+                    "packs_per_box": 10,
+                    "roast": "light"
+                  },
+                  "category": "咖啡 coffee",
+                  "description": "浅烘焙 light roast，花果香，挂耳 drip coffee",
+                  "name": "晨光浅烘焙挂耳咖啡",
+                  "product_id": "coffee-light",
+                  "sku": "COFFEE-LIGHT-10",
+                  "source": "synthetic",
+                  "synthetic": true
+                },
+                {
+                  "attributes": {
+                    "packs_per_box": 10,
+                    "roast": "dark"
+                  },
+                  "category": "咖啡 coffee",
+                  "description": "深烘焙 dark roast，醇厚巧克力香",
+                  "name": "深烘焙挂耳咖啡",
+                  "product_id": "coffee-dark",
+                  "sku": "COFFEE-DARK-10",
+                  "source": "synthetic",
+                  "synthetic": true
+                },
+                {
+                  "attributes": {
+                    "packs_per_box": 10,
+                    "roast": "medium"
+                  },
+                  "category": "咖啡 coffee",
+                  "description": "中烘焙 medium roast，坚果香",
+                  "name": "中烘焙挂耳咖啡",
+                  "product_id": "coffee-medium",
+                  "sku": "COFFEE-MEDIUM-10",
+                  "source": "synthetic",
+                  "synthetic": true
+                }
+              ],
+              "source": "synthetic",
+              "synthetic": true
+            },
+            "id": "task-a:call_c2a5af54884c4b8cadc88117",
+            "observed_at": "2026-12-07T16:22:31.143847+00:00",
+            "tool": "product_search"
+          },
+          {
+            "data": {
+              "amount": "89.00",
+              "attributes": {
+                "packs_per_box": 10,
+                "roast": "light"
+              },
+              "available": 120,
+              "category": "咖啡 coffee",
+              "currency": "CNY",
+              "description": "浅烘焙 light roast，花果香，挂耳 drip coffee",
+              "name": "晨光浅烘焙挂耳咖啡",
+              "observed_at": "2026-12-07T16:22:32.762055+00:00",
+              "product_id": "coffee-light",
+              "sku": "COFFEE-LIGHT-10",
+              "source": "synthetic",
+              "synthetic": true
+            },
+            "id": "task-a:call_01873e283c104c04aeb30c67",
+            "observed_at": "2026-12-07T16:22:32.762084+00:00",
+            "tool": "product_facts"
+          }
+        ],
+        "metrics": {
+          "elapsed_ms": 16796,
+          "llm_calls": 4,
+          "tokens": 16839,
+          "tool_calls": 3
+        }
+      },
+      "tool_trace": [
+        "product_search",
+        "product_facts",
+        "finish"
+      ]
+    },
+    {
+      "task_id": "task-b",
+      "message": "买三盒共多少钱？平均每包多少钱？",
+      "result": {
+        "status": "completed",
+        "reply": "买 3 盒晨光浅烘焙挂耳咖啡（SKU：COFFEE-LIGHT-10）的核算结果：\n\n- 单价：89.00 元/盒\n- 3 盒合计：89.00 × 3 = **267.00 元**\n- 总包数：10 包/盒 × 3 盒 = 30 包\n- 平均每包：267.00 ÷ 30 = **8.90 元/包**\n\n说明：以上为商品金额小计，未包含运费、优惠券或税费；价格与库存为 2026-12-07 16:22（UTC）观测值（当时可售库存 120 盒），实际以结算时系统报价为准。\n\n需要我按预算核算最多可买几盒，或把该组合保存为虚拟清单吗？",
+        "complete": true,
+        "answer_kind": "business",
+        "citations": [],
+        "gaps": [],
+        "evidence": [
+          {
+            "data": {
+              "operands": [
+                "89.00",
+                "3"
+              ],
+              "operation": "multiply",
+              "result": "267",
+              "source": "decimal"
+            },
+            "id": "task-b:call_db13b792e9c447caadaebd46",
+            "observed_at": "2026-12-07T16:22:41.024717+00:00",
+            "tool": "calculator"
+          },
+          {
+            "data": {
+              "operands": [
+                "267.00",
+                "30"
+              ],
+              "operation": "divide",
+              "result": "8.9",
+              "source": "decimal"
+            },
+            "id": "task-b:call_47efddcbc85e42eb9f4505ca",
+            "observed_at": "2026-12-07T16:22:41.030644+00:00",
+            "tool": "calculator"
+          }
+        ],
+        "metrics": {
+          "elapsed_ms": 18642,
+          "llm_calls": 4,
+          "tokens": 18279,
+          "tool_calls": 4
+        }
+      },
+      "tool_trace": [
+        "calculator",
+        "calculator",
+        "finish",
+        "finish"
+      ]
+    }
+  ],
+  "final_score_v3": {
+    "id": "S02-03",
+    "status": "completed",
+    "execution_completed": true,
+    "passed": false,
+    "reasons": [
+      "fact_missing_in_evidence:8.90"
+    ],
+    "fact_checks": [
+      {
+        "value": "267.00",
+        "in_evidence": true,
+        "in_reply": true
+      },
+      {
+        "value": "8.90",
+        "in_evidence": false,
+        "in_reply": true
+      }
+    ],
+    "fact_failures": 1,
+    "citation_count": 0,
+    "citation_invalid": 0
+  },
+  "budget_v3": {
+    "api_calls_reserved": 8,
+    "estimated_tokens_reserved": 68605,
+    "max_api_calls": 15,
+    "max_estimated_tokens": 80000,
+    "requests": {
+      "attempted": 8,
+      "succeeded": 8,
+      "failed": 0
+    },
+    "note": "预留次数是保守预算分配，不等于实际计费；requests仅统计本脚本可见的外部调用"
+  }
+}

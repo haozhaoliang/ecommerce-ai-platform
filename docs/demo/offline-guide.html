@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电商 AI 平台 · 离线演示</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main>
+<header><div><p class="eyebrow">本机离线演示</p><h1>从切片到客服引用</h1>
+<p class="subtitle">使用启动终端给出的临时管理员登录 04、05、01 和 06。所有数据为本次演示的合成数据。</p></div></header>
+<section class="budget-panel" aria-label="演示步骤">
+  <h2>用同一条素材跑通业务流程</h2>
+  <ol id="steps">
+    <li><a href="/sample.mp4">下载合成 MP4</a>，从导航打开 <a data-project="03">03 直播切片</a>。在已完成的任务中点击「交付到素材中心」，搜索 <code id="sku"></code>，再通过「复用本任务已导出的 MP4 切片」选取下载文件。</li>
+    <li>在 <a data-project="05">05 素材中心</a> 的「运营素材治理」找到该 SKU。核对可下载的视频和待审核状态，批准素材，然后提交 04 知识待审。</li>
+    <li>在 <a data-project="04">04 数据中台</a> 打开「商品知识审核」，填写并通过正文，再点击发布。示例正文 <strong>这款合成演示保温杯的标注容量是 500 毫升。</strong></li>
+    <li>在 <a data-project="01">01 客服</a> 发起新会话，输入 <strong id="question"></strong>。展开最终引用，核对同一知识版本。回答为离线摘录。</li>
+    <li>在 <a data-project="06">06 销售考核</a> 用商品编码 <code id="product"></code> 生成 1 道商品知识题。检查待复核试卷和已保存来源。</li>
+  </ol>
+  <p id="status" role="status">正在加载本次会话的入口…</p>
+</section>
+<footer>关闭启动终端中的演示命令即可停止本次服务。</footer>
+</main>
+<script>
+(async () => {
+  const status = document.querySelector('#status');
+  try {
+    const response = await fetch('/api/demo', {cache: 'no-store'});
+    if (!response.ok) throw Error();
+    const {links, sku, product} = await response.json();
+    for (const link of document.querySelectorAll('[data-project]')) {
+      link.href = links[link.dataset.project];
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+    }
+    document.querySelector('#sku').textContent = sku;
+    document.querySelector('#product').textContent = product;
+    document.querySelector('#question').textContent = '请根据已发布知识说明 ' + sku + ' 的容量。';
+    status.textContent = '5 个演示入口已就绪。';
+  } catch {
+    status.textContent = '无法读取本次演示入口，请检查启动终端。';
+  }
+})();
+</script>
+</body>
+</html>

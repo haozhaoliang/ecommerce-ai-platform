@@ -1,0 +1,29 @@
+# 敏感配置（含 API Key，切勿提交）
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# 运行时数据（SQLite 数据库，本地自动生成）
+data.db
+
+# 编辑器 / 系统
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# 安全基线、运行凭据、检索快照与本地验收产物
+.baseline/
+.runtime/
+output/
+*.sqlite*
+*.db-*
+.pytest_cache/
+.playwright-cli/

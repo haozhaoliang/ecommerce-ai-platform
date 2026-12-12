@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>电商 AI 智能运营平台</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">E-COMMERCE AI PLATFORM</p>
+          <h1>电商 AI 智能运营平台</h1>
+          <p class="subtitle">八个独立业务项目，一个统一商品与 SKU 数据底座</p>
+        </div>
+        <button id="refresh">刷新真实状态</button>
+      </header>
+      <section class="summary">
+        <article><span id="online-count">0</span><small>在线服务</small></article>
+        <article><span>8</span><small>业务项目</small></article>
+        <article><span id="checked-at">未检查</span><small>最近检查</small></article>
+      </section>
+      <section class="sso-panel" aria-label="统一登录">
+        <h2>统一门户登录</h2>
+        <p>登录一次后，可直接进入02运营、05素材和06考核。</p>
+        <form id="sso-form">
+          <input id="sso-username" minlength="3" placeholder="用户名" required />
+          <input id="sso-password" minlength="6" type="password" placeholder="密码" required />
+          <button type="submit">登录并同步</button>
+          <button type="button" id="sso-register">注册账号</button>
+          <span id="sso-message" role="status"></span>
+        </form>
+      </section>
+      <section class="budget-panel" aria-label="业务就绪检查">
+        <h2>业务就绪检查</h2>
+        <p id="readiness-note">读取中…</p>
+        <ul id="readiness-list"></ul>
+      </section>
+      <section class="budget-panel" aria-label="预算与调用台账（只读汇聚）">
+        <h2>预算与调用台账（只读汇聚）</h2>
+        <p id="budget-note">读取中…</p>
+        <div id="budget-list"></div>
+      </section>
+      <section id="services" class="grid" aria-live="polite"></section>
+      <footer>未启动或未配置的服务会显示离线；门户不会伪造健康状态。</footer>
+    </main>
+    <script src="app.js?v=2"></script>
+  </body>
+</html>

@@ -1,0 +1,2 @@
+# Intel macOS 无 Rust 编译器时使用有预编译 wheel 的 bcrypt。
+bcrypt==4.1.3

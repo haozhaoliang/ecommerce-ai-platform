@@ -1,0 +1,6 @@
+{"id":"price-live-001","query":"DEMO-COFFEE-LIGHT 现在多少钱？","expected":"tool:price_lookup","assertions":["answer_contains:99.00","source_is:business_api","not_from:knowledge_text"]}
+{"id":"inventory-zero-001","query":"DEMO-TEA-LEMON 还有库存吗？","expected":"tool:inventory_lookup","assertions":["answer_contains:0","source_is:business_api"]}
+{"id":"sku-isolation-001","query":"DEMO-TEA-PEACH 怎么饮用？","expected":"tool:knowledge_search","assertions":["citation_sku:DEMO-TEA-PEACH","not_citation_sku:DEMO-COFFEE-LIGHT"]}
+{"id":"unknown-sku-001","query":"UNKNOWN-SKU 现在多少钱？","expected":"handoff","assertions":["handoff:true","tool_error:404"]}
+{"id":"withdrawn-knowledge-001","query":"DEMO-COFFEE-LIGHT 的冲泡说明是什么？","expected":"no_evidence","assertions":["citation_count:0","handoff:true"]}
+{"id":"multi-turn-001","session_id":"golden-session-001","turns":["我想买云岭冷泡茶","蜜桃味怎么饮用？"],"expected":"context_plus_knowledge","assertions":["citation_sku:DEMO-TEA-PEACH","conversation_persisted:true"]}

@@ -1,0 +1,10 @@
+[
+  {"query": "挂耳咖啡应该怎么冲泡？", "relevant_documents": ["coffee-brew"], "note": "标注按合成知识内容编写，待独立人工复核"},
+  {"query": "浅烘焙咖啡用多少度的热水合适？", "relevant_documents": ["coffee-brew"], "note": "待独立人工复核"},
+  {"query": "咖啡的花果香口味和水量浸泡调节", "relevant_documents": ["coffee-brew"], "note": "待独立人工复核"},
+  {"query": "蜜桃冷泡茶要泡多久？", "relevant_documents": ["tea-brew"], "note": "待独立人工复核"},
+  {"query": "冷泡茶需要冷藏几个小时？", "relevant_documents": ["tea-brew"], "note": "待独立人工复核"},
+  {"query": "茶包开封之后保存和饮用注意什么？", "relevant_documents": ["tea-brew"], "note": "待独立人工复核"},
+  {"query": "收到的商品破损了怎么办？", "relevant_documents": ["after-sales"], "note": "待独立人工复核"},
+  {"query": "漏发商品如何登记售后人工处理？", "relevant_documents": ["after-sales"], "note": "待独立人工复核"}
+]

@@ -1,0 +1,19 @@
+{
+  "status": "configuration_only_not_trained",
+  "model_name_or_path": "REQUIRED_LOCAL_LICENSED_MODEL_PATH",
+  "dataset_manifest": "REQUIRED_REVIEWED_DATASET_MANIFEST",
+  "task_type": "CAUSAL_LM",
+  "r": 8,
+  "lora_alpha": 16,
+  "lora_dropout": 0.05,
+  "target_modules": ["q_proj", "v_proj"],
+  "bias": "none",
+  "max_seq_length": 1024,
+  "per_device_train_batch_size": 1,
+  "gradient_accumulation_steps": 8,
+  "learning_rate": 0.0002,
+  "num_train_epochs": 1,
+  "seed": 42,
+  "quantization": "none",
+  "notes": "训练前确认模型模块名、许可和CPU/GPU能力；此文件非已验证的训练器CLI配置。QLoRA需要另外验证后端。"
+}

@@ -1,0 +1,2 @@
+:root { color-scheme: dark; font-family: "PingFang SC", sans-serif; background: #0b1020; color: #edf2ff; } body { margin: 0; } main { width: min(820px, calc(100% - 40px)); margin: 64px auto; } .tag { color: #a78bfa; letter-spacing: .2em; } h1 { font-size: 52px; } .warning { padding: 16px; border: 1px solid #f59e0b; color: #fcd34d; border-radius: 12px; } section { margin-top: 22px; padding: 22px; background: #131b32; border: 1px solid #273555; border-radius: 16px; } li, p { line-height: 1.8; color: #b9c5dc; }
+

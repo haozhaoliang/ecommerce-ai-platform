@@ -1,0 +1,38 @@
+services:
+  db:
+    profiles: ["core"]
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ecommerce}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ecommerce}
+      POSTGRES_DB: ${POSTGRES_DB:-ecommerce_ai}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - ecommerce_postgres:/var/lib/postgresql/data
+      - ./infrastructure/postgres/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  data-backend:
+    profiles: ["core"]
+    build:
+      context: ./shared/ai-sale-suite/backend
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce}@db:5432/${POSTGRES_DB:-ecommerce_ai}
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      APP_ENV: development
+      AI_SALE_DEBUG: "false"
+      AI_SALE_JWT_SECRET_KEY: ${AI_SALE_JWT_SECRET_KEY:?set AI_SALE_JWT_SECRET_KEY in .env}
+    ports:
+      - "8004:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  ecommerce_postgres:
