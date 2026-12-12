@@ -4,8 +4,8 @@ This snapshot packages eight e-commerce AI modules, the shared catalog and role-
 
 - The 02 and 03 delivery paths link generated content and exported clips to a SKU. Asset review in 05 and knowledge publication in 04 make approved knowledge available to customer service in 01.
 - Sales assessment supports draft review, question/source preview for authorized reviewers, and separation from the candidate view.
-- The first-run script starts 01, 03, 04, 05 and 06 with temporary credentials and isolated local stores. The bilingual README includes architecture, workflow diagrams, screenshots and the [dependency setup](README.md#quickstart).
-- The [source manifest](docs/SOURCE_MANIFEST.md) records code origins and reuse scope. This snapshot retains the RTC notice and omits the optional RTC implementation and bundled media.
+- The first-run script starts 01, 03, 04, 05 and 06 with temporary credentials and isolated local stores. The bilingual README includes architecture, workflow diagrams, screenshots and the [dependency setup](https://github.com/haozhaoliang/ecommerce-ai-platform/blob/v0.1.0/README.md#quickstart).
+- The [source manifest](https://github.com/haozhaoliang/ecommerce-ai-platform/blob/v0.1.0/docs/SOURCE_MANIFEST.md) records code origins and reuse scope. This snapshot retains the RTC notice and omits the optional RTC implementation and bundled media.
 
 ```bash
 bash scripts/interview_demo.sh
