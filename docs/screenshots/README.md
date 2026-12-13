@@ -25,3 +25,37 @@ The 05 receipt connects delivered bytes to a known synthetic SKU.
 ![Pending clip asset with checksum and review state](05-clip-asset-review.png)
 
 See [verification scope](../public/VERIFICATION.md) for the difference between historical real-provider acceptance and offline workflow checks.
+
+
+## Guided viewing / 按操作看运行页面
+
+1. **03 → 05**. Open the prepared synthetic clip, match the SKU and submit the exported MP4. In 05, inspect the pending asset and compare the file checksum.
+   **03 → 05**。打开已完成的合成切片，匹配 SKU 并交付 MP4，在 05 核对待审素材与文件摘要。
+2. **05 → 04 → 01**. Approve and hand off the asset. In 04, add a verified customer-facing paragraph and publish. Ask about the exact SKU in 01 and expand the final citation to check its ID and version.
+   **05 → 04 → 01**。素材获批后送知识审核，补写并发布对客正文，在 01 输入准确 SKU 后展开最终引用核对 ID 和版本。
+3. **04 → 06**. Generate one offline question from approved knowledge and check the reviewer-only preview with a reviewer identity. Try candidate access separately.
+   **04 → 06**。用已发布知识生成一道离线题，以复核角色查看预览，再切换考生身份核对权限。
+4. **02 / 07 / 08**. Use their independent setup for the editorial review gate, public gateway health and offline data evaluation. Each capture above describes its own experiment or runtime state.
+   **02 / 07 / 08**。分别通过独立配置查看内容审核、公开健康检查与离线数据评估。截图图注标明各自的运行或验证范围。
+
+[Local reproduction](../deployment/LOCAL_DEVELOPMENT.md) · [Online screenshot gallery](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/#gallery)
+
+### Standalone 01 offline recording / 01 独立离线录屏
+
+[Browser recording](https://github.com/haozhaoliang/ecommerce-ai-platform/releases/download/v0.3.1/offline-01-catalog-quote.webm) · [Operation result](https://github.com/haozhaoliang/ecommerce-ai-platform/releases/download/v0.3.1/offline-01-catalog-quote.json)
+
+The recording exercises the real 01 browser workspace and standalone synthetic commerce APIs. It searches the synthetic catalog, selects `COFFEE-LIGHT-10`, adds two units to a virtual list and quotes ¥178.00 against a ¥200 budget. Both HTTP requests returned 200. The mock Provider was configured and external model calls were zero.
+
+录屏测试 01 独立模式的本地页面和合成目录 API。选择 `COFFEE-LIGHT-10`，在虚拟清单设为 2 件、预算 ¥200，再计价得到 ¥178.00。搜索和报价请求均返回 200。该录屏的验证范围是商品搜索和确定性报价。
+
+To reproduce without the shared database, install the locked 01 environment and run these commands from the repository root. Then use the customer demo entry, search for `浅烘焙咖啡`, add the exact SKU, set quantity and budget, and click `重新计价`. Stop Uvicorn with Ctrl+C.
+
+无需共享库即可复现。安装 01 的锁定依赖后，从仓库根目录执行以下命令。选择「客户演示」，搜索「浅烘焙咖啡」，以准确 SKU 加入虚拟清单，填写数量与预算后点击「重新计价」。最后用 Ctrl+C 关闭服务。
+
+```bash
+cd 01-ai-customer-service/customer-service
+demo_state="$(mktemp -d)"
+CS_MODE=standalone CS_DEMO_IDENTITIES=1 CS_ALLOW_PAID_API=0 \
+CS_ALLOW_LANGSMITH_UPLOAD=0 CS_EMBEDDING_PROVIDER=test-hash LLM_PROVIDER=mock \
+CS_RUNTIME_DIR="$demo_state" uv run --locked uvicorn app.main:app --host 127.0.0.1 --port 8000
+```

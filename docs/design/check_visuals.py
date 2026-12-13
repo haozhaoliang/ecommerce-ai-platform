@@ -56,7 +56,7 @@ def main():
         text=page.read_text()
         embeds=[uri for uri in EMBED.findall(text) if '/diagrams/' in '/'+uri]
         is_root=page.parent==ROOT
-        assert len(embeds)==(4 if is_root else 3),(page,len(embeds))
+        assert len(embeds)==(0 if is_root else 3),(page,len(embeds))
         blocks=MMD.findall(text)
         assert len(blocks)==len(embeds),page
         for uri,code in zip(embeds,blocks):
@@ -69,7 +69,8 @@ def main():
             if not url.scheme and not uri.startswith('#'):
                 assert (page.parent/url.path).exists(),(page,uri)
         if is_root:
-            assert len([uri for uri in html.links if '/assets/card-' in uri])==8
+            assert len(re.findall(r"\| \[Pages\]\(https://haozhaoliang\.github\.io/ecommerce-ai-platform/(?:en|zh)/0[1-8]-",text))==8
+            assert "docs/public/ARCHITECTURE.md" in text
         total+=len(embeds)
     print(f"{len(figures)} source-matched figures, 25 brand SVGs, {len(pages)} pages and {total} direct diagram embeds")
 

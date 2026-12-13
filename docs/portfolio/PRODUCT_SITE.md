@@ -6,6 +6,7 @@ This is a bilingual static presentation of the eight projects with Simplified Ch
 
 ## Maintenance
 
+- `site/project_story.json` supplies the same bilingual audiences, business scenarios, design rationale, demo steps and contribution summaries to the Pages site and project READMEs.
 - `site/projects.json` contains bilingual cases, mechanism descriptions, figure selections, screenshot captions and verification boundaries.
 - `site/artwork.py`, `site/support.py` and `site/gallery.py` build the responsive bilingual artwork. Project 01 has separate indexing, rank-fusion and retrieval examples. Projects 02–08 pair an overview with two source-traced technical walk-throughs.
 - `site/project_diagrams.json` and `site/platform_diagrams.json` define localized stack roles, titles, Mermaid sources, layouts and numbered content cards. `flow` draws arrows in the authored order. `list` groups roles or alternatives without implying sequential execution.
@@ -27,3 +28,5 @@ python3 -B docs/portfolio/site/browser_check.py --directory output/pages --evide
 ```
 
 GitHub Actions deploys the generated static artifact from `main`. Project URLs use the repository path and language subdirectory. Both languages share fact data, the artwork renderer and the historical source record.
+
+About the developer and the per-project contribution record are available in [English](https://haozhaoliang.github.io/ecommerce-ai-platform/en/about/) and [中文](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/about/).

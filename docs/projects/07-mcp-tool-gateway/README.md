@@ -9,6 +9,20 @@ HTTP and the catalog stdio adapter have separate call paths. The quota tracker c
 
 [Runtime health capture · four MCP services](../../screenshots/07-mcp-health.png)
 
+### Use case and design
+
+- **Target users** · Agent platform engineers, tool owners and integration developers
+- **Business problem** · Clients need to discover heterogeneous tools, retain authenticated scope and support an independent catalog stdio transport.
+- **Engineering approach** · The HTTP gateway binds identity and in-process quota. FastMCP connects four services, while catalog lookup uses independent read-only stdio.
+
+**How to reproduce this workflow** · Inspect public health, then use an authorized independent setup for tool discovery or memory reads. Treat these as separate checks.
+
+**Engineering contribution** · Integrated MCP session compatibility, the shared catalog adapter and isolated connectivity verification.
+
+**Recorded engineering results** · Health, project authorization, offline tool discovery and memory reads have separate evidence. Complete external tool coverage remains unverified.
+
+**Known limits** · The capture shows health. Tool discovery and memory have separate offline verification.
+
 #### What each technology does
 
 | Technology | Role in project 07 |

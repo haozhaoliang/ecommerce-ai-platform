@@ -9,6 +9,22 @@ Published knowledge and live inventory have different freshness rules. Direct pr
 
 [Offline browser · published synthetic citation](../../screenshots/offline-citation.png)
 
+### Use case and design
+
+- **Target users** · Commerce support agents and knowledge operators
+- **Business problem** · Product explanations need traceable versions. Price and inventory have separate freshness rules and can become stale.
+- **Engineering approach** · Use LangGraph for bounded tool execution, SKU-scoped hybrid retrieval and a separate commerce API. Validate permission, freshness and citations before answering.
+
+**How to reproduce this workflow** · Publish the synthetic product description, ask about the exact SKU, and open the final citation to check ID and version.
+
+**Engineering contribution** · Integrated authorized snapshots, live commerce tools, evidence validation and isolated verification.
+
+**Recorded engineering results** · Published evidence covers retrieval ablations, final knowledge citations and fact freshness. Earlier real Chat acceptance used a separately authorized synthetic run.
+
+**Known limits** · General conversation reference resolution is unverified. The retrieval benchmark uses 120 synthetic queries.
+
+[Full SKU, rewrite and rerank ablations](https://haozhaoliang.github.io/ecommerce-ai-platform/en/01-grounded-commerce-support/#experiment) · [JSON](../../evaluation/retrieval-offline.json)
+
 #### What each technology does
 
 | Technology | Role in project 01 |

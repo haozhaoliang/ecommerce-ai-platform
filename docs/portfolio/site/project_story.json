@@ -1,0 +1,210 @@
+{
+  "01": {
+    "users": {
+      "zh": "电商客服、售后坐席和知识运营人员",
+      "en": "Commerce support agents and knowledge operators"
+    },
+    "problem": {
+      "zh": "商品说明需要可引用的版本，售价和库存则有独立时效。将两类信息混用会让旧知识覆盖实时事实。",
+      "en": "Product explanations need traceable versions. Price and inventory have separate freshness rules and can become stale."
+    },
+    "solution": {
+      "zh": "用 LangGraph 管工具循环和预算，以 SKU 约束混合检索，使用独立业务 API 查询实时事实；回答前校验权限、时效和引用。",
+      "en": "Use LangGraph for bounded tool execution, SKU-scoped hybrid retrieval and a separate commerce API. Validate permission, freshness and citations before answering."
+    },
+    "contribution": {
+      "zh": "集成授权知识快照、实时业务工具、证据校验及离线验收。",
+      "en": "Integrated authorized snapshots, live commerce tools, evidence validation and isolated verification."
+    },
+    "operate": {
+      "zh": "在离线演示发布合成商品正文后，以准确 SKU 提问。展开回答引用，核对知识 ID 和版本。",
+      "en": "Publish the synthetic product description, ask about the exact SKU, and open the final citation to check ID and version."
+    },
+    "checked": {
+      "zh": "合成检索消融、发布知识引用及实时事实时效均有公开证据。历史真实 Chat 验收使用单独授权的合成数据运行。",
+      "en": "Published evidence covers retrieval ablations, final knowledge citations and fact freshness. Earlier real Chat acceptance used a separately authorized synthetic run."
+    }
+  },
+  "02": {
+    "users": {
+      "zh": "商品内容运营、编辑与审批人员",
+      "en": "Product content operators, editors and reviewers"
+    },
+    "problem": {
+      "zh": "模型生成文案需要人工选题、审稿和返工。页面刷新或服务重启后，待审状态仍需可恢复。",
+      "en": "Generated content needs topic selection, editorial approval and revisions. Pending decisions need durable workflow state."
+    },
+    "solution": {
+      "zh": "用 LangGraph 主图和选题子图分离阶段，PostgreSQL Checkpoint 保存等待中的 Interrupt，文本和图片 Provider 各自配置。",
+      "en": "Separate topic selection from the main LangGraph workflow. PostgreSQL checkpoints persist pending interrupts. Text and image Providers are independently configured."
+    },
+    "contribution": {
+      "zh": "复用既有内容图和界面，集成服务身份、SKU 交付和调用用量记录。",
+      "en": "Reused the recorded content graph and UI. Integrated service identity, SKU delivery and usage records."
+    },
+    "operate": {
+      "zh": "在 02 独立配置中提交一个选题方向。选中候选后查看稿件审查；批准前检查下游交付入口。",
+      "en": "Start a topic in the standalone 02 configuration. Select a candidate, inspect draft review and check the delivery gate before approval."
+    },
+    "checked": {
+      "zh": "历史真实文本 Provider 跑通过选题、写稿、审稿和 05 交付；配图使用离线模式。",
+      "en": "An earlier real text Provider run exercised topic selection, drafting, review and delivery to 05 with offline artwork."
+    }
+  },
+  "03": {
+    "users": {
+      "zh": "直播运营与短视频编辑",
+      "en": "Livestream operators and clip editors"
+    },
+    "problem": {
+      "zh": "长音频转录需保留时间轴，计划结果与原视频片段须对应，导出素材还要能关联 SKU。",
+      "en": "Long-audio transcription must preserve timing. Clip plans need to match the original video and exported files need traceable SKU linkage."
+    },
+    "solution": {
+      "zh": "Worker 保存任务与状态，分段 ASR 对齐偏移，SSE 和轮询驱动工作台，浏览器用 FFmpeg.wasm 导出。",
+      "en": "Persist task state, align chunk offsets, update the UI with SSE or polling, and export in the browser with FFmpeg.wasm."
+    },
+    "contribution": {
+      "zh": "为既有切片能力集成 SKU 交付、受限服务身份和文件哈希验收。",
+      "en": "Integrated SKU delivery, scoped service identity and file-level hash verification with the recorded clip engine."
+    },
+    "operate": {
+      "zh": "在五模块离线演示打开已完成的合成任务，选择精确 SKU，上传已导出的 MP4。对照回执的文件摘要。",
+      "en": "Open the prepared synthetic task, select the exact SKU, upload the exported MP4, and compare the receipt with the file digest."
+    },
+    "checked": {
+      "zh": "历史真实 ASR 与 Chat 验收有 35.553 秒合成输入及可解码 MP4 证据。五模块离线验收复用了已完成切片。",
+      "en": "Earlier real ASR and Chat acceptance used a 35.553-second synthetic source and produced a decodable MP4. The isolated offline workflow reuses a prepared clip."
+    }
+  },
+  "04": {
+    "users": {
+      "zh": "商品资料管理员、知识审核员和客服知识运营人员",
+      "en": "Product data stewards, knowledge reviewers and support knowledge operators"
+    },
+    "problem": {
+      "zh": "原素材和可对客使用的知识正文有不同审核要求。发布、撤回和消费需要明确版本与权限。",
+      "en": "Raw assets and customer-facing text need distinct review gates. Publication, withdrawal and consumption require explicit versions and permissions."
+    },
+    "solution": {
+      "zh": "FastAPI 共享层保存原资料与已发布版本，角色控制审核发布；01 查完整快照，06 查询同一共享数据层。",
+      "en": "Store sources and published versions in the shared API layer, enforce reviewer privileges, and expose distinct read paths for 01 and 06."
+    },
+    "contribution": {
+      "zh": "扩展 SKU 关联、发布快照、撤回校验和前端入口。",
+      "en": "Extended SKU linkage, publication snapshots, withdrawal validation and reviewer entry points."
+    },
+    "operate": {
+      "zh": "从 05 送审后，在 04 填入审核后的合成正文，批准并发布。用 01 的最终引用核对版本。",
+      "en": "Submit from 05, add verified synthetic text in 04, approve and publish. Confirm the version in the final 01 citation."
+    },
+    "checked": {
+      "zh": "五模块浏览器验收检查经审核的合成正文发布，以及 01 返回的知识 ID 和版本。",
+      "en": "The isolated browser verification checked the publication of reviewed synthetic text and the knowledge ID and version returned by 01."
+    }
+  },
+  "05": {
+    "users": {
+      "zh": "数字素材管理员、内容生产者和素材审核员",
+      "en": "Digital asset operators, content producers and asset reviewers"
+    },
+    "problem": {
+      "zh": "同一任务重试可能重复写入文件；返回的回执必须能追到原始字节，素材获批后还需独立送知识审核。",
+      "en": "Retries can create duplicate assets. The receipt must identify the original bytes, and approved media needs a separate knowledge handoff."
+    },
+    "solution": {
+      "zh": "分别哈希交付身份和文件字节，以幂等键处理重放与冲突。事务失败时补偿文件写入。",
+      "en": "Hash business identity and file bytes separately, distinguish replays from conflicts, and compensate object writes on rollback."
+    },
+    "contribution": {
+      "zh": "集成跨模块回执、SKU、受限交付身份和 04 送审链路。",
+      "en": "Added cross-module receipts, SKU linkage, scoped delivery and the 04 review handoff."
+    },
+    "operate": {
+      "zh": "打开来自 03 的待审回执，下载文件核对摘要，批准后再点送知识审核。",
+      "en": "Open the pending 03 receipt, download the file, verify its digest, approve it and submit it for knowledge review."
+    },
+    "checked": {
+      "zh": "离线浏览器验收对比 03 输入、05 下载文件和交付回执中的哈希。",
+      "en": "The offline browser check matched the 03 input, the downloaded 05 file and the receipt digest."
+    }
+  },
+  "06": {
+    "users": {
+      "zh": "销售培训负责人、出题复核人和考生",
+      "en": "Sales trainers, quiz reviewers and candidates"
+    },
+    "problem": {
+      "zh": "出题素材必须来自已发布知识，考生不能提前看到参考答案，模型评分与人工结论也需分开。",
+      "en": "Drafts need approved knowledge. Candidate access must hide answer keys. Model grading and human decisions need separate records."
+    },
+    "solution": {
+      "zh": "从共享数据层选择已验证知识并保存试卷级来源。独立校验预览、开考和评分权限。",
+      "en": "Select verified knowledge and retain quiz-level sources. Check preview, start and grading permissions separately."
+    },
+    "contribution": {
+      "zh": "扩展商品知识约束出题、复核状态和权限保护的试卷预览。",
+      "en": "Added published source linkage, draft review state and permission-checked previews."
+    },
+    "operate": {
+      "zh": "用合成商品生成一道离线题。复核员查看来源与参考答案，再换考生视角检查提前开考限制。",
+      "en": "Generate one offline question. Review the source and answer key, then use the candidate role to check the start restriction."
+    },
+    "checked": {
+      "zh": "离线浏览器验收覆盖草稿、来源和考生权限。历史授权运行另验证保存一题真实生成的待复核试卷。",
+      "en": "Offline browser evidence covers draft creation, source preview and candidate access. An earlier authorized run saved a real-generated question pending review."
+    }
+  },
+  "07": {
+    "users": {
+      "zh": "Agent 平台工程师、工具提供方和集成开发者",
+      "en": "Agent platform engineers, tool owners and integration developers"
+    },
+    "problem": {
+      "zh": "调用方需要发现异构工具，租户信息不能由下游请求任意覆盖，目录工具还需要独立 stdio 接入。",
+      "en": "Clients need to discover heterogeneous tools, retain authenticated scope and support an independent catalog stdio transport."
+    },
+    "solution": {
+      "zh": "HTTP Gateway 统一身份与进程内额度，FastMCP 对接四类服务；商品目录走独立只读 stdio。",
+      "en": "The HTTP gateway binds identity and in-process quota. FastMCP connects four services, while catalog lookup uses independent read-only stdio."
+    },
+    "contribution": {
+      "zh": "集成 MCP 会话生命周期兼容、共享目录适配和隔离连通性验收。",
+      "en": "Integrated MCP session compatibility, the shared catalog adapter and isolated connectivity verification."
+    },
+    "operate": {
+      "zh": "先查看公开健康状态。独立配置下再进行授权工具发现或记忆读取，区分健康和工具结果。",
+      "en": "Inspect public health, then use an authorized independent setup for tool discovery or memory reads. Treat these as separate checks."
+    },
+    "checked": {
+      "zh": "健康检查、项目鉴权、离线工具发现和记忆读取是不同证据。外部工具全量能力未验收。",
+      "en": "Health, project authorization, offline tool discovery and memory reads have separate evidence. Complete external tool coverage remains unverified."
+    }
+  },
+  "08": {
+    "users": {
+      "zh": "LLM 数据工程、标注审核和离线评估人员",
+      "en": "LLM data engineers, annotation reviewers and offline evaluation engineers"
+    },
+    "problem": {
+      "zh": "聊天数据需要人工审核与脱敏。同一会话跨训练和测试会放大离线指标，数据集也需要完整性校验。",
+      "en": "Conversation data needs review and sanitization. Overlapping sessions inflate evaluation and exports need integrity checks."
+    },
+    "solution": {
+      "zh": "按会话哈希确定性拆分，输出 JSONL 与 SHA-256 清单，独立 CLI 对已有预测计算 EM 和字符 F1。",
+      "en": "Split deterministically by session, export JSONL and a SHA-256 manifest, and score existing predictions using independent EM and character F1 utilities."
+    },
+    "contribution": {
+      "zh": "增加已审核数据导出、摘要清单、泄漏检查和离线评估。",
+      "en": "Added reviewed-data export, manifest checks, cross-split checks and offline evaluation."
+    },
+    "operate": {
+      "zh": "用合成 JSONL 复现评估，核对数据集计数和篡改拒绝。静态状态页只用于查看入口。",
+      "en": "Run the evaluator with synthetic JSONL and inspect split counts and tamper detection. The static status page identifies entry points."
+    },
+    "checked": {
+      "zh": "可复现的合成数据检查记录为 62 条输入、2 条拒绝、50/4/6 拆分，并拒绝被篡改的文件。预测指标基于 3 条已有预测。",
+      "en": "The synthetic fixture records 62 inputs, two rejections, splits of 50/4/6, and successful tamper rejection. Prediction metrics use three existing predictions."
+    }
+  }
+}

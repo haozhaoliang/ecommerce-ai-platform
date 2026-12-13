@@ -20,7 +20,7 @@ class ServerHandler(SimpleHTTPRequestHandler):
 
 
 def pages(sample):
-    slugs=["", *(p["slug"] for p in PROJECTS[:1] if sample)] if sample else ["",*(p["slug"] for p in PROJECTS)]
+    slugs=["","about",*(p["slug"] for p in (PROJECTS[:1] if sample else PROJECTS))]
     return [(lang,slug) for lang in ("en","zh") for slug in slugs]
 
 
@@ -46,7 +46,16 @@ def inspect_site(browser, base, route, width, scheme, evidence):
         assert page.locator("main h1").count()==1
         responsive=page.locator("main picture img").evaluate_all("""images=>images.filter(
             i=>!i.closest('details')).map(i=>i.currentSrc)""")
-        assert responsive and all(("-mobile-" in src)==(width==390) for src in responsive),(url,width,responsive)
+        if slug=="about":
+            assert page.locator("#contributions article[id^='contribution-']").count()==8
+        else:
+            assert responsive and all(("-mobile-" in src)==(width==390) for src in responsive),(url,width,responsive)
+        if slug.startswith("01-"):
+            assert page.locator("#experiment tbody tr").count()==8
+            assert page.locator("#experiment tbody").get_by_text("100.0%",exact=True).count()==1
+        if slug and slug!="about":
+            assert page.locator("#use-case").is_visible() and page.locator("#runtime figure img").count()==1
+            assert page.locator('main a[href*="/about/#contribution-"]').count()==1
         if not slug:
             platform=page.locator("#platform-flows")
             assert platform.locator("picture").count()==5
@@ -67,16 +76,18 @@ def inspect_site(browser, base, route, width, scheme, evidence):
         link=page.locator("header a[hreflang]")
         other=page.request.get(link.get_attribute("href") if link.get_attribute("href").startswith("https") else link.evaluate("(a)=>a.href"))
         assert other.ok,(url,other.status)
-        opener=page.locator("main a[data-zoom]").first
-        opener.click()
-        assert page.locator("dialog").is_visible()
-        page.keyboard.press("Escape")
-        assert not page.locator("dialog").is_visible()
+        if slug!="about":
+            opener=page.locator("main a[data-zoom]").first
+            opener.click()
+            assert page.locator("dialog").is_visible()
+            page.keyboard.press("Escape")
+            assert not page.locator("dialog").is_visible()
         assert not broken,(url,broken)
         if (not slug and (lang,width,scheme) in {("en",1440,"light"),("zh",390,"dark")} or
             slug.startswith("01-") and (lang,width,scheme) in {("zh",1440,"light"),("en",390,"dark")} or
-            slug.startswith("07-") and (lang,width,scheme)==("zh",390,"dark")):
-            page.screenshot(path=evidence/f'{slug[:2] or "home"}-{lang}-{width}-{scheme}.png',animations="disabled")
+            slug.startswith("07-") and (lang,width,scheme)==("zh",390,"dark") or
+            slug=="about" and (lang,width,scheme)==("en",1440,"light")):
+            page.screenshot(path=evidence/f'{(slug if slug=="about" else slug[:2]) or "home"}-{lang}-{width}-{scheme}.png',animations="disabled")
         return {"responsive_figures":len(responsive),"lang":lang,"page":slug or "home","width":width,"theme":scheme,"images":len(assets),"expandable_images":len(gallery_assets)}
     finally:
         page.close()

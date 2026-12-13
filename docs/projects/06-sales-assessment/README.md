@@ -9,6 +9,20 @@ Source references are quiz-level. Candidate access is enforced by the detail and
 
 [Offline synthetic quiz · draft pending review](../../screenshots/06-assessment-draft.png)
 
+### Use case and design
+
+- **Target users** · Sales trainers, quiz reviewers and candidates
+- **Business problem** · Drafts need approved knowledge. Candidate access must hide answer keys. Model grading and human decisions need separate records.
+- **Engineering approach** · Select verified knowledge and retain quiz-level sources. Check preview, start and grading permissions separately.
+
+**How to reproduce this workflow** · Generate one offline question. Review the source and answer key, then use the candidate role to check the start restriction.
+
+**Engineering contribution** · Added published source linkage, draft review state and permission-checked previews.
+
+**Recorded engineering results** · Offline browser evidence covers draft creation, source preview and candidate access. An earlier authorized run saved a real-generated question pending review.
+
+**Known limits** · The capture verifies the review gate in offline mode. Grading accuracy and consistency have no representative benchmark.
+
 #### What each technology does
 
 | Technology | Role in project 06 |

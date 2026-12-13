@@ -17,10 +17,13 @@ REPO = "https://github.com/haozhaoliang/ecommerce-ai-platform"
 PAGES = "https://haozhaoliang.github.io/ecommerce-ai-platform/"
 DOCS = ROOT / "docs"
 PROJECTS = json.loads((HERE / "projects.json").read_text())
+STORIES = json.loads((HERE / "project_story.json").read_text())
 BRANDS = json.loads((DOCS / "design/components/projects.json").read_text())
 FIGURE_META = json.loads((DOCS / "design/components/figures.json").read_text())
 EVAL = json.loads((DOCS / "evaluation/retrieval-offline.json").read_text())
 LANGUAGES = ("en", "zh")
+EN_TECH_LABELS = {"ASR / 时间戳":"ASR / timestamps", "LLM / 切片计划":"LLM / clip planning",
+                  "EM / 字符 F1":"EM / character F1"}
 PROJECT_BY_NUMBER = {project["slug"][:2]: project for project in PROJECTS}
 
 
@@ -71,6 +74,7 @@ def shell(lang, prefix, slug, head, body):
  {link(prefix+local(lang)+'#projects',tr(lang,'Projects','八个项目'))}
  {link(prefix+local(lang)+'#gallery',tr(lang,'Runtime evidence','运行证据'))}
  <a href="{prefix}{local(other,slug)}" hreflang="{tr(lang,'zh-CN','en')}">{tr(lang,'简体中文','English')}</a>
+ {link(prefix+local(lang,"about"),tr(lang,"About developer","关于开发者"))}
  {link(REPO,'GitHub')}
  </nav>
 </header>
@@ -78,7 +82,7 @@ def shell(lang, prefix, slug, head, body):
 <footer class="foot">
  <small>{tr(lang,'Static portfolio by Zhaoliang Hao. AI services run in the documented local environment.',
                  'Zhaoliang Hao 的静态作品集。AI 服务在文档所列的本地环境运行。')}</small>
- <nav>{link(f'{REPO}/releases',tr(lang,'Releases','版本发布'))}
+ <nav>{link(f'{REPO}/releases/latest',tr(lang,'Latest release','最新发布'))}
  {link(gh('docs/SOURCE_MANIFEST.md'),tr(lang,'Source and license','源码来源与授权'))}</nav>
 </footer>
 <dialog aria-label="{tr(lang,'Full-size figure','高清图')}">
@@ -109,22 +113,45 @@ def run_figure(project, lang, prefix):
 
 
 def benchmark(lang):
-    labels = {
-        "dense":tr(lang,"Dense only","纯稠密"),
-        "sparse":tr(lang,"Sparse only","纯稀疏"),
-        "hybrid":tr(lang,"Hybrid RRF","混合 RRF"),
-        "hybrid_rerank":tr(lang,"Hybrid with local overlap rerank","混合 + 本地词项重排"),
-    }
-    rows = []
-    for name, label in labels.items():
-        if name == "hybrid_rerank" and name not in EVAL["variants"]:
-            name = next(key for key in EVAL["variants"] if "rerank" in key)
-        score = EVAL["variants"][name]["recall_at_k"]
-        rows.append(f'<div><span>{label} · {score:.1%}</span><meter aria-label="{label}" min="0" max="1" value="{score}">{score:.1%}</meter></div>')
-    return (f'<section id="experiment" class="panel"><h2>{tr(lang,"Synthetic retrieval experiment","合成检索实验")}</h2>'
-            f'<p>{EVAL["cases"]} {tr(lang,"queries · Recall@3 · test-hash embedding and local overlap. This characterizes the offline retrieval fixture.","条合成查询 · Recall@3 · 测试哈希向量与本地词项重排。结果仅覆盖该离线检索夹具。")}</p>'
-            '<div class="chart">'+"".join(rows)+'</div>'
-            +link(gh("docs/evaluation/RETRIEVAL.md"),tr(lang,"Method and limitations","实验方法与边界"))+'</section>')
+    variants = (
+        ("dense","Dense only","纯稠密"),
+        ("sparse","Sparse only","纯稀疏"),
+        ("hybrid","Hybrid RRF","混合 RRF"),
+        ("hybrid_rerank","Hybrid RRF + local overlap","混合 RRF + 本地词项重排"),
+        ("full_fixture","Full fixture: RRF + overlap + explicit SKU + scripted rewrite","完整配置 · RRF + 词项重排 + 显式 SKU + 夹具改写"),
+        ("without_scope","Full fixture minus explicit SKU scope","完整配置移除显式 SKU 范围"),
+        ("without_rewrite","Full fixture minus scripted rewrite","完整配置移除夹具改写"),
+        ("without_reranker","Full fixture minus local overlap rerank","完整配置移除本地词项重排"),
+    )
+    rows=[]
+    for key,en,zh in variants:
+        label=tr(lang,en,zh)
+        score=EVAL["variants"][key]["recall_at_k"]
+        mrr=EVAL["variants"][key]["mrr"]
+        rows.append(f'<tr><th scope="row">{escape(label)}</th><td>{score:.1%}</td><td>{mrr:.3f}</td></tr>')
+    heading=tr(lang,"Synthetic retrieval experiment and ablations","合成检索实验与消融")
+    method=tr(lang,
+      "120 generated queries, 12 products, one target document per query and K=3. Test-hash embeddings and local overlap scoring run offline. The fixture provides the known SKU and prewritten query variant to contextual cases. Recall@3 counts target document hits in this fixture. Customer-service answer quality, automatic SKU inference and live rewriting remain unmeasured.",
+      "120 条生成查询，12 个合成商品，每条查询有一个目标文档，K=3。使用测试哈希向量和本地词项打分。需要上下文的样本由夹具提供已知 SKU 和预写改写。Recall@3 统计该夹具中的目标文档命中率；客服回答质量、自动识别 SKU 和实时改写仍未评估。")
+    takeaway=tr(lang,
+      "Hybrid RRF scored 77.5%, dropping to 65.0% with local overlap. With explicit SKU and scripted rewrite, the full fixture scored 90.8%. Holding both inputs fixed and removing overlap scored 100% on this fixture.",
+      "混合 RRF 为 77.5%，单独加入本地词项重排后为 65.0%。显式 SKU 与夹具改写同时提供时，完整配置为 90.8%。固定这两个输入并移除词项重排后，该夹具达到 100%。")
+    return (f'<section id="experiment" class="panel"><h2>{heading}</h2><p>{method}</p>'
+            '<table><thead><tr><th scope="col">'+tr(lang,"Configuration","配置")+'</th>'
+            '<th scope="col">Recall@3</th><th scope="col">MRR</th></tr></thead><tbody>'
+            +"".join(rows)+f'</tbody></table><p>{takeaway}</p>'
+            +link(gh("docs/evaluation/RETRIEVAL.md"),tr(lang,"Method and full results","实验方法和原始结果"))+'</section>')
+
+
+def story(number, lang, markdown=False):
+    labels=(("users","Target users","目标用户"),("problem","Business problem","业务痛点"),
+            ("solution","Engineering approach","解决方案与选型"))
+    fields=[(tr(lang,en,zh),STORIES[number][key][lang]) for key,en,zh in labels]
+    if markdown:
+        title=tr(lang,"Use case and design","业务场景与设计")
+        return "### "+title+"\n\n"+"\n".join(f"- **{label}** · {value}" for label,value in fields)
+    return ('<section id="use-case" class="panel"><h2>'+tr(lang,"Use case and design","业务场景与设计")+'</h2>'
+            +''.join(f'<h3>{label}</h3><p>{escape(value)}</p>' for label,value in fields)+'</section>')
 
 
 def support_figure(name, lang, prefix):
@@ -159,6 +186,8 @@ def technique_stack(number, lang, markdown_prefix=None):
         slug=PROJECT_BY_NUMBER[number]["slug"]
         entries=[(name, zh, en, f"docs/projects/{slug}/diagrams/{source}.mmd")
                  for name, zh, en, source in PROJECT_DIAGRAMS[number]["stack"]]
+    if lang=="en":
+        entries=[(EN_TECH_LABELS.get(name,name), zh, en, source) for name,zh,en,source in entries]
     if markdown_prefix is not None:
         heading=tr(lang,f"Role in project {number}",f"在 {number} 中的职责")
         rows=[f"#### {label}", "", f"| {tr(lang,'Technology','技术')} | {heading} |",
@@ -176,7 +205,7 @@ def home(lang):
     prefix = "../"
     local_readme = tr(lang,"README.md","README_CN.md")
     detail = link("#platform",tr(lang,"System map","平台全景")) + link("#projects",tr(lang,"Eight projects","八个项目"))
-    body = hero("ECOMMERCE  /  ENGINEERING PORTFOLIO",
+    body = hero(tr(lang,"ECOMMERCE  /  ENGINEERING PORTFOLIO","电商 AI / 工程作品集"),
                 tr(lang,"A platform for grounded commerce AI","电商 AI 智能运营平台"),
                 tr(lang,"Follow content and media from production through review to sourced customer answers and sales assessment.",
                         "从内容与直播素材的生产和审核，走到有引用的客服问答与销售考核。"),
@@ -208,7 +237,7 @@ def home(lang):
     body += f'<section><h2>{tr(lang,"Execution flows","01–08 技术执行图解")}</h2>'
     for project in PROJECTS:
         number = project["slug"][:2]
-        body += (f'<article class="technical" id="project-{number}"><p class="eyebrow">PROJECT {number}</p>'
+        body += (f'<article class="technical" id="project-{number}"><p class="eyebrow">{tr(lang,"PROJECT","项目")} {number}</p>'
                  f'<h3>{escape(title(project,lang))}</h3><p>{escape(project["decision"][lang])}</p>')
         if number == "01":
             body += support_figure("overview",lang,prefix)
@@ -229,10 +258,10 @@ def home(lang):
     body += '<div class="grid gallery">'
     for index in sequence:
         project = PROJECTS[index]
-        body += f'<article><h3>{link(project["slug"]+"/#runtime",project["slug"][:2]+" · "+title(project,lang))}</h3>{run_figure(project,lang,prefix)}</article>'
+        body += f'<article><h3>{link(project["slug"]+"/#runtime",project["slug"][:2]+" · "+title(project,lang))}</h3>{run_figure(project,lang,prefix)}<p>{escape(STORIES[project["slug"][:2]]["operate"][lang])}</p></article>'
     body += '</div></section>'
     body += f'<section class="panel"><h2>{tr(lang,"Developer and source","作者与项目源码")}</h2><p>Zhaoliang Hao</p><nav class="row">'
-    body += link(gh(local_readme),tr(lang,"GitHub README","GitHub 首页")) + link(gh("docs/portfolio/PROJECT_INDEX.md"),tr(lang,"Contribution and interview notes","个人贡献与面试资料")) + '</nav></section>'
+    body += link(gh(local_readme),tr(lang,"GitHub README","GitHub 首页")) + link("about/",tr(lang,"About developer","关于开发者")) + link(gh("docs/portfolio/PROJECT_INDEX.md"),tr(lang,"Contribution and interview notes","个人贡献与面试资料")) + '</nav></section>'
     return shell(lang,prefix,"",tr(lang,"Portfolio home","作品集首页"),body)
 
 
@@ -245,8 +274,9 @@ def project_page(project, lang):
     bar = (link("#diagrams",tr(lang,"Technical figures","技术图解")) +
            link("#runtime",tr(lang,"Runtime capture","运行页面")) +
            link(gh(f"{page_path}/{local_readme}"),"GitHub README"))
-    body = hero(f"PROJECT {number}  /  {project['theme'][lang]}",title(project,lang),
+    body = hero(f"{tr(lang,'PROJECT','项目')} {number}  /  {project['theme'][lang]}",title(project,lang),
                 BRANDS[number][tr(lang,"description","description_cn")],bar,BRANDS[number]["stack"])
+    body += story(number,lang)
     body += f'<section><h2>{tr(lang,"Project overview","项目全景")}</h2>'
     if number == "01":
         body += support_figure("overview",lang,prefix)
@@ -282,13 +312,19 @@ def project_page(project, lang):
     if capture_stage:
         body += f'<p class="eyebrow">{tr(lang,"Workflow step","流程步骤")} {capture_stage:02}</p>'
     body += run_figure(project,lang,prefix)
-    body += f'<p>{escape(project["limits"][lang])}</p>'
+    body += f'<h3>{tr(lang,"How to reproduce this workflow","如何复现此流程")}</h3><p>{escape(STORIES[number]["operate"][lang])}</p>'
+    body += f'<h3>{tr(lang,"Recorded engineering results","已有工程验证")}</h3><p>{escape(STORIES[number]["checked"][lang])}</p>'
+    if number=="08":
+        body += f'<p>{link(gh("docs/evaluation/dataset-offline.json"),tr(lang,"Dataset and offline metric record","数据集与离线指标原始结果"))}</p>'
+    body += f'<h3>{tr(lang,"Scope and known limits","验证范围与已知限制")}</h3><p>{escape(project["limits"][lang])}</p>'
     body += f'<div class="row">{link(gh("docs/evaluation/DELIVERY.md"),tr(lang,"Workflow verification","业务验收"))}{link(gh("docs/public/VERIFICATION.md"),tr(lang,"Provider and offline scope","真实与离线验收范围"))}</div></section>'
     body += f'<section class="panel"><h2>{tr(lang,"Deployment, contribution and source","部署、个人贡献与源码")}</h2><nav class="row">'
     for name, label in [(local_readme,"GitHub README"),("ARCHITECTURE.md",tr(lang,"Implementation guide","架构与实现")),
                         ("RESUME.md",tr(lang,"Contribution","个人贡献")),("INTERVIEW.md",tr(lang,"Interview guide","面试讲解"))]:
         body += link(gh(f"{page_path}/{name}"),label)
-    body += link(gh("docs/deployment/LOCAL_DEVELOPMENT.md"),tr(lang,"Deployment prerequisites","部署条件")) + '</nav></section>'
+    body += link(gh("docs/deployment/LOCAL_DEVELOPMENT.md"),tr(lang,"Deployment prerequisites","部署条件")) + '</nav>'
+    body += f'<p>{escape(STORIES[number]["contribution"][lang])}</p>'
+    body += link(prefix+local(lang,"about")+f"#contribution-{number}",tr(lang,"Contribution record","个人贡献记录")) + '</section>'
     index = int(number) - 1
     body += '<nav class="row">'
     for neighbor in (index-1,index+1):
@@ -297,6 +333,25 @@ def project_page(project, lang):
             body += link(f'../{other["slug"]}/',f'{other["slug"][:2]} · {title(other,lang)}')
     body += '</nav>'
     return shell(lang,prefix,slug,title(project,lang),body)
+
+
+def about(lang):
+    prefix="../../"
+    head=tr(lang,"About the developer","关于开发者")
+    links=link(REPO,"GitHub")+link(gh("docs/portfolio/CONTRIBUTIONS.md"),tr(lang,"Contribution record","贡献记录"))
+    body=hero(tr(lang,"ENGINEERING PORTFOLIO","个人工程作品集"),"Zhaoliang Hao",
+              tr(lang,"Integration, verification and presentation of an e-commerce AI platform.",
+                      "电商 AI 平台的集成、工程验收与技术展示。"),links,head)
+    body+=f'<section id="contributions"><h2>{tr(lang,"Engineering contributions","个人工程贡献")}</h2>'
+    body+=f'<p>{tr(lang,"The source manifest identifies the recorded upstream baselines and reused code. These entries describe the documented integration and verification work.","源码清单记录上游基线和复用代码。下列条目对应已记录的平台集成与验收工作。")}</p><div class="grid two">'
+    for project in PROJECTS:
+        slug=project["slug"]
+        number=slug[:2]
+        body+=f'<article class="project" id="contribution-{number}"><h3>{link("../"+slug+"/",title(project,lang))}</h3>'
+        body+=f'<p>{escape(STORIES[number]["contribution"][lang])}</p>'
+        body+=link(gh(f"docs/projects/{slug}/RESUME.md"),tr(lang,"Project evidence and attribution","项目证据与来源"))+'</article>'
+    body+='</div></section>'
+    return shell(lang,prefix,"about",head,body)
 
 
 def write_text(target, text):
@@ -332,6 +387,7 @@ def build(output):
 ''')
     for lang in LANGUAGES:
         write_text(output/local(lang)/"index.html",home(lang))
+        write_text(output/local(lang,'about')/"index.html",about(lang))
         for project in PROJECTS:
             write_text(output/local(lang,project["slug"])/"index.html",project_page(project,lang))
 
@@ -360,7 +416,7 @@ def check(output):
         parser = InternalLinks()
         parser.feed(page.read_text(encoding="utf-8"))
         parsed[page] = parser
-    assert len(parsed)==19, len(parsed)
+    assert len(parsed)==21, len(parsed)
     seen = 0
     for page, parser in parsed.items():
         for uri in parser.links:
@@ -385,53 +441,56 @@ def readme_text(path):
 
 
 def sync_root(lang):
-    readme=ROOT/tr(lang,"README.md","README_CN.md")
-    content=readme_text(readme)
-    marker=tr(lang,"## Why this exists","## 项目背景")
-    before, after=content.split(marker,1)
-    staged = [
-        f'[**{tr(lang,"Open the product portfolio","打开产品作品集")}**]({PAGES}{local(lang)})',
-        f'![{tr(lang,"Eight-project system map","八项目总览")}](docs/portfolio/artwork/platform-{lang}.svg)',
-        f'<details>\n<summary>{tr(lang,"Platform topology and cross-project handoffs","展开平台运行拓扑与跨模块交接")}</summary>',
-        *[f'![{tr(lang,en,zh)}](docs/portfolio/artwork/platform-{name}-{lang}.svg)'
-          for name,zh,en,*_ in PLATFORM_DIAGRAMS],
-        "</details>",
-        f'## {tr(lang,"Project links","项目目录")}',
-    ]
+    cn=lang=="zh"
+    readme=ROOT/("README_CN.md" if cn else "README.md")
+    heading=tr(lang,"E-Commerce AI Platform","电商 AI 智能运营平台")
+    abstract=tr(lang,
+        "An engineering portfolio of eight e-commerce AI modules. Product content and livestream clips pass through asset review and knowledge publication. Support cites published versions and checks price or stock through the business API. Assessment drafts questions from approved knowledge and preserves human review.",
+        "由八个模块组成的电商 AI 工程作品集。运营文案和直播切片经素材审核和知识发布，供客服引用。客服通过业务 API 查询实时售价和库存，销售考核可依据已发布知识生成草稿并保留人工复核。")
+    links=[("[English](README.md)" if cn else "[简体中文](README_CN.md)"),
+           f'[{tr(lang,"Browse the portfolio","打开在线作品集")}]({PAGES}{local(lang)})',
+           f'[{tr(lang,"About developer","关于开发者")}]({PAGES}{local(lang,"about")})',
+           f'[{tr(lang,"Latest release","最新发布")}]({REPO}/releases/latest)']
+    parts=[f"# {heading}",
+           f"![{heading}](docs/design/assets/platform.svg)",
+           " · ".join(links),abstract,
+           f'## {tr(lang,"System architecture","总体架构")}',
+           f'![{tr(lang,"Platform workflow map","八项目业务总图")}](docs/portfolio/artwork/platform-{lang}.svg)',
+           tr(lang,"The portal and shared identity connect the module entries. Publication and delivery have separate review gates. Module 07 provides MCP tooling. Module 08 prepares and evaluates datasets offline.",
+              "统一门户和共享身份连接模块入口。素材交付与知识发布分别审核。07 提供 MCP 工具与模型网关，08 负责离线数据工程与评估。"),
+           f'[{tr(lang,"Detailed architecture and source trace","详细架构与源码图册")}](docs/public/ARCHITECTURE.md) · [{tr(lang,"Diagram inventory","图表清单")}](docs/public/DIAGRAM_REVIEW.md)',
+           f'## {tr(lang,"Eight projects","八个项目")}']
+    rows=[f'| ID | {tr(lang,"Project","项目")} | {tr(lang,"Primary responsibility","主要职责")} | {tr(lang,"Showcase","作品集")} |',
+          "| --- | --- | --- | --- |"]
     for project in PROJECTS:
-        slug=project["slug"]
-        number=slug[:2]
-        heading = f"{number} {title(project,lang)}"
-        anchor = re.sub(r"[^\w\- ]","",heading.lower()).replace(" ","-")
-        staged.append(f'- [{heading}](#{anchor}) · '
-                      f'[README](docs/projects/{slug}/{readme.name}) · [Pages]({PAGES}{local(lang,slug)})')
-    staged.append(f'## {tr(lang,"Technical flows","技术执行图解")}')
-    for project in PROJECTS:
-        slug=project["slug"]
-        number=slug[:2]
-        staged.extend((f'### {number} {title(project,lang)}',project["decision"][lang]))
-        if number=="01":
-            staged.append(f'![{tr(lang,"Support architecture","可信客服全景")}](docs/portfolio/artwork/01-overview-{lang}.svg)')
-            staged.append(technique_stack(number,lang,""))
-            for kind in ("agent","index","rag","fusion","facts"):
-                zh,en,*_=SUPPORT_FIGURES[kind]
-                staged.append(f'![{tr(lang,en,zh)}](docs/portfolio/artwork/01-{kind}-{lang}.svg)')
-        else:
-            overview_card, *technical_cards=project_cards(number)
-            name, zh, en, *_ = overview_card
-            staged.append(f'![{tr(lang,en,zh)}](docs/portfolio/artwork/{number}-{name}-{lang}.svg)')
-            staged.append(technique_stack(number,lang,""))
-            for name, zh, en, *_ in technical_cards:
-                staged.append(f'![{tr(lang,en,zh)}](docs/portfolio/artwork/{number}-{name}-{lang}.svg)')
-        staged.append(f'[{tr(lang,"Source-traced figures","源码与完整图册")}](docs/projects/{slug}/ARCHITECTURE.md)')
-    block="\n\n".join(staged)
-    staged=[f'## {tr(lang,"Runtime gallery","实际运行页面图册")}']
-    for i in (1,2,4,3,0,5,6,7):
-        project=PROJECTS[i]
-        staged.append(f'[{project["slug"][:2]} · {project["caption"][lang]}](docs/screenshots/{project["screen"]})')
-    staged.append(f'![{tr(lang,"Local portal status","本地门户状态")}](docs/screenshots/portal-module-status.png)')
-    gallery="\n\n".join(staged)
-    write_text(readme,before+f"<!-- portfolio:home -->\n{block}\n<!-- /portfolio -->\n\n"+marker+after.rstrip()+f"\n\n<!-- portfolio:gallery -->\n{gallery}\n<!-- /portfolio -->\n")
+        slug=project["slug"]; number=slug[:2]
+        desc=BRANDS[number][tr(lang,"description","description_cn")]
+        rows.append(f'| {number} | [{title(project,lang)}](docs/projects/{slug}/{readme.name}) | {desc} | [Pages]({PAGES}{local(lang,slug)}) |')
+    parts.append("\n".join(rows))
+    parts.extend([
+        f'## {tr(lang,"Engineering evidence","工程证据")}',
+        tr(lang,"""- The isolated browser workflow exercises 03 media delivery, 05 review, 04 publication, 01 citations and 06 candidate permissions.
+- The retrieval experiment evaluates 120 synthetic queries and eight configurations. The dataset fixture records manifest validation and offline prediction metrics.
+- Hosted CI runs the locked offline contract checks, five frontend builds and the core Compose validation. Historical local runs and provider scope are documented separately.""",
+           """- 隔离浏览器链路覆盖 03 素材交付、05 审核、04 发布、01 引用与 06 考生权限。
+- 检索实验覆盖 120 条合成查询和八种配置。数据夹具记录清单验证、篡改拒绝与离线预测指标。
+- 托管 CI 执行锁定依赖下的离线契约测试、五个前端构建和核心 Compose 检查。历史本地运行与真实 Provider 验收单独记录。"""),
+        f'[{tr(lang,"Workflow and screenshots","操作与真实截图")}](docs/screenshots/README.md) · [{tr(lang,"Synthetic retrieval metrics","合成检索结果")}](docs/evaluation/RETRIEVAL.md) · [{tr(lang,"Verification scope","验收范围")}](docs/public/VERIFICATION.md) · [CI]({REPO}/actions/workflows/verification.yml)',
+        f'## {tr(lang,"Quickstart","首次体验")}',
+        tr(lang,"""1. **Browse online.** Open the public portfolio for diagrams and captured runtime results. Pages serves the static presentation.
+2. **Run the five-module offline demo.** Clone the repository, install the locked dependencies in the setup guide, then run the checks and launcher below. It creates its own database, demo identities and synthetic media workflow. Stop with Ctrl+C.
+3. **Configure the eight-module workspace.** Use the per-module startup and shared-service instructions for development. Configure only the Providers you intend to test.""",
+           """1. **在线浏览。** 打开公开作品集查看图表、已捕获的运行结果及配置说明。Pages 提供静态展示。
+2. **运行五模块离线演示。** 克隆后按安装指南准备锁定依赖，运行下方检查和启动命令。演示使用独立数据库、临时账号和合成素材。使用 Ctrl+C 关闭。
+3. **配置八模块开发环境。** 逐项按模块说明配置，按需启动共享服务。只有需要测试的 Provider 才单独配置。"""),
+        f"```bash\ngit clone {REPO}.git\ncd ecommerce-ai-platform\nbash scripts/interview_demo.sh --check\nbash scripts/interview_demo.sh\n```",
+        f'[{tr(lang,"Install, verify, stop and troubleshoot","安装、验证、关闭与排障")}](docs/deployment/LOCAL_DEVELOPMENT.md) · [{tr(lang,"Operations runbook","运行手册")}](docs/operations/RUNBOOK.md)',
+        f'## {tr(lang,"License and source","许可证与来源")}',
+        tr(lang,"MIT covers the repository’s eligible work. Recorded upstream components retain their accompanying license and attribution.",
+           "仓库中适用的原创和授权部分遵循 MIT。已记录的上游组件保留各自许可与署名。"),
+        f'[MIT](LICENSE) · [{tr(lang,"Source manifest","源码来源清单")}](docs/SOURCE_MANIFEST.md) · [{tr(lang,"Engineering contributions","工程贡献")}](docs/portfolio/CONTRIBUTIONS.md)',
+    ])
+    write_text(readme,"\n\n".join(parts)+"\n")
 
 
 def sync_projects(lang):
@@ -446,7 +505,13 @@ def sync_projects(lang):
             f'![{project["theme"][lang]}](../../portfolio/artwork/{number}-overview-{lang}.svg)\n\n'
             f'{project["decision"][lang]}\n\n'
             f'[{project["caption"][lang]}](../../screenshots/{project["screen"]})')
+        block+="\n\n"+story(number,lang,markdown=True)
+        block+=f'\n\n**{tr(lang,"How to reproduce this workflow","如何复现此流程")}** · {STORIES[number]["operate"][lang]}'
+        block+=f'\n\n**{tr(lang,"Engineering contribution","个人工程贡献")}** · {STORIES[number]["contribution"][lang]}'
+        block+=f'\n\n**{tr(lang,"Recorded engineering results","已有工程验证")}** · {STORIES[number]["checked"][lang]}'
+        block+=f'\n\n**{tr(lang,"Known limits","已知限制")}** · {project["limits"][lang]}'
         if number=="01":
+            block+=f'\n\n[{tr(lang,"Full SKU, rewrite and rerank ablations","完整 SKU、改写与重排消融实验")}]({PAGES}{local(lang,slug)}#experiment) · [JSON](../../evaluation/retrieval-offline.json)'
             block+="\n\n"+technique_stack(number,lang,"../../../")
             for kind in ("agent","index","rag","fusion","facts"):
                 zh,en,*_=SUPPORT_FIGURES[kind]

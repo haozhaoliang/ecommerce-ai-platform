@@ -9,6 +9,20 @@ A session hash assigns groups deterministically. Export verification and predict
 
 [Offline status screen · pipeline entry](../../screenshots/08-training-status.png)
 
+### Use case and design
+
+- **Target users** · LLM data engineers, annotation reviewers and offline evaluation engineers
+- **Business problem** · Conversation data needs review and sanitization. Overlapping sessions inflate evaluation and exports need integrity checks.
+- **Engineering approach** · Split deterministically by session, export JSONL and a SHA-256 manifest, and score existing predictions using independent EM and character F1 utilities.
+
+**How to reproduce this workflow** · Run the evaluator with synthetic JSONL and inspect split counts and tamper detection. The static status page identifies entry points.
+
+**Engineering contribution** · Added reviewed-data export, manifest checks, cross-split checks and offline evaluation.
+
+**Recorded engineering results** · The synthetic fixture records 62 inputs, two rejections, splits of 50/4/6, and successful tamper rejection. Prediction metrics use three existing predictions.
+
+**Known limits** · The fixture checks exact overlaps and manifest integrity. The public capture is an offline status screen. GPU training has not been carried out.
+
 #### What each technology does
 
 | Technology | Role in project 08 |
@@ -18,7 +32,7 @@ A session hash assigns groups deterministically. Export verification and predict
 | [Session Hash / Grouped Split](../../../docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd) | Use a session ID or record ID for deterministic grouped splits. |
 | [JSONL / Manifest](../../../docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd) | Write three JSONL splits with file hashes, counts, group information and version. |
 | [Leakage Check](../../../docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd) | Check exact duplicates and session overlaps across splits; semantic leakage requires separate analysis. |
-| [EM / 字符 F1](../../../docs/projects/08-sft-data-and-evaluation/diagrams/prediction-metrics.mmd) | Normalize whitespace and measure exact match plus character multiset overlap on existing predictions. |
+| [EM / character F1](../../../docs/projects/08-sft-data-and-evaluation/diagrams/prediction-metrics.mmd) | Normalize whitespace and measure exact match plus character multiset overlap on existing predictions. |
 
 ![SFT data preparation and grouped splitting](../../portfolio/artwork/08-split-en.svg)
 

@@ -9,14 +9,28 @@ Persisted task status is authoritative for terminal refresh. Other modules recei
 
 [Historical synthetic media · delivery receipt and SKU](../../screenshots/clip-delivery.png)
 
+### Use case and design
+
+- **Target users** · Livestream operators and clip editors
+- **Business problem** · Long-audio transcription must preserve timing. Clip plans need to match the original video and exported files need traceable SKU linkage.
+- **Engineering approach** · Persist task state, align chunk offsets, update the UI with SSE or polling, and export in the browser with FFmpeg.wasm.
+
+**How to reproduce this workflow** · Open the prepared synthetic task, select the exact SKU, upload the exported MP4, and compare the receipt with the file digest.
+
+**Engineering contribution** · Integrated SKU delivery, scoped service identity and file-level hash verification with the recorded clip engine.
+
+**Recorded engineering results** · Earlier real ASR and Chat acceptance used a 35.553-second synthetic source and produced a decodable MP4. The isolated offline workflow reuses a prepared clip.
+
+**Known limits** · The public capture shows receipt and SKU binding. Provider and offline validation have separate evidence.
+
 #### What each technology does
 
 | Technology | Role in project 03 |
 | --- | --- |
 | [React / WORKERFS](../../../docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd) | Mount the source video in the browser and prepare audio plus the start offset. |
 | [FastAPI / SQLAlchemy](../../../docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd) | Store uploaded audio, create a task, and persist worker progress and clip plans. |
-| [ASR / 时间戳](../../../docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | Transcribe chunks, merge segment offsets and align media timing when needed. |
-| [LLM / 切片计划](../../../docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | Generate proposals via configured chat or offline analysis, then validate them against transcript timing. |
+| [ASR / timestamps](../../../docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | Transcribe chunks, merge segment offsets and align media timing when needed. |
+| [LLM / clip planning](../../../docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | Generate proposals via configured chat or offline analysis, then validate them against transcript timing. |
 | [SSE / EventSource](../../../docs/projects/03-livestream-clipping/diagrams/sse-progress.mmd) | Read task progress once per second. Refresh task details at completion and poll after stream errors. |
 | [FFmpeg.wasm / fflate](../../../docs/projects/03-livestream-clipping/diagrams/export-delivery.mmd) | Export MP4 in the browser and download it or deliver the bytes with a SKU to 05. |
 

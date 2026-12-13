@@ -9,6 +9,20 @@ Asset metadata and approved knowledge body have separate publication paths.
 
 [Historical synthetic records · review and publication states](../../screenshots/04-knowledge-publication.png)
 
+### Use case and design
+
+- **Target users** · Product data stewards, knowledge reviewers and support knowledge operators
+- **Business problem** · Raw assets and customer-facing text need distinct review gates. Publication, withdrawal and consumption require explicit versions and permissions.
+- **Engineering approach** · Store sources and published versions in the shared API layer, enforce reviewer privileges, and expose distinct read paths for 01 and 06.
+
+**How to reproduce this workflow** · Submit from 05, add verified synthetic text in 04, approve and publish. Confirm the version in the final 01 citation.
+
+**Engineering contribution** · Extended SKU linkage, publication snapshots, withdrawal validation and reviewer entry points.
+
+**Recorded engineering results** · The isolated browser verification checked the publication of reviewed synthetic text and the knowledge ID and version returned by 01.
+
+**Known limits** · Review evidence uses synthetic records. An 01 snapshot requires an authorized consumer and version check.
+
 #### What each technology does
 
 | Technology | Role in project 04 |

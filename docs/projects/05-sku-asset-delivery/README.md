@@ -9,6 +9,20 @@ Asset approval and knowledge submission are separate actions. File writes and da
 
 [Historical synthetic clip · pending review and checksum](../../screenshots/05-clip-asset-review.png)
 
+### Use case and design
+
+- **Target users** · Digital asset operators, content producers and asset reviewers
+- **Business problem** · Retries can create duplicate assets. The receipt must identify the original bytes, and approved media needs a separate knowledge handoff.
+- **Engineering approach** · Hash business identity and file bytes separately, distinguish replays from conflicts, and compensate object writes on rollback.
+
+**How to reproduce this workflow** · Open the pending 03 receipt, download the file, verify its digest, approve it and submit it for knowledge review.
+
+**Engineering contribution** · Added cross-module receipts, SKU linkage, scoped delivery and the 04 review handoff.
+
+**Recorded engineering results** · The offline browser check matched the 03 input, the downloaded 05 file and the receipt digest.
+
+**Known limits** · The public capture demonstrates a pending clip receipt, size and checksum.
+
 #### What each technology does
 
 | Technology | Role in project 05 |

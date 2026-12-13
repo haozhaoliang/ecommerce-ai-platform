@@ -9,6 +9,20 @@ The selection and editorial gates are separate. Text and image Provider configur
 
 [Offline text provider · topic selection gate](../../screenshots/02-topic-review.png)
 
+### Use case and design
+
+- **Target users** · Product content operators, editors and reviewers
+- **Business problem** · Generated content needs topic selection, editorial approval and revisions. Pending decisions need durable workflow state.
+- **Engineering approach** · Separate topic selection from the main LangGraph workflow. PostgreSQL checkpoints persist pending interrupts. Text and image Providers are independently configured.
+
+**How to reproduce this workflow** · Start a topic in the standalone 02 configuration. Select a candidate, inspect draft review and check the delivery gate before approval.
+
+**Engineering contribution** · Reused the recorded content graph and UI. Integrated service identity, SKU delivery and usage records.
+
+**Recorded engineering results** · An earlier real text Provider run exercised topic selection, drafting, review and delivery to 05 with offline artwork.
+
+**Known limits** · The capture verifies the topic gate with an offline text provider.
+
 #### What each technology does
 
 | Technology | Role in project 02 |
