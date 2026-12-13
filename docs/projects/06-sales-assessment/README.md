@@ -26,6 +26,11 @@ Generation saves quiz-level source_refs from published verified articles, not a 
 
 [Mermaid](diagrams/grounded-generation.mmd) · [SVG](diagrams/grounded-generation.svg) · [quiz.py L89](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L89) · [quiz.py L42](../../../shared/ai-sale-suite/backend/app/services/quiz.py#L42) · [quiz.py L118](../../../shared/ai-sale-suite/backend/app/services/quiz.py#L118) · [chat.py L360](../../../shared/ai-sale-suite/backend/app/models/chat.py#L360)
 
+![Source-constrained quiz generation](diagrams/grounded-generation.svg)
+
+<details>
+<summary>View native Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -53,11 +58,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### Reviewer preview and candidate start
 
 Server-side gates are checked on detail and start. A candidate receives filtered question fields and cannot start pending or rejected quizzes. Legacy records with null review_status retain compatibility.
 
 [Mermaid](diagrams/preview-and-start.mmd) · [SVG](diagrams/preview-and-start.svg) · [quiz.py L82](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L82) · [quiz.py L227](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L227) · [quiz.py L271](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L271) · [test_quiz_preview_permissions.py](../../../tests/test_quiz_preview_permissions.py)
+
+![Reviewer preview and candidate start](diagrams/preview-and-start.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -81,11 +93,18 @@ sequenceDiagram
   end
 ```
 
+</details>
+
 ### Quiz review and grading lifecycles
 
 AI scoring is an optional configured call based on reference answers and a prompt rubric. Human review may act on submitted answers directly and writes independent fields. Representative accuracy and consistency have not been measured.
 
 [Mermaid](diagrams/assessment-lifecycle.mmd) · [SVG](diagrams/assessment-lifecycle.svg) · [quiz.py L158](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L158) · [quiz.py L300](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L300) · [quiz.py L330](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L330) · [quiz.py L372](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L372) · [quiz.py L200](../../../shared/ai-sale-suite/backend/app/services/quiz.py#L200)
+
+![Quiz review and grading lifecycles](diagrams/assessment-lifecycle.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -108,6 +127,8 @@ stateDiagram-v2
     Attempt access is owner or permitted reviewer.
   end note
 ```
+
+</details>
 
 ## Code and contracts
 

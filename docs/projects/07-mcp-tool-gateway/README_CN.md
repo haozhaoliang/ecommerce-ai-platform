@@ -26,6 +26,11 @@
 
 [Mermaid](diagrams/service-topology.mmd) · [SVG](diagrams/service-topology.svg) · [main.py](../../../07-mcp-agent-platform/gateway/main.py) · [config.yaml](../../../07-mcp-agent-platform/gateway/config.yaml) · [mcp_client_manager.py](../../../07-mcp-agent-platform/gateway/mcp_client_manager.py) · [stdio_catalog_server.py](../../../07-mcp-agent-platform/scripts/stdio_catalog_server.py) · [mcp_bridge.py](../../../01-ai-customer-service/customer-service/app/enterprise/mcp_bridge.py)
 
+![网关与四个 MCP 服务](diagrams/service-topology.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -59,11 +64,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### HTTP 工具发现与调用时序
 
 HTTP 每次操作使用短生命周期的 Streamable 会话。Prompt 获取与列表也经同一管理器调用 MCP Prompt 方法。下游调用异常返回 502，健康检查按服务显示 degraded。
 
 [Mermaid](diagrams/http-tool-sequence.mmd) · [SVG](diagrams/http-tool-sequence.svg) · [mcp_client_manager.py](../../../07-mcp-agent-platform/gateway/mcp_client_manager.py) · [router.py L44](../../../07-mcp-agent-platform/gateway/router.py#L44) · [router.py L99](../../../07-mcp-agent-platform/gateway/router.py#L99) · [router.py L144](../../../07-mcp-agent-platform/gateway/router.py#L144)
+
+![HTTP 工具发现与调用时序](diagrams/http-tool-sequence.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -90,11 +102,18 @@ sequenceDiagram
   end
 ```
 
+</details>
+
 ### 项目命名空间与配额边界
 
 两个有状态服务用已认证项目作为命名空间。网关在受保护请求前检查配额，只有返回 Chat 使用量后才累加，按进程、项目和日期计数。它不是分布式硬预算或预留配额，健康检查和 API 文档走豁免路径。
 
 [Mermaid](diagrams/auth-and-quota.mmd) · [SVG](diagrams/auth-and-quota.svg) · [auth.py](../../../07-mcp-agent-platform/gateway/auth.py) · [quota.py](../../../07-mcp-agent-platform/gateway/quota.py) · [router.py L46](../../../07-mcp-agent-platform/gateway/router.py#L46) · [test_mcp_project_scope.py](../../../tests/test_mcp_project_scope.py)
+
+![项目命名空间与配额边界](diagrams/auth-and-quota.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 ---
@@ -126,6 +145,8 @@ flowchart TB
   classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
+
+</details>
 
 ## 代码与契约
 

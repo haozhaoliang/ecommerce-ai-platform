@@ -26,6 +26,11 @@
 
 [Mermaid](diagrams/knowledge-er.mmd) · [SVG](diagrams/knowledge-er.svg) · [catalog.py](../../../shared/ai-sale-suite/backend/app/models/catalog.py) · [commerce_flow.py L23](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L23) · [chat.py L288](../../../shared/ai-sale-suite/backend/app/models/chat.py#L288)
 
+![真实商品与知识实体关系](diagrams/knowledge-er.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -58,11 +63,18 @@ erDiagram
   }
 ```
 
+</details>
+
 ### 资料导入、清洗与审核门禁
 
 直接导入接口清洗正文，并可用 Idempotency-Key 去重。交付送审与模型辅助提炼是独立入口。视频资料初始只有元数据，审批需要填写可独立使用的知识正文。
 
 [Mermaid](diagrams/intake-and-review.mmd) · [SVG](diagrams/intake-and-review.svg) · [commerce_flow.py L49](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L49) · [asset_governance.py L115](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L115) · [rag_distiller.py](../../../shared/ai-sale-suite/backend/app/services/rag_distiller.py) · [test_stage9_backflow.py](../../../tests/test_stage9_backflow.py)
+
+![资料导入、清洗与审核门禁](diagrams/intake-and-review.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 ---
@@ -92,11 +104,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 发布、撤回与消费端失效
 
 快照只返回已发布、已验证且有可用正文的文章。01 Integrated 读取时检查 complete，数据变化时重建本地索引，并在 Finish 复查文章版本。
 
 [Mermaid](diagrams/publication-state.mmd) · [SVG](diagrams/publication-state.svg) · [commerce_flow.py L161](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L161) · [commerce_flow.py L185](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [commerce_flow.py L233](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L233) · [commerce_flow.py L251](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L251) · [application.py L38](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [agent.py L485](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L485)
+
+![发布、撤回与消费端失效](diagrams/publication-state.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -115,6 +134,8 @@ stateDiagram-v2
     SnapshotExcluded --> SnapshotExcluded: later consumers cannot cite withdrawn version
   }
 ```
+
+</details>
 
 ## 代码与契约
 

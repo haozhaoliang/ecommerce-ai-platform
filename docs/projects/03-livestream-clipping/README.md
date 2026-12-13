@@ -26,6 +26,11 @@ The audio path uploads extracted audio and the worker persists clip plans with f
 
 [Mermaid](diagrams/media-architecture.mmd) · [SVG](diagrams/media-architecture.svg) · [audioExtractor.ts](../../../03-live-clipping-agent/frontend/src/services/audioExtractor.ts) · [upload.py](../../../03-live-clipping-agent/backend/app/api/upload.py) · [pipeline.py L28](../../../03-live-clipping-agent/backend/app/workers/pipeline.py#L28) · [videoClipExporter.ts](../../../03-live-clipping-agent/frontend/src/services/videoClipExporter.ts)
 
+![Browser and backend media architecture](diagrams/media-architecture.svg)
+
+<details>
+<summary>View native Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -57,11 +62,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### ASR segmentation, timing and clip plan
 
 Native Bailian inherits the chunk and offset logic from GroqASRTranscriber. The worker adds a separate video PTS offset when above one second. The analyzer aligns with transcript boundaries and applies scene-specific length rules; absence of a plan fails the task.
 
 [Mermaid](diagrams/asr-clip-analysis.mmd) · [SVG](diagrams/asr-clip-analysis.svg) · [transcriber.py L192](../../../03-live-clipping-agent/backend/app/services/transcriber.py#L192) · [transcriber.py L271](../../../03-live-clipping-agent/backend/app/services/transcriber.py#L271) · [pipeline.py L77](../../../03-live-clipping-agent/backend/app/workers/pipeline.py#L77) · [analyzer.py L421](../../../03-live-clipping-agent/backend/app/services/analyzer.py#L421)
+
+![ASR segmentation, timing and clip plan](diagrams/asr-clip-analysis.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 ---
@@ -94,11 +106,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### Browser MP4 export and SKU receipt
 
 The browser sends MP4 bytes in multipart. The shared receiver computes the SHA-256 and returns it with the receipt. Historical acceptance verified clip interval, decodability and ZIP content separately from upload.
 
 [Mermaid](diagrams/export-delivery.mmd) · [SVG](diagrams/export-delivery.svg) · [videoClipExporter.ts](../../../03-live-clipping-agent/frontend/src/services/videoClipExporter.ts) · [ClipDeliveryModal.tsx](../../../03-live-clipping-agent/frontend/src/components/ClipDeliveryModal.tsx) · [delivery.py L98](../../../03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [test_stage5_clip_delivery.py](../../../tests/test_stage5_clip_delivery.py)
+
+![Browser MP4 export and SKU receipt](diagrams/export-delivery.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -120,6 +139,8 @@ sequenceDiagram
     A-->>B: Receipt or conflict via the proxy
   end
 ```
+
+</details>
 
 ## Code and contracts
 

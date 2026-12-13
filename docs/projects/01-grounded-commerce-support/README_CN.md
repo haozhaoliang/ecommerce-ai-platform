@@ -26,6 +26,11 @@ Hybrid Auto 从 reactive 开始，模型可通过 request_plan 升级规划。In
 
 [Mermaid](diagrams/hybrid-agent.mmd) · [SVG](diagrams/hybrid-agent.svg) · [agent.py L108](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L108) · [agent.py L158](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L158) · [tools.py L115](../../../01-ai-customer-service/customer-service/app/enterprise/tools.py#L115) · [application.py L49](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L49) · [context.py L7](../../../01-ai-customer-service/customer-service/app/context.py#L7)
 
+![Hybrid Agent 与服务边界](diagrams/hybrid-agent.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -57,11 +62,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 混合检索与可信回答
 
 Integrated 在检索前获取授权完整快照。每个查询变体按代码顺序执行 FAISS，再执行 BM25Plus。最终回答只绑定通过校验的引用。
 
 [Mermaid](diagrams/hybrid-rag.mmd) · [SVG](diagrams/hybrid-rag.svg) · [application.py L38](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [rag.py L137](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py#L137) · [agent.py L527](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L527) · [test_rag_explicit_scope.py](../../../tests/test_rag_explicit_scope.py)
+
+![混合检索与可信回答](diagrams/hybrid-rag.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 ---
@@ -94,11 +106,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 先定范围，再做 Query Rewrite
 
 可选改写回调接收当前工具查询和模式提示词，未把完整对话作为改写输入。没有回调的诊断入口无法启用该路径。通用多轮指代消解尚未验证。
 
 [Mermaid](diagrams/query-rewrite.mmd) · [SVG](diagrams/query-rewrite.svg) · [agent.py L268](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L268) · [rag.py L137](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py#L137) · [tools.py L27](../../../01-ai-customer-service/customer-service/app/enterprise/tools.py#L27) · [test_rag_explicit_scope.py](../../../tests/test_rag_explicit_scope.py)
+
+![先定范围，再做 Query Rewrite](diagrams/query-rewrite.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 ---
@@ -128,6 +147,8 @@ flowchart TB
   classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
+
+</details>
 
 ## 代码与契约
 

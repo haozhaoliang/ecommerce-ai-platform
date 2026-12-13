@@ -26,6 +26,11 @@ The generated delivery record points to product and SKU and carries a JSON list 
 
 [Mermaid](diagrams/delivery-er.mmd) · [SVG](diagrams/delivery-er.svg) · [commerce_flow.py L47](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L47) · [commerce_flow.py L84](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L84) · [asset_governance.py L325](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L325)
 
+![SKU, media and delivery data model](diagrams/delivery-er.svg)
+
+<details>
+<summary>View native Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -56,11 +61,18 @@ erDiagram
   }
 ```
 
+</details>
+
 ### MP4 receipt, digest and compensation
 
 After validation, the handler compares the byte digest with the stable task/clip/SKU key. Storage write and database transaction are separate. Rollback and object deletion are compensation and do not guarantee exactly-once semantics.
 
 [Mermaid](diagrams/clip-idempotency.mmd) · [SVG](diagrams/clip-idempotency.svg) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [tos_service.py](../../../shared/ai-sale-suite/backend/app/services/tos_service.py) · [test_stage5_clip_delivery.py](../../../tests/test_stage5_clip_delivery.py)
+
+![MP4 receipt, digest and compensation](diagrams/clip-idempotency.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 ---
@@ -93,11 +105,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 02 and 03 service identities and intake API
 
 The text path stores content and external image references; it does not copy remote media. The clip path sends actual bytes and checks permissions at the shared receiver. Review is a separate human action.
 
 [Mermaid](diagrams/producer-auth.mmd) · [SVG](diagrams/producer-auth.svg) · [delivery.py](../../../02-content-agent/app/graph/nodes/delivery.py) · [delivery.py L98](../../../03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L36](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L36) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257)
+
+![02 and 03 service identities and intake API](diagrams/producer-auth.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -116,6 +135,8 @@ sequenceDiagram
   I->>D: Validated MP4 bytes and transaction
   I-->>V: Receipt and digest
 ```
+
+</details>
 
 ## Code and contracts
 

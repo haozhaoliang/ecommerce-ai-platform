@@ -1,12 +1,12 @@
 # Architecture figure review / 架构图逐图验收
 
-Scope is the v0.2.0 business implementation. Each accepted figure has a source trace and a stated interpretation. Source and SVG are paired; README figures are included inline.
+Scope is the v0.2.0 business implementation. Each accepted figure has a source trace and a stated interpretation. Source and SVG are paired; README embeds the SVG directly and retains native Mermaid in a collapsible section.
 
 审核维度包括组件、分支、顺序、权限、数据归属、模式和失败边界。下表的限制是面试讲解中需要主动说明的部分。
 
 ## Browser evidence / 浏览器证据
 
-All canonical figures were parsed and rendered with Mermaid 11.12.2 in Chromium. The three figures in each bilingual project README and the four platform figures were inspected in both light and dark page themes at an 860 px content width. SVG viewboxes and representative captures record the local review. The two languages use the same underlying technical diagram, with translated titles and explanatory notes.
+All canonical figures were parsed and rendered with Mermaid 11.12.2 in Chromium. The three figures in each bilingual project README and the four platform figures were checked in both light and dark page themes at an 860 px content width. SVG viewboxes and representative captures record the local review. The two languages use the same underlying technical diagram, with translated titles and explanatory notes.
 
 视觉检查修订了平台拓扑宽度、ER 关系标签对比度及子图标题间距。源码检查则纠正了 SKU 筛选与改写顺序、03 runner 的任务领取、SSE 终态与断线行为、05 文件事务边界、06 试卷级来源及 07 双传输边界。浏览器渲染与源码事实分别检查。
 

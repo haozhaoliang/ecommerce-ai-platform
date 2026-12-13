@@ -26,6 +26,11 @@
 
 [Mermaid](diagrams/grounded-generation.mmd) · [SVG](diagrams/grounded-generation.svg) · [quiz.py L89](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L89) · [quiz.py L42](../../../shared/ai-sale-suite/backend/app/services/quiz.py#L42) · [quiz.py L118](../../../shared/ai-sale-suite/backend/app/services/quiz.py#L118) · [chat.py L360](../../../shared/ai-sale-suite/backend/app/models/chat.py#L360)
 
+![已发布知识约束的试卷生成](diagrams/grounded-generation.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -53,11 +58,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 复核预览、答案隔离与开考权限
 
 详情和开考接口各自做服务端检查。考生权限下只返回裁剪过的题目字段，待审或拒绝试卷不能开考。review_status=NULL 的历史记录保留既有兼容行为。
 
 [Mermaid](diagrams/preview-and-start.mmd) · [SVG](diagrams/preview-and-start.svg) · [quiz.py L82](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L82) · [quiz.py L227](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L227) · [quiz.py L271](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L271) · [test_quiz_preview_permissions.py](../../../tests/test_quiz_preview_permissions.py)
+
+![复核预览、答案隔离与开考权限](diagrams/preview-and-start.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -81,11 +93,18 @@ sequenceDiagram
   end
 ```
 
+</details>
+
 ### 试卷审核与作答评分状态
 
 AI 评判是可选 Provider 调用，使用参考答案和提示词评分规则。人工可直接复核已提交答案，写入独立评分字段。尚未评估有代表性的评分准确率和一致性。
 
 [Mermaid](diagrams/assessment-lifecycle.mmd) · [SVG](diagrams/assessment-lifecycle.svg) · [quiz.py L158](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L158) · [quiz.py L300](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L300) · [quiz.py L330](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L330) · [quiz.py L372](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L372) · [quiz.py L200](../../../shared/ai-sale-suite/backend/app/services/quiz.py#L200)
+
+![试卷审核与作答评分状态](diagrams/assessment-lifecycle.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -108,6 +127,8 @@ stateDiagram-v2
     Attempt access is owner or permitted reviewer.
   end note
 ```
+
+</details>
 
 ## 代码与契约
 

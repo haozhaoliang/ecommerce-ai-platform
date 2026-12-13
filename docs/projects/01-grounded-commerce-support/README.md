@@ -26,6 +26,11 @@ Hybrid Auto starts reactive and can upgrade through request_plan. The direct-fac
 
 [Mermaid](diagrams/hybrid-agent.mmd) · [SVG](diagrams/hybrid-agent.svg) · [agent.py L108](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L108) · [agent.py L158](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L158) · [tools.py L115](../../../01-ai-customer-service/customer-service/app/enterprise/tools.py#L115) · [application.py L49](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L49) · [context.py L7](../../../01-ai-customer-service/customer-service/app/context.py#L7)
 
+![Hybrid Agent and service boundary](diagrams/hybrid-agent.svg)
+
+<details>
+<summary>View native Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -57,11 +62,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### Hybrid retrieval and grounded answer
 
 The Integrated consumer fetches complete authorized knowledge before retrieval. FAISS and BM25Plus run one after the other in the per-query loop. Only validated final citations are returned as answer evidence.
 
 [Mermaid](diagrams/hybrid-rag.mmd) · [SVG](diagrams/hybrid-rag.svg) · [application.py L38](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [rag.py L137](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py#L137) · [agent.py L527](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L527) · [test_rag_explicit_scope.py](../../../tests/test_rag_explicit_scope.py)
+
+![Hybrid retrieval and grounded answer](diagrams/hybrid-rag.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 ---
@@ -94,11 +106,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### Scope-first query enhancement
 
 The optional Agent enhancement callback sends the current tool query and mode prompt, without adding the full dialogue as rewrite input. Standalone diagnostics without an enhancement callback cannot request this path. General conversation reference resolution remains unverified.
 
 [Mermaid](diagrams/query-rewrite.mmd) · [SVG](diagrams/query-rewrite.svg) · [agent.py L268](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L268) · [rag.py L137](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py#L137) · [tools.py L27](../../../01-ai-customer-service/customer-service/app/enterprise/tools.py#L27) · [test_rag_explicit_scope.py](../../../tests/test_rag_explicit_scope.py)
+
+![Scope-first query enhancement](diagrams/query-rewrite.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 ---
@@ -128,6 +147,8 @@ flowchart TB
   classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
+
+</details>
 
 ## Code and contracts
 

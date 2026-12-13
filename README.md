@@ -27,6 +27,11 @@ The portal is a status and entry point, not the traffic proxy for every backend.
 
 [Mermaid](docs/public/diagrams/runtime-topology.mmd) · [SVG](docs/public/diagrams/runtime-topology.svg) · [server.py](portal/server.py) · [app.js](portal/app.js) · [main.py](shared/ai-sale-suite/backend/app/main.py) · [application.py L38](01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [config.yaml](07-mcp-agent-platform/gateway/config.yaml) · [prepare_sft.py L73](08-model-finetuning/prepare_sft.py#L73)
 
+![Platform runtime and integration boundaries](docs/public/diagrams/runtime-topology.svg)
+
+<details>
+<summary>View native Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -57,11 +62,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 02 → 05 → 04 → 01 · generated content
 
 Generated receipt and assets enter pending review. Every referenced asset must be approved before creating a pending knowledge document. Publishing the reviewed text is separate.
 
 [Mermaid](docs/public/diagrams/content-to-support.mmd) · [SVG](docs/public/diagrams/content-to-support.svg) · [delivery.py](02-content-agent/app/graph/nodes/delivery.py) · [asset_governance.py L36](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L36) · [asset_governance.py L115](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L115) · [commerce_flow.py L185](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [application.py L38](01-ai-customer-service/customer-service/app/enterprise/application.py#L38)
+
+![02 → 05 → 04 → 01 · generated content](docs/public/diagrams/content-to-support.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -84,11 +96,18 @@ sequenceDiagram
   C->>C: Index eligible knowledge and validate selected citations
 ```
 
+</details>
+
 ### 03 → 05 → 04 → 01 · browser-exported media
 
 The clip bytes and their receipt remain assets. Customer-facing facts enter the knowledge snapshot only after a human supplies and approves usable text.
 
 [Mermaid](docs/public/diagrams/clip-to-support.mmd) · [SVG](docs/public/diagrams/clip-to-support.svg) · [delivery.py L98](03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L257](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [commerce_flow.py L49](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L49) · [agent.py L485](01-ai-customer-service/customer-service/app/enterprise/agent.py#L485)
+
+![03 → 05 → 04 → 01 · browser-exported media](docs/public/diagrams/clip-to-support.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -111,11 +130,18 @@ sequenceDiagram
   C->>C: Validate citation against active version at Finish
 ```
 
+</details>
+
 ### 04 → 06 · shared source and access rules
 
 06 reads published knowledge through the shared data layer, without calling an independent 04 service or the 01 snapshot endpoint.
 
 [Mermaid](docs/public/diagrams/knowledge-to-assessment.mmd) · [SVG](docs/public/diagrams/knowledge-to-assessment.svg) · [commerce_flow.py L185](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [quiz.py L89](shared/ai-sale-suite/backend/app/routers/quiz.py#L89) · [quiz.py L42](shared/ai-sale-suite/backend/app/services/quiz.py#L42) · [quiz.py L227](shared/ai-sale-suite/backend/app/routers/quiz.py#L227) · [quiz.py L271](shared/ai-sale-suite/backend/app/routers/quiz.py#L271)
+
+![04 → 06 · shared source and access rules](docs/public/diagrams/knowledge-to-assessment.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -136,6 +162,8 @@ sequenceDiagram
     S-->>T: 422, no draft
   end
 ```
+
+</details>
 
 [Figure review](docs/public/DIAGRAM_REVIEW.md) · [Data model](docs/public/DATA_MODEL.md) · [Service identities](docs/security/RBAC_PERMISSION_MATRIX.md)
 

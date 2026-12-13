@@ -26,6 +26,11 @@ The Vue client uses FastAPI on port 8002. 02 accepts shared authentication; grap
 
 [Mermaid](diagrams/system.mmd) · [SVG](diagrams/system.svg) · [workflow.py](../../../02-content-agent/app/api/v1/workflow.py) · [utils.py L24](../../../02-content-agent/app/graph/utils.py#L24) · [llm_service.py](../../../02-content-agent/app/services/llm_service.py) · [image_service.py](../../../02-content-agent/app/services/image_service.py) · [delivery.py](../../../02-content-agent/app/graph/nodes/delivery.py)
 
+![Content workflow and runtime components](diagrams/system.svg)
+
+<details>
+<summary>View native Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -56,11 +61,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### Concrete main graph and topic subgraph
 
 The topic subgraph inherits the main checkpointer. Reject returns a Command to write_draft with review_feedback. Human selection and editing are workflow control points.
 
 [Mermaid](diagrams/langgraph.mmd) · [SVG](diagrams/langgraph.svg) · [workflow.py L22](../../../02-content-agent/app/graph/workflow.py#L22) · [topic_selection.py L63](../../../02-content-agent/app/graph/subgraphs/topic_selection.py#L63) · [writer.py](../../../02-content-agent/app/graph/nodes/writer.py) · [visualizer.py](../../../02-content-agent/app/graph/nodes/visualizer.py)
+
+![Concrete main graph and topic subgraph](diagrams/langgraph.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 ---
@@ -90,11 +102,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### Interrupt and PostgreSQL resume
 
 Read state and stream resume extract interrupt information either from LangGraph state or streamed events. Resume reuses the owner-scoped thread and re-enters the interrupted node with Command(resume=...).
 
 [Mermaid](diagrams/checkpoint-resume.mmd) · [SVG](diagrams/checkpoint-resume.svg) · [workflow.py L314](../../../02-content-agent/app/api/v1/workflow.py#L314) · [workflow.py L779](../../../02-content-agent/app/api/v1/workflow.py#L779) · [utils.py L24](../../../02-content-agent/app/graph/utils.py#L24)
+
+![Interrupt and PostgreSQL resume](diagrams/checkpoint-resume.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -119,6 +138,8 @@ sequenceDiagram
     API-->>U: Reject resume
   end
 ```
+
+</details>
 
 ## Code and contracts
 

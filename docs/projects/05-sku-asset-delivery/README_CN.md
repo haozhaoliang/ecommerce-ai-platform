@@ -26,6 +26,11 @@ GeneratedDelivery 持有商品和 SKU 外键，素材 ID 保存在 JSON 集合�
 
 [Mermaid](diagrams/delivery-er.mmd) · [SVG](diagrams/delivery-er.svg) · [commerce_flow.py L47](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L47) · [commerce_flow.py L84](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L84) · [asset_governance.py L325](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L325)
 
+![SKU、素材、文件与交付回执](diagrams/delivery-er.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -56,11 +61,18 @@ erDiagram
   }
 ```
 
+</details>
+
 ### MP4 回执、SHA-256 与补偿清理
 
 校验完成后，接口用任务、切片和 SKU 组成稳定键，再比较文件字节摘要。写文件与数据库提交是两个边界，失败时补偿删除；不具备分布式事务或 Exactly-Once 保证。
 
 [Mermaid](diagrams/clip-idempotency.mmd) · [SVG](diagrams/clip-idempotency.svg) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [tos_service.py](../../../shared/ai-sale-suite/backend/app/services/tos_service.py) · [test_stage5_clip_delivery.py](../../../tests/test_stage5_clip_delivery.py)
+
+![MP4 回执、SHA-256 与补偿清理](diagrams/clip-idempotency.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 ---
@@ -93,11 +105,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 02、03 双入口与服务身份
 
 文案路径保存文本和配图引用，不抓取外部文件。视频路径上传真实字节，在共享接收端校验权限。素材审核另由人工发起。
 
 [Mermaid](diagrams/producer-auth.mmd) · [SVG](diagrams/producer-auth.svg) · [delivery.py](../../../02-content-agent/app/graph/nodes/delivery.py) · [delivery.py L98](../../../03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L36](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L36) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257)
+
+![02、03 双入口与服务身份](diagrams/producer-auth.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -116,6 +135,8 @@ sequenceDiagram
   I->>D: Validated MP4 bytes and transaction
   I-->>V: Receipt and digest
 ```
+
+</details>
 
 ## 代码与契约
 

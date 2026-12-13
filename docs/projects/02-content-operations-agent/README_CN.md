@@ -26,6 +26,11 @@ Vue 经 8002 的 FastAPI 操作工作流，登录使用共享认证，检查点�
 
 [Mermaid](diagrams/system.mmd) · [SVG](diagrams/system.svg) · [workflow.py](../../../02-content-agent/app/api/v1/workflow.py) · [utils.py L24](../../../02-content-agent/app/graph/utils.py#L24) · [llm_service.py](../../../02-content-agent/app/services/llm_service.py) · [image_service.py](../../../02-content-agent/app/services/image_service.py) · [delivery.py](../../../02-content-agent/app/graph/nodes/delivery.py)
 
+![内容运营工作流与运行组件](diagrams/system.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -56,11 +61,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### LangGraph 主图、选题子图与反馈回路
 
 选题子图继承主图的检查点。驳回用 Command 跳回 write_draft 并传递 review_feedback。选题与审稿是人工控制点。
 
 [Mermaid](diagrams/langgraph.mmd) · [SVG](diagrams/langgraph.svg) · [workflow.py L22](../../../02-content-agent/app/graph/workflow.py#L22) · [topic_selection.py L63](../../../02-content-agent/app/graph/subgraphs/topic_selection.py#L63) · [writer.py](../../../02-content-agent/app/graph/nodes/writer.py) · [visualizer.py](../../../02-content-agent/app/graph/nodes/visualizer.py)
+
+![LangGraph 主图、选题子图与反馈回路](diagrams/langgraph.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 ---
@@ -90,11 +102,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### Interrupt、thread_id 与 PostgreSQL 恢复
 
 状态接口与 SSE 从现有图状态或事件读取中断信息。恢复使用同一所有者范围的 thread，并通过 Command(resume=...) 重新进入中断节点。
 
 [Mermaid](diagrams/checkpoint-resume.mmd) · [SVG](diagrams/checkpoint-resume.svg) · [workflow.py L314](../../../02-content-agent/app/api/v1/workflow.py#L314) · [workflow.py L779](../../../02-content-agent/app/api/v1/workflow.py#L779) · [utils.py L24](../../../02-content-agent/app/graph/utils.py#L24)
+
+![Interrupt、thread_id 与 PostgreSQL 恢复](diagrams/checkpoint-resume.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -119,6 +138,8 @@ sequenceDiagram
     API-->>U: Reject resume
   end
 ```
+
+</details>
 
 ## 代码与契约
 

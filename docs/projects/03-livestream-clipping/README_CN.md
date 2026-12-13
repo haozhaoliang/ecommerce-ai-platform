@@ -26,6 +26,11 @@
 
 [Mermaid](diagrams/media-architecture.mmd) · [SVG](diagrams/media-architecture.svg) · [audioExtractor.ts](../../../03-live-clipping-agent/frontend/src/services/audioExtractor.ts) · [upload.py](../../../03-live-clipping-agent/backend/app/api/upload.py) · [pipeline.py L28](../../../03-live-clipping-agent/backend/app/workers/pipeline.py#L28) · [videoClipExporter.ts](../../../03-live-clipping-agent/frontend/src/services/videoClipExporter.ts)
 
+![浏览器与后端媒体架构](diagrams/media-architecture.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -57,11 +62,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### ASR 分段、时间轴与切片计划
 
 百炼原生适配器继承 GroqASRTranscriber 的分段与偏移逻辑。Worker 另行应用大于一秒的原视频 PTS 偏移。分析器按转录边界对齐并执行场景时长规则，无有效计划进入失败状态。
 
 [Mermaid](diagrams/asr-clip-analysis.mmd) · [SVG](diagrams/asr-clip-analysis.svg) · [transcriber.py L192](../../../03-live-clipping-agent/backend/app/services/transcriber.py#L192) · [transcriber.py L271](../../../03-live-clipping-agent/backend/app/services/transcriber.py#L271) · [pipeline.py L77](../../../03-live-clipping-agent/backend/app/workers/pipeline.py#L77) · [analyzer.py L421](../../../03-live-clipping-agent/backend/app/services/analyzer.py#L421)
+
+![ASR 分段、时间轴与切片计划](diagrams/asr-clip-analysis.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 ---
@@ -94,11 +106,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 浏览器导出与 SKU 交付回执
 
 浏览器通过 multipart 发送 MP4。本次交付的 SHA-256 由共享接收端计算后通过回执返回。历史验收分别核对了时间区间、视频解码及 ZIP 文件内容。
 
 [Mermaid](diagrams/export-delivery.mmd) · [SVG](diagrams/export-delivery.svg) · [videoClipExporter.ts](../../../03-live-clipping-agent/frontend/src/services/videoClipExporter.ts) · [ClipDeliveryModal.tsx](../../../03-live-clipping-agent/frontend/src/components/ClipDeliveryModal.tsx) · [delivery.py L98](../../../03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [test_stage5_clip_delivery.py](../../../tests/test_stage5_clip_delivery.py)
+
+![浏览器导出与 SKU 交付回执](diagrams/export-delivery.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -120,6 +139,8 @@ sequenceDiagram
     A-->>B: Receipt or conflict via the proxy
   end
 ```
+
+</details>
 
 ## 代码与契约
 

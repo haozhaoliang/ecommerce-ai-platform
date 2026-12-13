@@ -26,6 +26,11 @@
 
 [Mermaid](diagrams/dataset-architecture.mmd) · [SVG](diagrams/dataset-architecture.svg) · [prepare_sft.py L19](../../../08-model-finetuning/prepare_sft.py#L19) · [prepare_sft.py L73](../../../08-model-finetuning/prepare_sft.py#L73) · [verify_dataset.py L12](../../../08-model-finetuning/verify_dataset.py#L12) · [evaluate_predictions.py L8](../../../08-model-finetuning/evaluate_predictions.py#L8)
 
+![授权 SFT 导出与清单校验架构](diagrams/dataset-architecture.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -50,11 +55,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 脱敏、去重和确定性会话拆分
 
 80/10/10 是 SHA-256 桶比例，小样本条数不会强制按比例切齐。内容哈希以规范化后的消息为输入。缺会话 ID 时回退到记录 ID，规则脱敏与字节去重无法覆盖所有语义近似或身份线索。
 
 [Mermaid](diagrams/grouped-split.mmd) · [SVG](diagrams/grouped-split.svg) · [prepare_sft.py L10](../../../08-model-finetuning/prepare_sft.py#L10) · [prepare_sft.py L19](../../../08-model-finetuning/prepare_sft.py#L19) · [test_close_data_portal.py](../../../tests/test_close_data_portal.py) · [dataset-offline.json](../../evaluation/dataset-offline.json)
+
+![脱敏、去重和确定性会话拆分](diagrams/grouped-split.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 ---
@@ -87,11 +99,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 离线预测 Exact Match 和字符 F1
 
 评估输入是已生成的预测。先去空白，再按整串计算 EM，字符 F1 用多重集交集，保留重复字计数。这个评估不反映生产推理表现或事实可靠性。
 
 [Mermaid](diagrams/prediction-metrics.mmd) · [SVG](diagrams/prediction-metrics.svg) · [evaluate_predictions.py L8](../../../08-model-finetuning/evaluate_predictions.py#L8) · [dataset_benchmark.py](../../../scripts/evaluation/dataset_benchmark.py)
+
+![离线预测 Exact Match 和字符 F1](diagrams/prediction-metrics.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 ---
@@ -116,6 +135,8 @@ flowchart TB
   classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
+
+</details>
 
 ## 代码与契约
 

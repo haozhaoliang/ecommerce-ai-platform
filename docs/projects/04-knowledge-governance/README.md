@@ -26,6 +26,11 @@ Solid relationships denote modeled foreign keys. asset_ids is JSON and published
 
 [Mermaid](diagrams/knowledge-er.mmd) · [SVG](diagrams/knowledge-er.svg) · [catalog.py](../../../shared/ai-sale-suite/backend/app/models/catalog.py) · [commerce_flow.py L23](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L23) · [chat.py L288](../../../shared/ai-sale-suite/backend/app/models/chat.py#L288)
 
+![Shared product and knowledge entities](diagrams/knowledge-er.svg)
+
+<details>
+<summary>View native Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -58,11 +63,18 @@ erDiagram
   }
 ```
 
+</details>
+
 ### Knowledge intake, cleanup and gated approval
 
 Direct document intake can clean text and deduplicate on Idempotency-Key. Delivery submission and model-assisted extraction are distinct paths. A video delivery starts with metadata; review must supply text that is usable independently.
 
 [Mermaid](diagrams/intake-and-review.mmd) · [SVG](diagrams/intake-and-review.svg) · [commerce_flow.py L49](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L49) · [asset_governance.py L115](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L115) · [rag_distiller.py](../../../shared/ai-sale-suite/backend/app/services/rag_distiller.py) · [test_stage9_backflow.py](../../../tests/test_stage9_backflow.py)
+
+![Knowledge intake, cleanup and gated approval](diagrams/intake-and-review.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 ---
@@ -92,11 +104,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### Publication, withdrawal and consumer freshness
 
 The snapshot includes published, verified articles with usable content. In Integrated mode 01 validates complete and rebuilds its local index when the data differs, then checks current article version again at Finish.
 
 [Mermaid](diagrams/publication-state.mmd) · [SVG](diagrams/publication-state.svg) · [commerce_flow.py L161](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L161) · [commerce_flow.py L185](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [commerce_flow.py L233](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L233) · [commerce_flow.py L251](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L251) · [application.py L38](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [agent.py L485](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L485)
+
+![Publication, withdrawal and consumer freshness](diagrams/publication-state.svg)
+
+<details>
+<summary>View native Mermaid</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -115,6 +134,8 @@ stateDiagram-v2
     SnapshotExcluded --> SnapshotExcluded: later consumers cannot cite withdrawn version
   }
 ```
+
+</details>
 
 ## Code and contracts
 

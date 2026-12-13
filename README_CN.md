@@ -27,6 +27,11 @@
 
 [Mermaid](docs/public/diagrams/runtime-topology.mmd) · [SVG](docs/public/diagrams/runtime-topology.svg) · [server.py](portal/server.py) · [app.js](portal/app.js) · [main.py](shared/ai-sale-suite/backend/app/main.py) · [application.py L38](01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [config.yaml](07-mcp-agent-platform/gateway/config.yaml) · [prepare_sft.py L73](08-model-finetuning/prepare_sft.py#L73)
 
+![平台运行拓扑与集成边界](docs/public/diagrams/runtime-topology.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
+
 ```mermaid
 ---
 config:
@@ -57,11 +62,18 @@ flowchart TB
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+</details>
+
 ### 02 → 05 → 04 → 01 · 运营文案闭环
 
 生成内容进入待审核。交付引用的全部素材需通过审核，才能创建待审知识资料；知识发布另行执行。
 
 [Mermaid](docs/public/diagrams/content-to-support.mmd) · [SVG](docs/public/diagrams/content-to-support.svg) · [delivery.py](02-content-agent/app/graph/nodes/delivery.py) · [asset_governance.py L36](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L36) · [asset_governance.py L115](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L115) · [commerce_flow.py L185](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [application.py L38](01-ai-customer-service/customer-service/app/enterprise/application.py#L38)
+
+![02 → 05 → 04 → 01 · 运营文案闭环](docs/public/diagrams/content-to-support.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -84,11 +96,18 @@ sequenceDiagram
   C->>C: Index eligible knowledge and validate selected citations
 ```
 
+</details>
+
 ### 03 → 05 → 04 → 01 · 视频交付闭环
 
 文件及其回执属于素材。人工补写并批准可对客使用的正文后，该内容才能进入可信知识快照。
 
 [Mermaid](docs/public/diagrams/clip-to-support.mmd) · [SVG](docs/public/diagrams/clip-to-support.svg) · [delivery.py L98](03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L257](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [commerce_flow.py L49](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L49) · [agent.py L485](01-ai-customer-service/customer-service/app/enterprise/agent.py#L485)
+
+![03 → 05 → 04 → 01 · 视频交付闭环](docs/public/diagrams/clip-to-support.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -111,11 +130,18 @@ sequenceDiagram
   C->>C: Validate citation against active version at Finish
 ```
 
+</details>
+
 ### 04 → 06 · 共享知识消费及权限
 
 06 经共享数据层查询发布知识，无独立的 04 网络服务调用，也不读取供 01 使用的快照接口。
 
 [Mermaid](docs/public/diagrams/knowledge-to-assessment.mmd) · [SVG](docs/public/diagrams/knowledge-to-assessment.svg) · [commerce_flow.py L185](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [quiz.py L89](shared/ai-sale-suite/backend/app/routers/quiz.py#L89) · [quiz.py L42](shared/ai-sale-suite/backend/app/services/quiz.py#L42) · [quiz.py L227](shared/ai-sale-suite/backend/app/routers/quiz.py#L227) · [quiz.py L271](shared/ai-sale-suite/backend/app/routers/quiz.py#L271)
+
+![04 → 06 · 共享知识消费及权限](docs/public/diagrams/knowledge-to-assessment.svg)
+
+<details>
+<summary>查看原生 Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -136,6 +162,8 @@ sequenceDiagram
     S-->>T: 422, no draft
   end
 ```
+
+</details>
 
 [逐图验收](docs/public/DIAGRAM_REVIEW.md) · [数据模型](docs/public/DATA_MODEL.md) · [服务身份与权限](docs/security/RBAC_PERMISSION_MATRIX.md)
 
