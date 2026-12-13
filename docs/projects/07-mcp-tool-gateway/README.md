@@ -50,7 +50,7 @@ flowchart LR
 
 ## Evidence and contributions
 
-Earlier runs verified service health, scoped authorization and a catalog stdio call. This is separate from live-model quality.
+Earlier runs verified service health, scoped authorization and a catalog stdio call. Six new isolated gateway tests cover authenticated retrieval and memory scope. This is separate from live-model quality.
 
 Reused the recorded MCP baseline. Platform work includes lifecycle compatibility and a shared catalog adapter.
 

@@ -24,6 +24,6 @@ flowchart LR
 | [mcp_client_manager.py](gateway/mcp_client_manager.py), [config.yaml](gateway/config.yaml) | Downstream discovery and session management |
 | [shared services](shared), [catalog stdio tool](scripts/stdio_catalog_server.py) | Service implementations and a separate adapter for catalog inspection |
 
-调用工具传入服务名、工具名和参数，返回工具结果。健康检查开放，项目工具和用量接口需要已配置项目 Key。门户 JWT 不代替网关 Key。配额按项目记录在进程内，重启不保留，不可用作持久账单或分布式限流。项目密钥从本机环境读取。健康状态仅证明连接和工具发现。
+调用工具传入服务名、工具名和参数，返回工具结果。健康检查开放，项目工具和用量接口需要已配置项目 Key。门户 JWT 不代替网关 Key。检索与记忆工具以认证项目作为命名空间；与当前身份不符的调用在下游执行前拒绝。[网关范围回归](../tests/test_mcp_project_scope.py)配额按项目记录在进程内，重启不保留，不可用作持久账单或分布式限流。项目密钥从本机环境读取。健康状态仅证明连接和工具发现。
 
 From this directory, install dependencies with `uv sync`, copy [.env.example](.env.example) for local configuration, and run `uv run python scripts/start_all_services.py`. The gateway listens on 8007. Start the separate page with `python3 -m http.server 3007 --bind 127.0.0.1 --directory management`. Previous tests observed health and authorization responses and catalog stdio behavior. Hosted model calls and all protected tools were outside that health run. Avoid enabling real providers just to collect screenshots.

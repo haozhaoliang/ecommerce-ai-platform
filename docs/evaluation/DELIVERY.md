@@ -7,6 +7,7 @@ The local release checks used a clean archive plus this change set, fresh Python
 | Area | Result | Evidence |
 | --- | --- | --- |
 | 01 and scripted Agent contracts | PASS | 269 tests including enterprise Agent, MCP loopback transport, evidence, scope and 08 dataset regressions. Models were mocked or scripted. This does not measure real tool selection accuracy. |
+| 07 project binding | PASS | Six in-process API tests use synthetic project identities and a stubbed downstream. Conflicting scope is rejected before dispatch. |
 | 03 contracts | PASS | 28 tests for ASR adapter selection, lifespan, progress, export and task handling. |
 | 02–06 frontend builds | PASS | Five npm builds in the clean archive; 03–06 also run TypeScript checks as part of build. 04–06 emitted large-chunk recommendations. |
 | Database baseline and SQL migrations | PASS | A new temporary PostgreSQL instance loaded pgvector, started the shared API with the explicit psycopg2 driver and replayed all eight migrations. The Docker image runtime is separately covered by the hosted Compose job. |
@@ -22,7 +23,7 @@ The local release checks used a clean archive plus this change set, fresh Python
 ```bash
 PYTHONPATH=01-ai-customer-service/customer-service \
   01-ai-customer-service/customer-service/.venv/bin/python -m pytest -q \
-  tests/test_rag_explicit_scope.py tests/test_close_data_portal.py \
+  tests/test_rag_explicit_scope.py tests/test_close_data_portal.py tests/test_mcp_project_scope.py \
   01-ai-customer-service/customer-service/tests/enterprise
 (cd 03-live-clipping-agent/backend && .venv/bin/python -m pytest -q tests)
 bash scripts/interview_demo.sh --browser-smoke

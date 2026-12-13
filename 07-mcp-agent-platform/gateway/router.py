@@ -22,6 +22,8 @@ logger = logging.getLogger("gateway.router")
 
 router = APIRouter(prefix="/api")
 
+PROJECT_SCOPED_SERVICES = frozenset({"rag-service", "memory-service"})
+
 
 # ── 请求体模型 ──────────────────────────────────────────
 
@@ -53,8 +55,17 @@ async def call_tool(request: Request, body: ToolCallRequest):
         trace_id, project_id, body.service, body.tool,
     )
 
+    arguments = body.arguments
+    if body.service in PROJECT_SCOPED_SERVICES:
+        # 检索与记忆的租户由鉴权结果决定。拒绝不一致的参数，避免跨项目读写。
+        if "project_id" in arguments and arguments["project_id"] != project_id:
+            return JSONResponse(status_code=403, content={
+                "error": "项目标识与认证身份不一致", "trace_id": trace_id,
+            })
+        arguments = {**arguments, "project_id": project_id}
+
     try:
-        result = await mcp.call_tool(body.service, body.tool, body.arguments)
+        result = await mcp.call_tool(body.service, body.tool, arguments)
     except MCPCallError as e:
         return JSONResponse(status_code=502, content={"error": str(e), "trace_id": trace_id})
     except BaseException as e:

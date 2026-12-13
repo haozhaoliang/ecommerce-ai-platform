@@ -77,7 +77,7 @@ These diagrams describe business or execution states. Diagram aliases are explan
 | Concern | Implemented design | Comparison or validation |
 | --- | --- | --- |
 | 协议边界 | 前端使用业务 HTTP；网关到服务使用 MCP。 | 解释 Tool Calling 与 MCP 的层次差异。 |
-| 项目身份 | X-API-Key 对应项目，门户 JWT 不等价。 | 匿名 /api/quota/usage 的受保护状态。 |
+| 项目身份 | X-API-Key 对应项目，门户 JWT 不等价。RAG 和 Memory 工具的 project_id 由当前认证项目绑定，冲突时在转发前拒绝。 | 匿名 /api/quota/usage 的受保护状态。 |
 | stdio | 目录工具以独立子进程处理 SDK 协议。 | 对比 streamable HTTP 的地址与生命周期。 |
 
 ## Technical Deep Dive
@@ -102,7 +102,7 @@ LLM 服务独立报告自身模型能力，不能外推全平台共用。
 
 ### 项目身份
 
-X-API-Key 对应项目，门户 JWT 不等价。
+X-API-Key 对应项目，门户 JWT 不等价。RAG 和 Memory 工具的 project_id 由当前认证项目绑定，冲突时在转发前拒绝。
 
 讨论与验证。匿名 /api/quota/usage 的受保护状态。
 
@@ -155,6 +155,10 @@ Prompt Hub 提供模板服务，当前没有由此推导出的全平台版本治
 - 实现。stdio 目录适配通过共享服务读取可售数，保留离线合成路径。
 - 证据。stdio_catalog_server.py；历史与 REST 结果核对。
 - 限制。示例接入不代表所有业务模块经 07。
+
+## Project namespace boundary
+
+[Gateway regression](../../../tests/test_mcp_project_scope.py) uses synthetic identities and verifies that the authenticated project determines retrieval and memory scope. Downstream services remain on loopback in the supported local topology.
 
 ## Evidence and implementation limits
 

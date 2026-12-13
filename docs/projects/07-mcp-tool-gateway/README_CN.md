@@ -50,7 +50,7 @@ GET /api/health；POST /api/tool/list、/api/tool/call；GET /api/quota/usage。
 
 ## 证据范围与贡献
 
-历史验证四个服务、项目鉴权和 stdio 目录读取。当前账户不能据此宣称所有模型调用已通过统一网关。
+历史验证四个服务、项目鉴权和 stdio 目录读取。本轮新增 6 项项目范围回归。当前账户不能据此宣称所有模型调用已通过统一网关。
 
 MCP_Agent-master/mcp-demo。复用共享工具；平台修改会话生命周期、目录适配和联通证据。
 
