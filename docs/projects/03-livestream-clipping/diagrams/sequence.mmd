@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant C as Editor + original media
+    participant K as Task worker
+    participant G as ASR or analysis adapter
+    participant S as Browser export and asset API
+    C->>K: Submit
+    K->>G: Validate timestamps
+    alt Eligible
+        G-->>K: Validated state
+        K->>S: Confirm bytes and SKU
+        S-->>K: Result or reference
+        K-->>C: Task state to UI and file receipt
+    else Rejected or unavailable
+        G-->>K: Error or empty evidence
+        K-->>C: Explicit status
+    end

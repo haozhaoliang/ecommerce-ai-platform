@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> Input
+    state "Reviewed rows or predictions" as Input
+    state "Export or evaluation CLI" as Check
+    state "Grouping and format checks" as Work
+    state "Outcome persisted or reported" as Done
+    Input --> Check
+    Check --> Work: allowed
+    Check --> Failed: blocked
+    Work --> Done: completed
+    Work --> Failed: error
+    Done --> [*]
+    Failed --> [*]

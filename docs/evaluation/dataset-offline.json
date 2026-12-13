@@ -1,0 +1,21 @@
+{
+  "input_rows": 62,
+  "rejected": 2,
+  "manifest_check": {
+    "version": "879dadbd8ec7cb909dcf23b022024aaf425962f4fbcdfb29a7bbc2365a761fff",
+    "counts": {
+      "train": 50,
+      "validation": 4,
+      "test": 6
+    },
+    "unique_source_groups": 30,
+    "verified": true
+  },
+  "tamper_rejected": true,
+  "synthetic_prediction_metrics": {
+    "samples": 3,
+    "exact_match": 0.3333333333333333,
+    "character_f1": 0.6190476190476191
+  },
+  "external_model_calls": 0
+}

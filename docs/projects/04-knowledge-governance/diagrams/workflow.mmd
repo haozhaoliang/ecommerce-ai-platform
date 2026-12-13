@@ -1,0 +1,4 @@
+flowchart LR
+    N0["待审资料 / Pending document"] -->|"input"| N1["正文审核 / Text review"]
+    N1["正文审核 / Text review"] -->|"state"| N2["发布与快照 / Publish and snapshot"]
+    N2["发布与快照 / Publish and snapshot"] -->|"result"| N3["撤回 / Withdrawal"]

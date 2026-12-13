@@ -1,5 +1,7 @@
 # 电商 AI 智能运营平台
 
+[![Offline verification](https://github.com/haozhaoliang/ecommerce-ai-platform/actions/workflows/verification.yml/badge.svg)](https://github.com/haozhaoliang/ecommerce-ai-platform/actions/workflows/verification.yml)
+
 [English](README.md) · [首次体验](#首次体验) · [技术架构](docs/public/ARCHITECTURE.md) · [验收证据](docs/public/VERIFICATION.md) · [截图](docs/screenshots/README.md) · [v0.1.0 发布说明](RELEASE_NOTES.md)
 
 八个应用将电商内容与直播切片流转成经审核、与 SKU 关联的商品知识。客服可引用已发布的具体版本，并从业务 API 查询当前售价与库存。销售考核从已审核知识出题，保留人工复核与考生权限边界。
@@ -37,7 +39,7 @@ flowchart TB
     AE -.->|"配置的 Chat、Embedding 或 Rerank"| X
 ```
 
-统一门户提供独立模块入口，展示 HTTP 和已配置的业务就绪检查。04、05、06 共用业务 API。01 独立读取共享目录和授权知识快照。07 是独立 MCP/HTTP 服务与示例客户端，08 提供静态状态页和本地工具。
+统一门户提供独立模块入口，展示 HTTP 和已配置的业务就绪检查。04、05、06 共用业务 API。06 从共享后端消费 04 已发布的知识。01 独立读取共享目录和授权知识快照。07 是独立 MCP/HTTP 服务与示例客户端，08 提供静态状态页和本地工具。
 
 ### 02 → 05 → 04 → 01
 
@@ -61,20 +63,22 @@ flowchart LR
 
 [详细架构与取舍](docs/public/ARCHITECTURE.md) · [ER 模型与接口契约](docs/public/DATA_MODEL.md) · [身份、服务权限与人工复核](docs/security/RBAC_PERMISSION_MATRIX.md)
 
-## 八个模块
+## 八个独立展示项目
 
-| 模块 | 体验与技术入口 |
-| --- | --- |
-| [01 AI 智能客服](01-ai-customer-service/customer-service/README.md) · 8000 | 查询准确 SKU，核对引用版本，再查询售价库存。源码包含统一 Agent 图、工具注册和本地 RAG。 |
-| [02 电商运营 Agent](02-content-agent/README.md) · 3002 | 生成候选选题，人工确定、审核或修改草稿，再交付 05。Vue 界面呈现 LangGraph 检查点流程。 |
-| [03 直播切片 Agent](03-live-clipping-agent/README.md) · 3003 | 查看转录时间点，基于源视频导出 MP4/ZIP，按 SKU 交付。转录、分析、导出及传输各有失败边界。 |
-| [04 AI 数据中台](04-data-platform/README_CN.md) · 3004 | 审核待审资料、补充可用正文、发布或撤回。ETL、暂存、知识提炼及学员功能复用共享后端。 |
-| [05 AI 素材中心](05-ai-asset-center/README_CN.md) · 3005 | 查看收据，下载验证文件，审核后提交 04。存储状态与治理状态分别记录。 |
-| [06 AI 销售考核](06-sales-assessment/README_CN.md) · 3006 | 按已发布知识生成一题，对比复核预览与考生视图。AI 评判与人工结果分别保存。 |
-| [07 MCP 与 Agent 平台](07-mcp-agent-platform/README_CN.md) · 3007 | 查看模型、检索、记忆和提示词服务健康状态。受保护调用使用独立项目 Key 和进程内用量记录。 |
-| [08 模型训练与微调](08-model-finetuning/README_CN.md) · 3008 | 查看可复现的数据集拆分与指纹，评估已有预测，了解 LoRA 参考流水线。状态页不部署训练或推理服务。 |
+[Project index · architecture · résumés · interviews](docs/portfolio/PROJECT_INDEX.md)
 
-标准门户端口为 3000。首次体验启动五个模块，使用独立回环端口。[八模块独立启动](docs/deployment/LOCAL_DEVELOPMENT.md#independent-module-setup--八模块独立启动)
+| ID | 中文项目 | English project | Core stack |
+| --- | --- | --- | --- |
+| 01 | [企业级可信智能客服系统](docs/projects/01-grounded-commerce-support/README_CN.md) | [Grounded Commerce Support Agent](docs/projects/01-grounded-commerce-support/README.md) | FastAPI, LangGraph, SQLite, FAISS, BM25Plus, RRF, optional reranking |
+| 02 | [人机协同式电商内容运营 Agent](docs/projects/02-content-operations-agent/README_CN.md) | [Human-in-the-Loop Content Operations Agent](docs/projects/02-content-operations-agent/README.md) | Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX |
+| 03 | [AI 直播视频分析与智能切片工作台](docs/projects/03-livestream-clipping/README_CN.md) | [AI-Powered Livestream Video Intelligence](docs/projects/03-livestream-clipping/README.md) | React, TypeScript, FastAPI, SQLAlchemy, ASR, FFmpeg.wasm, FFmpeg, SSE |
+| 04 | [企业商品知识治理与发布平台](docs/projects/04-knowledge-governance/README_CN.md) | [Product Knowledge Governance Platform](docs/projects/04-knowledge-governance/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, pgvector |
+| 05 | [企业数字素材管理与交付系统](docs/projects/05-sku-asset-delivery/README_CN.md) | [Digital Asset Management and Delivery](docs/projects/05-sku-asset-delivery/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, SHA-256, local or object storage |
+| 06 | [AI 销售培训与智能考核系统](docs/projects/06-sales-assessment/README_CN.md) | [AI Sales Training and Assessment](docs/projects/06-sales-assessment/README.md) | React, FastAPI, PostgreSQL, Pydantic, optional chat assessment |
+| 07 | [企业 MCP 工具与模型服务网关](docs/projects/07-mcp-tool-gateway/README_CN.md) | [Enterprise MCP Tool and Model Gateway](docs/projects/07-mcp-tool-gateway/README.md) | FastAPI, FastMCP, streamable HTTP, stdio, Chroma, SQLite |
+| 08 | [大模型 SFT 数据工程与离线评估系统](docs/projects/08-sft-data-and-evaluation/README_CN.md) | [LLM SFT Data Engineering and Offline Evaluation](docs/projects/08-sft-data-and-evaluation/README.md) | Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1 |
+
+标准门户使用 3000 端口。04–06 共享一个后端，一键导航覆盖五个模块。[独立配置](docs/deployment/LOCAL_DEVELOPMENT.md) · [AI 能力矩阵](docs/architecture/AI_CAPABILITY_MATRIX.md) · [求职资产](docs/portfolio/PROJECT_INDEX.md)
 
 ## 技术栈与运行机制
 
@@ -108,7 +112,7 @@ bash scripts/interview_demo.sh
 - **历史真实服务与合成数据**。验证过 01 带引用回答、02 真实文本加离线配图交付、03 对 35.553 秒合成语音的真实转录和导出、06 带来源的单题草稿。Embedding 和 Rerank 是适配器级证据。
 - **定向回归**。文档专项前已有 01 的 19 项定向测试、4 个前端 TypeScript 校验和发布准备的 3 项单元测试记录。
 
-[分层验收证据与复现命令](docs/public/VERIFICATION.md)。最近一次真实 ASR 返回 `Arrearage`。公开版暂无 CI 工作流、干净环境从零安装的完整验收、生产性能基准或 GPU 微调结果。
+[分层验收证据与复现命令](docs/public/VERIFICATION.md)。最近一次真实 ASR 返回 `Arrearage`。本次[交付检查](docs/evaluation/DELIVERY.md)在指定 macOS 主机从干净副本安装依赖，并记录离线浏览器和 CI 范围。生产性能与 GPU 微调仍无验收。
 
 ![客服证据面板中的已发布知识引用](docs/screenshots/offline-citation.png)
 

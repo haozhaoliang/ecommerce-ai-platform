@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> Input
+    state "Scoped delivery and SKU" as Input
+    state "Shared asset receiver" as Check
+    state "Receipt and digest check" as Work
+    state "Outcome persisted or reported" as Done
+    Input --> Check
+    Check --> Work: allowed
+    Check --> Failed: blocked
+    Work --> Done: completed
+    Work --> Failed: error
+    Work --> Check: Idempotent replay
+    Done --> [*]
+    Failed --> [*]

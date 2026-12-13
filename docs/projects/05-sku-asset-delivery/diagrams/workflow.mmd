@@ -1,0 +1,4 @@
+flowchart LR
+    N0["源任务 / Source task"] -->|"input"| N1["收据校验 / Receipt gate"]
+    N1["收据校验 / Receipt gate"] -->|"state"| N2["素材审核 / Asset review"]
+    N2["素材审核 / Asset review"] -->|"result"| N3["知识待审 / Knowledge queue"]

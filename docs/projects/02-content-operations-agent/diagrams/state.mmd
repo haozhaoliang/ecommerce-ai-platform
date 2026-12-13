@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> Input
+    state "Operator / scoped session" as Input
+    state "LangGraph and checkpoints" as Check
+    state "Human decision" as Work
+    state "Outcome persisted or reported" as Done
+    Input --> Check
+    Check --> Work: allowed
+    Check --> Failed: blocked
+    Work --> Done: completed
+    Work --> Failed: error
+    Work --> Check: Reject and revise
+    Done --> [*]
+    Failed --> [*]

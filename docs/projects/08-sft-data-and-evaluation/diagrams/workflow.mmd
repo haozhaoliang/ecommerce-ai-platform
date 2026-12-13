@@ -1,0 +1,4 @@
+flowchart LR
+    N0["已审核输入 / Approved input"] -->|"input"| N1["脱敏与去重 / Redact and deduplicate"]
+    N1["脱敏与去重 / Redact and deduplicate"] -->|"state"| N2["会话分组 / Group and split"]
+    N2["会话分组 / Group and split"] -->|"result"| N3["校验与评分 / Verify and evaluate"]

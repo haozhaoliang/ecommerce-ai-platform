@@ -1,5 +1,7 @@
 # E-Commerce AI Platform
 
+[![Offline verification](https://github.com/haozhaoliang/ecommerce-ai-platform/actions/workflows/verification.yml/badge.svg)](https://github.com/haozhaoliang/ecommerce-ai-platform/actions/workflows/verification.yml)
+
 [中文](README_CN.md) · [Quickstart](#quickstart) · [Architecture](docs/public/ARCHITECTURE.md) · [Verification](docs/public/VERIFICATION.md) · [Screenshots](docs/screenshots/README.md) · [v0.1.0 release notes](RELEASE_NOTES.md)
 
 Eight applications turn e-commerce content and replay clips into reviewed, SKU-linked knowledge. Customer service can cite a specific published version and query current price and stock from the business API. Sales assessment drafts questions from approved knowledge and keeps review separate from delivery to candidates.
@@ -37,7 +39,7 @@ flowchart TB
     AE -.->|"Configured chat, embedding or rerank"| X
 ```
 
-The portal links independent UIs and shows HTTP or business readiness where available. 04, 05 and 06 share one business API. 01 consumes the shared catalog and authorized knowledge snapshot. 07 is a separate MCP/HTTP platform with its own example clients. 08 has a static page and local tools.
+The portal links independent UIs and shows HTTP or business readiness where available. 06 consumes published knowledge from the same shared backend as 04. 04, 05 and 06 share one business API. 01 consumes the shared catalog and authorized knowledge snapshot. 07 is a separate MCP/HTTP platform with its own example clients. 08 has a static page and local tools.
 
 ### 02 → 05 → 04 → 01
 
@@ -61,20 +63,22 @@ flowchart LR
 
 [Architecture diagrams and decisions](docs/public/ARCHITECTURE.md) · [ER model and API contracts](docs/public/DATA_MODEL.md) · [Identity, service accounts and review boundaries](docs/security/RBAC_PERMISSION_MATRIX.md)
 
-## Eight modules
+## Eight projects
 
-| Module | Where to start and what to show |
-| --- | --- |
-| [01 AI Customer Service](01-ai-customer-service/customer-service/README.md) · 8000 | Ask an exact-SKU product question, open the versioned citation, then query price and stock. Source entries include the unified Agent graph, tool registry and local RAG. |
-| [02 Content Operations Agent](02-content-agent/README.md) · 3002 | Generate candidate topics, select one, review or revise a draft and deliver to 05. The Vue UI exposes checkpointed LangGraph decisions. |
-| [03 Live Clipping Agent](03-live-clipping-agent/README.md) · 3003 | Inspect transcript timestamps, export an MP4/ZIP from the source and deliver one clip by SKU. ASR, analysis, export and transfer have separate failure boundaries. |
-| [04 Data Platform](04-data-platform/README_CN.md) · 3004 | Review incoming knowledge, add usable text and publish or withdraw a version. ETL, staging, distillation and student-related tools use the shared backend. |
-| [05 Asset Center](05-ai-asset-center/README_CN.md) · 3005 | Read a receipt and download its file. Review media before sending it to 04. Storage and governance state are tracked separately. |
-| [06 Sales Assessment](06-sales-assessment/README_CN.md) · 3006 | Draft one question from approved knowledge. Compare the reviewer preview and candidate view. AI grading and human review have distinct records. |
-| [07 MCP and Agent Platform](07-mcp-agent-platform/README_CN.md) · 3007 | Check model, retrieval, memory and prompt service health. Protected tool calls use an independent project key and process-local accounting. |
-| [08 Training and Fine-tuning](08-model-finetuning/README_CN.md) · 3008 | Inspect deterministic dataset splits and manifests, evaluate supplied predictions and read the LoRA reference pipeline. The status page does not train or serve a model. |
+[Project index · architecture · résumés · interviews](docs/portfolio/PROJECT_INDEX.md)
 
-Port 3000 is the standard portal. The guided demo uses isolated loopback ports and starts five modules. See [all eight independent launch paths](docs/deployment/LOCAL_DEVELOPMENT.md#independent-module-setup--八模块独立启动).
+| ID | 中文项目 | English project | Core stack |
+| --- | --- | --- | --- |
+| 01 | [企业级可信智能客服系统](docs/projects/01-grounded-commerce-support/README_CN.md) | [Grounded Commerce Support Agent](docs/projects/01-grounded-commerce-support/README.md) | FastAPI, LangGraph, SQLite, FAISS, BM25Plus, RRF, optional reranking |
+| 02 | [人机协同式电商内容运营 Agent](docs/projects/02-content-operations-agent/README_CN.md) | [Human-in-the-Loop Content Operations Agent](docs/projects/02-content-operations-agent/README.md) | Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX |
+| 03 | [AI 直播视频分析与智能切片工作台](docs/projects/03-livestream-clipping/README_CN.md) | [AI-Powered Livestream Video Intelligence](docs/projects/03-livestream-clipping/README.md) | React, TypeScript, FastAPI, SQLAlchemy, ASR, FFmpeg.wasm, FFmpeg, SSE |
+| 04 | [企业商品知识治理与发布平台](docs/projects/04-knowledge-governance/README_CN.md) | [Product Knowledge Governance Platform](docs/projects/04-knowledge-governance/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, pgvector |
+| 05 | [企业数字素材管理与交付系统](docs/projects/05-sku-asset-delivery/README_CN.md) | [Digital Asset Management and Delivery](docs/projects/05-sku-asset-delivery/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, SHA-256, local or object storage |
+| 06 | [AI 销售培训与智能考核系统](docs/projects/06-sales-assessment/README_CN.md) | [AI Sales Training and Assessment](docs/projects/06-sales-assessment/README.md) | React, FastAPI, PostgreSQL, Pydantic, optional chat assessment |
+| 07 | [企业 MCP 工具与模型服务网关](docs/projects/07-mcp-tool-gateway/README_CN.md) | [Enterprise MCP Tool and Model Gateway](docs/projects/07-mcp-tool-gateway/README.md) | FastAPI, FastMCP, streamable HTTP, stdio, Chroma, SQLite |
+| 08 | [大模型 SFT 数据工程与离线评估系统](docs/projects/08-sft-data-and-evaluation/README_CN.md) | [LLM SFT Data Engineering and Offline Evaluation](docs/projects/08-sft-data-and-evaluation/README.md) | Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1 |
+
+The standalone portal runs on 3000. 04–06 share an API. The guided demo covers five modules. [Independent setup](docs/deployment/LOCAL_DEVELOPMENT.md) · [AI capabilities](docs/architecture/AI_CAPABILITY_MATRIX.md) · [Interview assets](docs/portfolio/PROJECT_INDEX.md)
 
 ## Stack and runtime mechanics
 
@@ -108,7 +112,7 @@ Open the address printed in the terminal and sign in with the temporary credenti
 - **Historical real calls on synthetic data:** A cited 01 answer, 02 text plus delivery with offline artwork, a 35.553-second 03 real-ASR and export path, and a 06 source-linked single-question draft. Embedding and rerank checks were at adapter level.
 - **Targeted regression:** 19 selected 01 tests, four frontend TypeScript checks and three preparation-phase unit tests were recorded before this documentation update.
 
-[Evidence by scope and reproduction commands](docs/public/VERIFICATION.md). The latest real ASR request was rejected with `Arrearage`. There is no public CI workflow, fully verified clean-machine installation, production-scale benchmark or completed GPU fine-tuning evidence.
+[Evidence by scope and reproduction commands](docs/public/VERIFICATION.md). The latest real ASR request was rejected with `Arrearage`. The current [release checks](docs/evaluation/DELIVERY.md) include fresh dependency installation on the tested macOS host, scoped offline browser coverage, and CI links. Production benchmarks and completed GPU fine-tuning remain unverified.
 
 ![Customer service evidence panel with a published knowledge citation](docs/screenshots/offline-citation.png)
 

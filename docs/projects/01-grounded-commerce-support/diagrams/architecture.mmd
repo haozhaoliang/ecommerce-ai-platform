@@ -1,0 +1,4 @@
+flowchart LR
+    N0["Request within caller identity"] -->|"request"| N1["Runtime and Agent"]
+    N1["Runtime and Agent"] -->|"validation"| N2["Registry"]
+    N2["Registry"] -->|"dispatch"| N3["Indexed knowledge or catalog"]

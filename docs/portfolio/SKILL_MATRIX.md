@@ -1,0 +1,12 @@
+# Skills by project / 技能矩阵
+
+[AI capability matrix](../architecture/AI_CAPABILITY_MATRIX.md)
+
+- **[Grounded Commerce Support Agent](../projects/01-grounded-commerce-support/ARCHITECTURE.md)** · FastAPI, LangGraph, SQLite, FAISS, BM25Plus, RRF, optional reranking — Earlier provider runs verified a cited synthetic answer. The isolated browser verifies citation IDs and versions. This release adds explicit-SKU regression and a 120-case synthetic retrieval comparison.
+- **[Human-in-the-Loop Content Operations Agent](../projects/02-content-operations-agent/ARCHITECTURE.md)** · Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX — The screenshot shows the offline topic gate. A historical real-text run delivered after human review while keeping artwork offline.
+- **[AI-Powered Livestream Video Intelligence](../projects/03-livestream-clipping/ARCHITECTURE.md)** · React, TypeScript, FastAPI, SQLAlchemy, ASR, FFmpeg.wasm, FFmpeg, SSE — One historical real-ASR synthetic run validated a decodable export. A later request returned Arrearage; the local demo uses prepared media.
+- **[Product Knowledge Governance Platform](../projects/04-knowledge-governance/ARCHITECTURE.md)** · React, FastAPI, SQLAlchemy, PostgreSQL, pgvector — Synthetic browser and contract checks cover publication, withdrawal and downstream consumption. Historical VLM and distillation are separate scoped observations.
+- **[Digital Asset Management and Delivery](../projects/05-sku-asset-delivery/ARCHITECTURE.md)** · React, FastAPI, SQLAlchemy, PostgreSQL, SHA-256, local or object storage — Earlier synthetic checks verified download integrity, replay, conflicting-byte rejection and review gating.
+- **[AI Sales Training and Assessment](../projects/06-sales-assessment/ARCHITECTURE.md)** · React, FastAPI, PostgreSQL, Pydantic, optional chat assessment — Offline browser evidence covers reviewer and candidate isolation. Earlier real generation saved one source-linked draft.
+- **[Enterprise MCP Tool and Model Gateway](../projects/07-mcp-tool-gateway/ARCHITECTURE.md)** · FastAPI, FastMCP, streamable HTTP, stdio, Chroma, SQLite — Earlier runs verified service health, scoped authorization and a catalog stdio call. This is separate from live-model quality.
+- **[LLM SFT Data Engineering and Offline Evaluation](../projects/08-sft-data-and-evaluation/ARCHITECTURE.md)** · Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1 — Synthetic contracts cover export governance, metrics, tampering and split leakage. The UI explicitly reports that training has not run.

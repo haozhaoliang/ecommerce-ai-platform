@@ -15,6 +15,6 @@ The project owner's authorization record of 2026-12-03 identifies the course sou
 | `08-model-finetuning/reference_pipeline` | Zhihu fine-tuning course code | Training, preparation and evaluation scripts and dependency manifest |
 | `01-ai-customer-service/rtc` | `rtc_basic-main` | [Original BSD-style RTC and WebRTC notice](../01-ai-customer-service/rtc/LICENSE). Optional RTC implementation and bundled media are outside this public snapshot. |
 
-Package manifests and lockfiles identify third-party dependencies installed separately. Their upstream terms apply. The release does not bundle installed dependencies. Project-generated media consists of the [synthetic demo clip](demo/fixtures/README.md) and [two reviewed local-run screenshots](screenshots/). Real customer data, private conversations, paid course documents, third-party media, competition datasets, model weights, credentials and runtime artifacts are outside this release.
+Package manifests and lockfiles identify third-party dependencies installed separately. Their upstream terms apply. The release does not bundle installed dependencies. Project-generated media consists of the [synthetic demo clip](demo/fixtures/README.md) and [reviewed local-run screenshots](screenshots/). Real customer data, private conversations, paid course documents, third-party media, competition datasets, model weights, credentials and runtime artifacts are outside this release.
 
-依赖的名称和版本以各模块的清单与锁文件为准，单独安装后适用各自上游条款。公开素材只包含项目生成的合成样片及两张经审查的运行截图。
+依赖的名称和版本以各模块的清单与锁文件为准，单独安装后适用各自上游条款。公开素材只包含项目生成的合成样片及经审查的运行截图。

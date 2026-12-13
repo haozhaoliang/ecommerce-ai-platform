@@ -1,0 +1,4 @@
+flowchart LR
+    N0["Project request and API key"] -->|"request"| N1["HTTP gateway"]
+    N1["HTTP gateway"] -->|"validation"| N2["Auth and quota"]
+    N2["Auth and quota"] -->|"dispatch"| N3["MCP service"]

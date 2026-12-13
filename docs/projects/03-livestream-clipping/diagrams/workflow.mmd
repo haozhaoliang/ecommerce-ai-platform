@@ -1,0 +1,4 @@
+flowchart LR
+    N0["本地源视频 / Local media"] -->|"input"| N1["转录与分析 / ASR and LLM"]
+    N1["转录与分析 / ASR and LLM"] -->|"state"| N2["任务状态 / Task state"]
+    N2["任务状态 / Task state"] -->|"result"| N3["切片交付 / Clip delivery"]

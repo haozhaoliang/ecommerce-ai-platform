@@ -1,13 +1,13 @@
 # Verification and evidence / 验证范围与证据
 
-[Architecture](ARCHITECTURE.md) · [Reproduction and setup](../deployment/LOCAL_DEVELOPMENT.md) · [Screenshot gallery](../screenshots/README.md)
+[Current release verification](../evaluation/DELIVERY.md) · [Architecture](ARCHITECTURE.md) · [Reproduction and setup](../deployment/LOCAL_DEVELOPMENT.md) · [Screenshot gallery](../screenshots/README.md)
 
 ## Evidence levels / 证据分层
 
 | Evidence | What was observed | Scope |
 | --- | --- | --- |
 | Pre-release browser run from a clean source archive with existing dependencies | Seven checks passed. Guide and synthetic file, SKU delivery and receipt hash, 05 download and approval, 04 text and publication, 01 offline ID/version citation, 06 draft/source preview, and candidate exclusion. | Five modules and a guide. This run reused dependencies and zero external model calls. |
-| Pre-release targeted regression | 19 selected 01 tests passed. TypeScript checks passed for the four demo frontends. During release preparation, 3 readiness and budget unit tests passed. | Selected checks only. There is no GitHub Actions workflow in the public snapshot. |
+| Pre-release targeted regression | 19 selected 01 tests passed. TypeScript checks passed for the four demo frontends. During release preparation, 3 readiness and budget unit tests passed. | Selected checks only. This describes the earlier v0.1.0 snapshot. |
 | Earlier real-provider workflow on synthetic data | 01 returned a cited answer for newly published knowledge. 02 completed text selection, draft, review and delivery to 05 with offline artwork. 06 saved a real generated question as pending review with the published source. | Separate bounded runs. These results are historical and were not repeated for documentation. |
 | Earlier real ASR and browser export on synthetic speech | A 35.553-second source produced one transcript and one clip plan. The plan spans 0.160–35.584 s. The exported ZIP contained one decodable MP4, measured at 35.47 s. | Real ASR and chat fed the plan. The resumed analysis reused the stored ASR result. A later ASR request returned `Arrearage`. |
 | Documentation update | Captured 02 offline topic selection and 08 static status. Verified Mermaid rendering and documentation links. | These checks did not repeat previous real-provider or cross-module acceptance. |
@@ -37,6 +37,6 @@ Browser checks require Playwright from the 01 dev dependency group and compatibl
 
 ## Known gaps / 已知缺口
 
-Clean-machine installation, full CI, production load, production security review, live image generation, cloud RTC and GPU fine-tuning have no complete public acceptance evidence. 08 output counts and sample metrics must come from the actual data supplied by the reader. An offline fixture or provider health probe is insufficient evidence of live model quality.
+Production load, production security review, live image generation, cloud RTC and GPU fine-tuning have no complete public acceptance evidence. See the current release verification for archive installation and CI coverage. 08 output counts and sample metrics must come from the actual data supplied by the reader. An offline fixture or provider health probe is insufficient evidence of live model quality.
 
 从零安装、完整 CI、生产负载和安全、真实配图、云 RTC、GPU 微调暂无完整公开验收。08 指标应由用户提供的实际样本产生，离线夹具与服务存活检查不能用于评价真实模型质量。

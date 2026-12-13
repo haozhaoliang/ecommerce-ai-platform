@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant C as Review request and role
+    participant K as Shared governance API
+    participant G as Knowledge document
+    participant S as Verified snapshot
+    C->>K: Submit
+    K->>G: Require approved text
+    alt Eligible
+        G-->>K: Validated state
+        K->>S: Publish or withdraw
+        S-->>K: Result or reference
+        K-->>C: Publish version or block
+    else Rejected or unavailable
+        G-->>K: Error or empty evidence
+        K-->>C: Explicit status
+    end
