@@ -187,7 +187,7 @@ def home(lang):
         if number == "01":
             body += support_figure("overview",lang,prefix)
             body += support_stack(lang)
-            body += "".join(support_figure(name,lang,prefix) for name in ("agent","rag","facts"))
+            body += "".join(support_figure(name,lang,prefix) for name in ("agent","index","rag","fusion","facts"))
             body += f'<p>{link(project["slug"]+"/#runtime",tr(lang,"See the real cited answer","查看实际引用回答"))}</p>'
         else:
             body += figure(f'{prefix}assets/artwork/{number}-overview-{lang}.svg',project["theme"][lang],lang,
@@ -238,7 +238,7 @@ def project_page(project, lang):
     body += "</div></section>"
     body += f'<section id="diagrams"><h2>{tr(lang,"Architecture, execution and mechanisms","架构、执行流程与关键机制")}</h2>'
     if number == "01":
-        body += "".join(support_figure(name,lang,prefix) for name in ("agent","rag","facts"))
+        body += "".join(support_figure(name,lang,prefix) for name in ("agent","index","rag","fusion","facts"))
         additional = [Path(name).stem for name in FIGURE_META if f"/{slug}/" in name]
     else:
         body += "".join(technique_figure(project,name,lang,prefix) for name in project["figures"])
@@ -382,7 +382,7 @@ def sync_root(lang):
         if number=="01":
             staged.append(f'![{tr(lang,"Support architecture","可信客服全景")}](docs/portfolio/artwork/01-overview-{lang}.svg)')
             staged.append(support_stack(lang,""))
-            for kind in ("agent","rag","facts"):
+            for kind in ("agent","index","rag","fusion","facts"):
                 zh,en,*_=SUPPORT_FIGURES[kind]
                 staged.append(f'![{tr(lang,en,zh)}](docs/portfolio/artwork/01-{kind}-{lang}.svg)')
         else:
@@ -412,7 +412,7 @@ def sync_projects(lang):
             f'[{project["caption"][lang]}](../../screenshots/{project["screen"]})')
         if number=="01":
             block+="\n\n"+support_stack(lang,"../../../")
-            for kind in ("agent","rag","facts"):
+            for kind in ("agent","index","rag","fusion","facts"):
                 zh,en,*_=SUPPORT_FIGURES[kind]
                 block+=f'\n\n![{tr(lang,en,zh)}](../../portfolio/artwork/01-{kind}-{lang}.svg)'
         write_text(file,header+f"\n\n<!-- portfolio:project -->\n{block}\n<!-- /portfolio -->\n\n"+rest)

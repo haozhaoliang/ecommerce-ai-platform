@@ -23,7 +23,11 @@
 
 ![Hybrid Agent · 工具执行循环](../../portfolio/artwork/01-agent-zh.svg)
 
+![知识索引 · 父子分块与可校验快照](../../portfolio/artwork/01-index-zh.svg)
+
 ![Hybrid RAG · 混合检索与引用](../../portfolio/artwork/01-rag-zh.svg)
+
+![RRF 与 Rerank · 公式和实验](../../portfolio/artwork/01-fusion-zh.svg)
 
 ![实时售价与库存 · product_facts](../../portfolio/artwork/01-facts-zh.svg)
 <!-- /portfolio -->

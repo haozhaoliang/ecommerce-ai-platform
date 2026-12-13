@@ -1,5 +1,6 @@
 """01 可信商品客服作品集图解及技术栈说明。"""
 from artwork import ART, INK, MUTED, path, rect, svg, txt, wrap
+from support_detail import INDEX, fusion
 
 NAVY = "#12294d"
 BLUE = "#345ba5"
@@ -29,6 +30,8 @@ STACK = (
 
 # 图解只呈现现有实现。正文与图注通过同一份图表目录连接原始 Mermaid 和源码。
 FIGURES = {
+    "index": INDEX,
+    "fusion": ("RRF 与 Rerank · 公式和实验", "RRF and reranking · formula and results", "", "", "rrf-rerank", ()),
     "overview": ("可信商品客服 Agent", "Grounded Commerce Support",
                  "知识说明有出处，售价库存有时效。", "Cited knowledge and time-sensitive commerce facts.",
                  "hybrid-agent", (
@@ -46,12 +49,12 @@ FIGURES = {
     "agent": ("Hybrid Agent · 工具执行循环", "Hybrid Agent · tool execution loop",
               "从会话权限到证据校验与回答落库。", "From session ownership to citation validation.",
               "hybrid-agent", (
-        (BLUE, "准备会话", "Prepare the session", "绑定任务所有者；限制历史上下文，清理继承的证据。",
-         "Bind task ownership, trim the inherited context and sanitize prior evidence."),
-        (BLUE, "model → execute", "model → execute", "model 从授权 Schema 选工具。execute 校验身份、期限和工具调用上限。",
-         "model selects a permitted tool. execute validates ownership, deadline and tool-call limits."),
-        (VIOLET, "结果回到 model", "Tool result returns to model", "知识、事实或记忆结果进入下一轮。Hybrid Auto 可用 request_plan 转入规划。",
-         "Return knowledge, facts or memory to model. Hybrid Auto can switch to planning with request_plan."),
+        (BLUE, "准备会话", "Prepare the session", "会话携带用户身份和历史。过滤继承证据，构建有界上下文；SQLite 保存任务检查点。",
+         "Bind the owner and trim history. Sanitize inherited evidence. SQLite stores the task checkpoint."),
+        (BLUE, "model → execute", "model → execute", "model 预检 Token 与模型调用额度，并从授权 Schema 选工具。execute 校验身份、期限和工具预算。",
+         "model preflights tokens and model-call limits. execute checks ownership, deadline and tool-call limits."),
+        (VIOLET, "结果回到 model", "Tool result returns to model", "knowledge_search、product_facts 或记忆结果返回 model。Hybrid Auto 可通过 request_plan 转入规划。",
+         "Return knowledge_search, product_facts or memory to model. Hybrid Auto can plan via request_plan."),
         (AMBER, "Finish → 证据校验", "Finish → validate evidence", "通过后保存回答和引用；校验失败可有界纠正。取消、超时或预算耗尽时标记未完成。",
          "Persist valid answers and citations. Verification can trigger bounded correction. Cancel, deadline or budget may leave work incomplete."),
     )),
@@ -60,16 +63,16 @@ FIGURES = {
             "hybrid-rag", (
         (GREEN, "先限定可信知识与 SKU", "Scope knowledge and the SKU", "Integrated 检查授权快照。按发布版本和显式 SKU 约束过滤；无匹配时结束本次检索。",
          "Integrated checks the authorized snapshot and filters by published version and explicit SKU. Empty scope ends retrieval."),
-        (BLUE, "再做可选 Query Rewrite", "Optionally rewrite the query", "保留原始 Query，可追加校验通过的改写。改写不能突破已确定的范围。",
-         "Keep the original query and optionally append vetted rewrites within the established scope."),
-        (GREEN, "先执行 FAISS", "Run FAISS first", "针对每个查询做向量化，在已限定范围内召回语义候选。",
-         "Embed each query and retrieve semantic candidates within the allowed scope."),
-        (GREEN, "再执行 BM25Plus", "Run BM25Plus next", "用同一查询对允许的知识片段做词项打分，产生关键词排名。",
-         "Score permitted chunks for the same query and produce a lexical ranking."),
-        (VIOLET, "RRF 融合与可选重排", "Fuse with RRF and optionally rerank", "按候选名次融合。根据配置打分并按 parent_id 去重。",
-         "Fuse candidate ranks. Apply configured scoring and deduplicate by parent_id."),
-        (AMBER, "组装上下文与 Citations", "Assemble context and citations", "复查版本，按预算组装证据；Finish 验证最终选中的知识引用。",
-         "Recheck the version, assemble bounded context and validate the selected citations at Finish."),
+        (BLUE, "再做可选 Query Rewrite", "Optionally rewrite the query", "保留原问，可追加 1–3 条合法查询。范围为空时直接返回空结果，跳过增强。",
+         "Keep the original query. Optionally append 1–3 vetted variants. Empty scope skips enhancement."),
+        (GREEN, "先执行 FAISS", "Run FAISS first", "查询向量进入 FAISS IndexFlatIP（1024 维），在允许范围内取最多 20 个候选。",
+         "Embed each query. FAISS IndexFlatIP (1024 dimensions) takes up to 20 eligible candidates."),
+        (GREEN, "再执行 BM25Plus", "Run BM25Plus next", "同一查询接着用 BM25Plus 对可见子块打分，取最多 20 个关键词候选。",
+         "BM25Plus scores eligible child chunks for the same query and returns up to 20 candidates."),
+        (VIOLET, "RRF 融合与可选重排", "Fuse with RRF and optionally rerank", "RRF 融合两路排名取前 15。按配置重排，再按 parent_id 去重并返回父块。",
+         "Fuse ranks with RRF, keep 15 and apply configured reranking. Deduplicate and return parent text."),
+        (AMBER, "组装上下文与 Citations", "Assemble context and citations", "CURRENT 变更则返回 409。版本一致时，预算内组装证据，Finish 验证最终选中的引用。",
+         "Return 409 if CURRENT changed. Otherwise, bound evidence context and validate selected citations at Finish."),
     )),
     "facts": ("实时售价与库存 · product_facts", "Live price and stock · product_facts",
               "Integrated 纯询价与查库存路径。", "Integrated path for direct price or stock inquiries.",
@@ -87,6 +90,8 @@ FIGURES = {
 
 
 def draw(name, lang, mobile):
+    if name == "fusion":
+        return fusion(lang, mobile)
     zh = lang == "zh"
     title_zh, title_en, note_zh, note_en, _, steps = FIGURES[name]
     title = title_zh if zh else title_en
@@ -110,7 +115,7 @@ def draw(name, lang, mobile):
         if row % 2 and columns == 2 and name != "overview":
             col=1-col
         locations.append((20 if mobile else 36+col*440,138+row*(height+gap)))
-    if name in ("rag","agent","facts"):
+    if name in ("rag","agent","facts","index"):
         for index, ((x,y),(next_x,next_y)) in enumerate(zip(locations,locations[1:])):
             if name == "agent" and index == 2 and not mobile:
                 continue

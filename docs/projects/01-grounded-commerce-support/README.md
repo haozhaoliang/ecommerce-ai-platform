@@ -23,7 +23,11 @@ Published knowledge and live inventory have different freshness rules. Direct pr
 
 ![Hybrid Agent · tool execution loop](../../portfolio/artwork/01-agent-en.svg)
 
+![Knowledge index · parent/child chunks](../../portfolio/artwork/01-index-en.svg)
+
 ![Hybrid RAG · retrieval and citations](../../portfolio/artwork/01-rag-en.svg)
+
+![RRF and reranking · formula and results](../../portfolio/artwork/01-fusion-en.svg)
 
 ![Live price and stock · product_facts](../../portfolio/artwork/01-facts-en.svg)
 <!-- /portfolio -->
