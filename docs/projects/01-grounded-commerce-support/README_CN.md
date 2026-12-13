@@ -1,14 +1,10 @@
 # 企业级可信智能客服系统
 
+![可信商品客服 Agent](../../design/assets/hero-01-cn.svg)
+
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../01-ai-customer-service/customer-service/README.md)
 
 客服需要核对商品版本和可售事实。商品手册适合回答规格，售价和库存需要向业务接口查验。
-
-## 角色与技术栈
-
-顾客、客服、知识审核人员. FastAPI, LangGraph, SQLite, FAISS, BM25Plus, RRF, optional reranking.
-
-此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 最短操作路径
 
@@ -18,7 +14,7 @@
 
 ## 技术架构与执行机制
 
-流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
 ### Hybrid Agent 与服务边界
 
@@ -149,6 +145,12 @@ flowchart TB
 ```
 
 </details>
+
+## 角色与技术栈
+
+顾客、客服、知识审核人员. FastAPI, LangGraph, SQLite, FAISS, BM25Plus, RRF, optional reranking.
+
+此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 代码与契约
 

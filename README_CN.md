@@ -1,10 +1,14 @@
 # 电商 AI 智能运营平台
 
+![E-Commerce AI Platform · Enterprise AI Operations](docs/design/assets/platform.svg)
+
 [![Offline verification](https://github.com/haozhaoliang/ecommerce-ai-platform/actions/workflows/verification.yml/badge.svg)](https://github.com/haozhaoliang/ecommerce-ai-platform/actions/workflows/verification.yml)
 
-[English](README.md) · [首次体验](#首次体验) · [技术架构](docs/public/ARCHITECTURE.md) · [验收证据](docs/public/VERIFICATION.md) · [截图](docs/screenshots/README.md) · [v0.1.0 发布说明](RELEASE_NOTES.md)
+[English](README.md) · [首次体验](#首次体验) · [技术架构](docs/public/ARCHITECTURE.md) · [验收证据](docs/public/VERIFICATION.md) · [截图](docs/screenshots/README.md) · [视觉设计](docs/design/DESIGN_SYSTEM.md) · [版本发布](https://github.com/haozhaoliang/ecommerce-ai-platform/releases)
 
 八个应用将电商内容与直播切片流转成经审核、与 SKU 关联的商品知识。客服可引用已发布的具体版本，并从业务 API 查询当前售价与库存。销售考核从已审核知识出题，保留人工复核与考生权限边界。
+
+**已核验成果** · 8 个独立项目 · 44 张技术图 · 120 条合成检索用例 · 7 项离线业务浏览器检查。[验收记录](docs/evaluation/DELIVERY.md)
 
 ## 项目背景
 
@@ -17,9 +21,89 @@
 | 人工复核可恢复 | 02 在选题和审稿处暂停，依据 PostgreSQL 检查点恢复。04 和 06 各自执行服务端审批和权限控制。 |
 | 隔离复现 | 首次体验创建临时身份和数据环境，复用合成 MP4，真实执行 HTTP 业务契约，外部模型调用为零。 |
 
+## 八个独立展示项目
+
+<table>
+<tbody>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/projects/01-grounded-commerce-support/README_CN.md"><img src="docs/design/assets/card-01.svg" alt="01 可信商品客服 Agent / Grounded Commerce Support" width="560"></a><br>
+      <a href="docs/projects/01-grounded-commerce-support/README_CN.md">中文</a> · <a href="docs/projects/01-grounded-commerce-support/README.md">English</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/projects/02-content-operations-agent/README_CN.md"><img src="docs/design/assets/card-02.svg" alt="02 人机协同内容运营 / Content Operations Agent" width="560"></a><br>
+      <a href="docs/projects/02-content-operations-agent/README_CN.md">中文</a> · <a href="docs/projects/02-content-operations-agent/README.md">English</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/projects/03-livestream-clipping/README_CN.md"><img src="docs/design/assets/card-03.svg" alt="03 直播视频分析与切片 / Livestream Video Intelligence" width="560"></a><br>
+      <a href="docs/projects/03-livestream-clipping/README_CN.md">中文</a> · <a href="docs/projects/03-livestream-clipping/README.md">English</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/projects/04-knowledge-governance/README_CN.md"><img src="docs/design/assets/card-04.svg" alt="04 商品知识治理 / Product Knowledge Governance" width="560"></a><br>
+      <a href="docs/projects/04-knowledge-governance/README_CN.md">中文</a> · <a href="docs/projects/04-knowledge-governance/README.md">English</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/projects/05-sku-asset-delivery/README_CN.md"><img src="docs/design/assets/card-05.svg" alt="05 数字素材管理与交付 / Digital Asset Delivery" width="560"></a><br>
+      <a href="docs/projects/05-sku-asset-delivery/README_CN.md">中文</a> · <a href="docs/projects/05-sku-asset-delivery/README.md">English</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/projects/06-sales-assessment/README_CN.md"><img src="docs/design/assets/card-06.svg" alt="06 AI 销售培训与考核 / AI Sales Assessment" width="560"></a><br>
+      <a href="docs/projects/06-sales-assessment/README_CN.md">中文</a> · <a href="docs/projects/06-sales-assessment/README.md">English</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/projects/07-mcp-tool-gateway/README_CN.md"><img src="docs/design/assets/card-07.svg" alt="07 MCP 工具与模型网关 / MCP Tool and Model Gateway" width="560"></a><br>
+      <a href="docs/projects/07-mcp-tool-gateway/README_CN.md">中文</a> · <a href="docs/projects/07-mcp-tool-gateway/README.md">English</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/projects/08-sft-data-and-evaluation/README_CN.md"><img src="docs/design/assets/card-08.svg" alt="08 SFT 数据与离线评估 / SFT Data and Offline Evaluation" width="560"></a><br>
+      <a href="docs/projects/08-sft-data-and-evaluation/README_CN.md">中文</a> · <a href="docs/projects/08-sft-data-and-evaluation/README.md">English</a>
+    </td>
+  </tr>
+</tbody>
+</table>
+
+<details>
+<summary>Text index and stack / 文本索引与技术栈</summary>
+
+| ID | 中文项目 | English project | Core stack |
+| --- | --- | --- | --- |
+| 01 | [企业级可信智能客服系统](docs/projects/01-grounded-commerce-support/README_CN.md) | [Grounded Commerce Support Agent](docs/projects/01-grounded-commerce-support/README.md) | FastAPI, LangGraph, SQLite, FAISS, BM25Plus, RRF, optional reranking |
+| 02 | [人机协同式电商内容运营 Agent](docs/projects/02-content-operations-agent/README_CN.md) | [Human-in-the-Loop Content Operations Agent](docs/projects/02-content-operations-agent/README.md) | Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX |
+| 03 | [AI 直播视频分析与智能切片工作台](docs/projects/03-livestream-clipping/README_CN.md) | [AI-Powered Livestream Video Intelligence](docs/projects/03-livestream-clipping/README.md) | React, TypeScript, FastAPI, SQLAlchemy, ASR, FFmpeg.wasm, FFmpeg, SSE |
+| 04 | [企业商品知识治理与发布平台](docs/projects/04-knowledge-governance/README_CN.md) | [Product Knowledge Governance Platform](docs/projects/04-knowledge-governance/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, pgvector |
+| 05 | [企业数字素材管理与交付系统](docs/projects/05-sku-asset-delivery/README_CN.md) | [Digital Asset Management and Delivery](docs/projects/05-sku-asset-delivery/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, SHA-256, local or object storage |
+| 06 | [AI 销售培训与智能考核系统](docs/projects/06-sales-assessment/README_CN.md) | [AI Sales Training and Assessment](docs/projects/06-sales-assessment/README.md) | React, FastAPI, PostgreSQL, Pydantic, optional chat assessment |
+| 07 | [企业 MCP 工具与模型服务网关](docs/projects/07-mcp-tool-gateway/README_CN.md) | [Enterprise MCP Tool and Model Gateway](docs/projects/07-mcp-tool-gateway/README.md) | FastAPI, FastMCP, streamable HTTP, stdio, Chroma, SQLite |
+| 08 | [大模型 SFT 数据工程与离线评估系统](docs/projects/08-sft-data-and-evaluation/README_CN.md) | [LLM SFT Data Engineering and Offline Evaluation](docs/projects/08-sft-data-and-evaluation/README.md) | Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1 |
+
+</details>
+
+标准门户使用 3000 端口。04–06 共享一个后端，一键导航覆盖五个模块。[独立配置](docs/deployment/LOCAL_DEVELOPMENT.md) · [AI 能力矩阵](docs/architecture/AI_CAPABILITY_MATRIX.md) · [求职资产](docs/portfolio/PROJECT_INDEX.md)
+
+## 产品运行展示
+
+本地门户显示各模块的实际状态。第二张图展示 01 使用合成数据的离线知识引用。
+
+<table>
+<tbody>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/portal-module-status.png" alt="Local portal showing module status" width="560"></td>
+    <td width="50%"><img src="docs/screenshots/offline-citation.png" alt="Offline customer workspace showing the cited synthetic article" width="560"></td>
+  </tr>
+</tbody>
+</table>
+
+[实际运行截图与范围](docs/screenshots/README.md)
+
 ## 系统分层与业务链
 
-流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。
 
 ### 平台运行拓扑与集成边界
 
@@ -167,23 +251,6 @@ sequenceDiagram
 
 [逐图验收](docs/public/DIAGRAM_REVIEW.md) · [数据模型](docs/public/DATA_MODEL.md) · [服务身份与权限](docs/security/RBAC_PERMISSION_MATRIX.md)
 
-## 八个独立展示项目
-
-[Project index · architecture · résumés · interviews](docs/portfolio/PROJECT_INDEX.md)
-
-| ID | 中文项目 | English project | Core stack |
-| --- | --- | --- | --- |
-| 01 | [企业级可信智能客服系统](docs/projects/01-grounded-commerce-support/README_CN.md) | [Grounded Commerce Support Agent](docs/projects/01-grounded-commerce-support/README.md) | FastAPI, LangGraph, SQLite, FAISS, BM25Plus, RRF, optional reranking |
-| 02 | [人机协同式电商内容运营 Agent](docs/projects/02-content-operations-agent/README_CN.md) | [Human-in-the-Loop Content Operations Agent](docs/projects/02-content-operations-agent/README.md) | Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX |
-| 03 | [AI 直播视频分析与智能切片工作台](docs/projects/03-livestream-clipping/README_CN.md) | [AI-Powered Livestream Video Intelligence](docs/projects/03-livestream-clipping/README.md) | React, TypeScript, FastAPI, SQLAlchemy, ASR, FFmpeg.wasm, FFmpeg, SSE |
-| 04 | [企业商品知识治理与发布平台](docs/projects/04-knowledge-governance/README_CN.md) | [Product Knowledge Governance Platform](docs/projects/04-knowledge-governance/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, pgvector |
-| 05 | [企业数字素材管理与交付系统](docs/projects/05-sku-asset-delivery/README_CN.md) | [Digital Asset Management and Delivery](docs/projects/05-sku-asset-delivery/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, SHA-256, local or object storage |
-| 06 | [AI 销售培训与智能考核系统](docs/projects/06-sales-assessment/README_CN.md) | [AI Sales Training and Assessment](docs/projects/06-sales-assessment/README.md) | React, FastAPI, PostgreSQL, Pydantic, optional chat assessment |
-| 07 | [企业 MCP 工具与模型服务网关](docs/projects/07-mcp-tool-gateway/README_CN.md) | [Enterprise MCP Tool and Model Gateway](docs/projects/07-mcp-tool-gateway/README.md) | FastAPI, FastMCP, streamable HTTP, stdio, Chroma, SQLite |
-| 08 | [大模型 SFT 数据工程与离线评估系统](docs/projects/08-sft-data-and-evaluation/README_CN.md) | [LLM SFT Data Engineering and Offline Evaluation](docs/projects/08-sft-data-and-evaluation/README.md) | Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1 |
-
-标准门户使用 3000 端口。04–06 共享一个后端，一键导航覆盖五个模块。[独立配置](docs/deployment/LOCAL_DEVELOPMENT.md) · [AI 能力矩阵](docs/architecture/AI_CAPABILITY_MATRIX.md) · [求职资产](docs/portfolio/PROJECT_INDEX.md)
-
 ## 技术栈与运行机制
 
 | 技术 | 实际用途 |
@@ -217,8 +284,6 @@ bash scripts/interview_demo.sh
 - **定向回归**。文档专项前已有 01 的 19 项定向测试、4 个前端 TypeScript 校验和发布准备的 3 项单元测试记录。
 
 [分层验收证据与复现命令](docs/public/VERIFICATION.md)。最近一次真实 ASR 返回 `Arrearage`。本次[交付检查](docs/evaluation/DELIVERY.md)在指定 macOS 主机从干净副本安装依赖，并记录离线浏览器和 CI 范围。生产性能与 GPU 微调仍无验收。
-
-![客服证据面板中的已发布知识引用](docs/screenshots/offline-citation.png)
 
 [实际运行截图与验证范围](docs/screenshots/README.md)
 

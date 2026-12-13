@@ -1,14 +1,10 @@
 # AI 销售培训与智能考核系统
 
+![AI 销售培训与考核](../../design/assets/hero-06-cn.svg)
+
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../06-sales-assessment/README_CN.md)
 
 题目应该来自已发布知识，并在允许考生开考之前供审核人核对参考答案。
-
-## 角色与技术栈
-
-培训负责人、审核员、考生. React, FastAPI, PostgreSQL, Pydantic, optional chat assessment.
-
-此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 最短操作路径
 
@@ -18,7 +14,7 @@
 
 ## 技术架构与执行机制
 
-流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
 ### 已发布知识约束的试卷生成
 
@@ -129,6 +125,12 @@ stateDiagram-v2
 ```
 
 </details>
+
+## 角色与技术栈
+
+培训负责人、审核员、考生. React, FastAPI, PostgreSQL, Pydantic, optional chat assessment.
+
+此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 代码与契约
 

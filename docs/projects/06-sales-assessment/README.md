@@ -1,14 +1,10 @@
 # AI Sales Training and Assessment
 
+![AI Sales Assessment](../../design/assets/hero-06-en.svg)
+
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../06-sales-assessment/README_CN.md)
 
 Sales teams need source-linked draft questions, reviewer-only answer previews and a separate candidate lifecycle.
-
-## Roles and stack
-
-training owners, reviewers and sales learners. React, FastAPI, PostgreSQL, Pydantic, optional chat assessment.
-
-This project is part of the monorepo. The deployment guide documents shared services, permissions and data prerequisites. [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## Shortest demo
 
@@ -18,7 +14,7 @@ Generate one question from published synthetic knowledge; compare the reviewer p
 
 ## Technical architecture and execution
 
-Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
 ### Source-constrained quiz generation
 
@@ -129,6 +125,12 @@ stateDiagram-v2
 ```
 
 </details>
+
+## Roles and stack
+
+training owners, reviewers and sales learners. React, FastAPI, PostgreSQL, Pydantic, optional chat assessment.
+
+This project is part of the monorepo. The deployment guide documents shared services, permissions and data prerequisites. [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## Code and contracts
 

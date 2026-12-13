@@ -1,14 +1,10 @@
 # 企业数字素材管理与交付系统
 
+![数字素材管理与交付](../../design/assets/hero-05-cn.svg)
+
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../05-ai-asset-center/README_CN.md)
 
 多个业务入口重复重试时不能产生多套素材，文件与 SKU、审核状态及来源需可核对。
-
-## 角色与技术栈
-
-运营、视频剪辑及素材审核员. React, FastAPI, SQLAlchemy, PostgreSQL, SHA-256, local or object storage.
-
-此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 最短操作路径
 
@@ -18,7 +14,7 @@
 
 ## 技术架构与执行机制
 
-流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
 ### SKU、素材、文件与交付回执
 
@@ -137,6 +133,12 @@ sequenceDiagram
 ```
 
 </details>
+
+## 角色与技术栈
+
+运营、视频剪辑及素材审核员. React, FastAPI, SQLAlchemy, PostgreSQL, SHA-256, local or object storage.
+
+此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 代码与契约
 

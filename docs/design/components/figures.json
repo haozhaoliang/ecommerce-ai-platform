@@ -1,0 +1,178 @@
+{
+  "docs/projects/01-grounded-commerce-support/diagrams/hybrid-agent.mmd": {
+    "title": "Hybrid Agent and service boundary",
+    "cn": "会话权限、工具循环与可信证据"
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/hybrid-rag.mmd": {
+    "title": "Hybrid retrieval and grounded answer",
+    "cn": "先约束范围，再融合检索证据"
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/query-rewrite.mmd": {
+    "title": "Scope-first query enhancement",
+    "cn": "改写保留原问并遵守已确定范围"
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/tool-routing.mmd": {
+    "title": "Direct facts and model-selected planning",
+    "cn": "实时事实的确定性限制和模型选路"
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/rrf-rerank.mmd": {
+    "title": "Rank fusion and relevance scoring",
+    "cn": "候选排序、RRF 分数与重排对照"
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/function-calling.mmd": {
+    "title": "Function calling and real graph edges",
+    "cn": "实际 model 与 execute 执行边"
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/trusted-evidence.mmd": {
+    "title": "Live facts and citation validation",
+    "cn": "时效、知识版本与最终引用"
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/memory-checkpoint.mmd": {
+    "title": "Memory, context and owner-bound resume",
+    "cn": "预算与身份绑定的审批恢复"
+  },
+  "docs/projects/02-content-operations-agent/diagrams/system.mmd": {
+    "title": "Content workflow and runtime components",
+    "cn": "内容线程、Provider 与素材身份"
+  },
+  "docs/projects/02-content-operations-agent/diagrams/langgraph.mmd": {
+    "title": "Concrete main graph and topic subgraph",
+    "cn": "选题子图和人工驳回回路"
+  },
+  "docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.mmd": {
+    "title": "Interrupt and PostgreSQL resume",
+    "cn": "PostgreSQL 检查点与同线程恢复"
+  },
+  "docs/projects/02-content-operations-agent/diagrams/asset-delivery.mmd": {
+    "title": "Approved content and delivery identity",
+    "cn": "已审批内容、版本与交付回执"
+  },
+  "docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd": {
+    "title": "Browser and backend media architecture",
+    "cn": "浏览器媒体处理与服务器计划"
+  },
+  "docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd": {
+    "title": "ASR segmentation, timing and clip plan",
+    "cn": "音频分段、时间轴与内容分析"
+  },
+  "docs/projects/03-livestream-clipping/diagrams/sse-retry.mmd": {
+    "title": "Persisted task states, SSE and retry",
+    "cn": "任务状态、失败和显式重试"
+  },
+  "docs/projects/03-livestream-clipping/diagrams/export-delivery.mmd": {
+    "title": "Browser MP4 export and SKU receipt",
+    "cn": "本地导出与跨服务交付"
+  },
+  "docs/projects/03-livestream-clipping/diagrams/sse-progress.mmd": {
+    "title": "SSE progress and terminal task refresh",
+    "cn": "SSE 终态刷新与断线回退"
+  },
+  "docs/projects/04-knowledge-governance/diagrams/knowledge-er.mmd": {
+    "title": "Shared product and knowledge entities",
+    "cn": "商品、素材及发布知识的实体关系"
+  },
+  "docs/projects/04-knowledge-governance/diagrams/intake-and-review.mmd": {
+    "title": "Knowledge intake, cleanup and gated approval",
+    "cn": "原始资料导入、清洗和审核"
+  },
+  "docs/projects/04-knowledge-governance/diagrams/publication-state.mmd": {
+    "title": "Publication, withdrawal and consumer freshness",
+    "cn": "发布、撤回与消费端失效"
+  },
+  "docs/projects/04-knowledge-governance/diagrams/consumer-sync.mmd": {
+    "title": "01 trusted snapshot synchronization",
+    "cn": "01 授权消费与版本复查"
+  },
+  "docs/projects/04-knowledge-governance/diagrams/assessment-consumer.mmd": {
+    "title": "04 publication to 06 consumption",
+    "cn": "06 查询共享已发布知识"
+  },
+  "docs/projects/05-sku-asset-delivery/diagrams/delivery-er.mmd": {
+    "title": "SKU, media and delivery data model",
+    "cn": "SKU、回执、素材及存储引用"
+  },
+  "docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd": {
+    "title": "MP4 receipt, digest and compensation",
+    "cn": "字节摘要、重放及失败补偿"
+  },
+  "docs/projects/05-sku-asset-delivery/diagrams/producer-auth.mmd": {
+    "title": "02 and 03 service identities and intake API",
+    "cn": "02 和 03 各自授权交付"
+  },
+  "docs/projects/05-sku-asset-delivery/diagrams/asset-review.mmd": {
+    "title": "Review state and separate knowledge handoff",
+    "cn": "素材审核和独立送知识审核"
+  },
+  "docs/projects/06-sales-assessment/diagrams/grounded-generation.mmd": {
+    "title": "Source-constrained quiz generation",
+    "cn": "可信知识约束与考核草稿"
+  },
+  "docs/projects/06-sales-assessment/diagrams/preview-and-start.mmd": {
+    "title": "Reviewer preview and candidate start",
+    "cn": "审核员预览和考生权限"
+  },
+  "docs/projects/06-sales-assessment/diagrams/assessment-lifecycle.mmd": {
+    "title": "Quiz review and grading lifecycles",
+    "cn": "试卷审批、作答和独立复核"
+  },
+  "docs/projects/06-sales-assessment/diagrams/grading-evidence.mmd": {
+    "title": "Rubric input, parser and human review",
+    "cn": "评分输入与人工结果"
+  },
+  "docs/projects/07-mcp-tool-gateway/diagrams/service-topology.mmd": {
+    "title": "Gateway and four MCP services",
+    "cn": "HTTP 网关、四个下游与独立 stdio"
+  },
+  "docs/projects/07-mcp-tool-gateway/diagrams/http-tool-sequence.mmd": {
+    "title": "HTTP tool discovery and call lifecycle",
+    "cn": "发现、调用会话及错误传播"
+  },
+  "docs/projects/07-mcp-tool-gateway/diagrams/auth-and-quota.mmd": {
+    "title": "Project namespace and quota boundary",
+    "cn": "认证项目绑定与进程内配额"
+  },
+  "docs/projects/07-mcp-tool-gateway/diagrams/service-data-paths.mmd": {
+    "title": "RAG, memory and prompt execution",
+    "cn": "独立检索、记忆与模板存储"
+  },
+  "docs/projects/07-mcp-tool-gateway/diagrams/stdio-catalog.mmd": {
+    "title": "Independent stdio catalog adapter",
+    "cn": "目录工具的只读接入"
+  },
+  "docs/projects/08-sft-data-and-evaluation/diagrams/dataset-architecture.mmd": {
+    "title": "Authorized SFT export and verification",
+    "cn": "授权导出与独立的离线评分"
+  },
+  "docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd": {
+    "title": "Deterministic split and sanitization",
+    "cn": "脱敏、去重与会话级拆分"
+  },
+  "docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd": {
+    "title": "Manifest verification and leakage checks",
+    "cn": "文件完整性与跨集合冲突"
+  },
+  "docs/projects/08-sft-data-and-evaluation/diagrams/prediction-metrics.mmd": {
+    "title": "Offline prediction scoring",
+    "cn": "已有预测的精确匹配与字符 F1"
+  },
+  "docs/public/diagrams/runtime-topology.mmd": {
+    "title": "Platform runtime and integration boundaries",
+    "cn": "统一门户、八个项目和共享服务"
+  },
+  "docs/public/diagrams/content-to-support.mmd": {
+    "title": "02 → 05 → 04 → 01 · generated content",
+    "cn": "运营文案从交付、审批到引用"
+  },
+  "docs/public/diagrams/clip-to-support.mmd": {
+    "title": "03 → 05 → 04 → 01 · browser-exported media",
+    "cn": "视频字节交付与正文知识发布"
+  },
+  "docs/public/diagrams/knowledge-to-assessment.mmd": {
+    "title": "04 → 06 · shared source and access rules",
+    "cn": "共享知识消费和新试卷权限"
+  },
+  "docs/public/diagrams/provider-boundaries.mmd": {
+    "title": "Provider configuration per runtime",
+    "cn": "运行时各自配置外部服务"
+  }
+}

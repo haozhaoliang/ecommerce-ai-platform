@@ -1,14 +1,10 @@
 # 大模型 SFT 数据工程与离线评估系统
 
+![SFT 数据与离线评估](../../design/assets/hero-08-cn.svg)
+
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../08-model-finetuning/README_CN.md)
 
 需要将人工审核的数据转换为可复查的训练样本，并对已有预测做透明的离线评估。
-
-## 角色与技术栈
-
-数据工程师、评估及审核人员. Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1.
-
-此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 最短操作路径
 
@@ -18,7 +14,7 @@
 
 ## 技术架构与执行机制
 
-流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
 ### 授权 SFT 导出与清单校验架构
 
@@ -137,6 +133,12 @@ flowchart TB
 ```
 
 </details>
+
+## 角色与技术栈
+
+数据工程师、评估及审核人员. Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1.
+
+此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 代码与契约
 

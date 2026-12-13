@@ -1,10 +1,14 @@
 # E-Commerce AI Platform
 
+![E-Commerce AI Platform · Enterprise AI Operations](docs/design/assets/platform.svg)
+
 [![Offline verification](https://github.com/haozhaoliang/ecommerce-ai-platform/actions/workflows/verification.yml/badge.svg)](https://github.com/haozhaoliang/ecommerce-ai-platform/actions/workflows/verification.yml)
 
-[中文](README_CN.md) · [Quickstart](#quickstart) · [Architecture](docs/public/ARCHITECTURE.md) · [Verification](docs/public/VERIFICATION.md) · [Screenshots](docs/screenshots/README.md) · [v0.1.0 release notes](RELEASE_NOTES.md)
+[中文](README_CN.md) · [Quickstart](#quickstart) · [Architecture](docs/public/ARCHITECTURE.md) · [Verification](docs/public/VERIFICATION.md) · [Screenshots](docs/screenshots/README.md) · [Visual design](docs/design/DESIGN_SYSTEM.md) · [Releases](https://github.com/haozhaoliang/ecommerce-ai-platform/releases)
 
 Eight applications turn e-commerce content and replay clips into reviewed, SKU-linked knowledge. Customer service can cite a specific published version and query current price and stock from the business API. Sales assessment drafts questions from approved knowledge and keeps review separate from delivery to candidates.
+
+**Verified assets** · 8 project dossiers · 44 technical diagrams · 120 synthetic retrieval cases · 7 offline browser workflow checks. [Evidence](docs/evaluation/DELIVERY.md)
 
 ## Why this exists
 
@@ -17,9 +21,89 @@ In a typical e-commerce team, campaign drafts, live clips, product manuals and c
 | Stateful human review | 02 can pause at selection and draft review and resume from PostgreSQL checkpoints. 04 and 06 enforce their own review gates on the server. |
 | Isolated reproduction | A first-run launcher creates temporary identities and data stores and reuses a synthetic MP4. It exercises real HTTP contracts without external model calls. |
 
+## Eight projects
+
+<table>
+<tbody>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/projects/01-grounded-commerce-support/README.md"><img src="docs/design/assets/card-01.svg" alt="01 可信商品客服 Agent / Grounded Commerce Support" width="560"></a><br>
+      <a href="docs/projects/01-grounded-commerce-support/README_CN.md">中文</a> · <a href="docs/projects/01-grounded-commerce-support/README.md">English</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/projects/02-content-operations-agent/README.md"><img src="docs/design/assets/card-02.svg" alt="02 人机协同内容运营 / Content Operations Agent" width="560"></a><br>
+      <a href="docs/projects/02-content-operations-agent/README_CN.md">中文</a> · <a href="docs/projects/02-content-operations-agent/README.md">English</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/projects/03-livestream-clipping/README.md"><img src="docs/design/assets/card-03.svg" alt="03 直播视频分析与切片 / Livestream Video Intelligence" width="560"></a><br>
+      <a href="docs/projects/03-livestream-clipping/README_CN.md">中文</a> · <a href="docs/projects/03-livestream-clipping/README.md">English</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/projects/04-knowledge-governance/README.md"><img src="docs/design/assets/card-04.svg" alt="04 商品知识治理 / Product Knowledge Governance" width="560"></a><br>
+      <a href="docs/projects/04-knowledge-governance/README_CN.md">中文</a> · <a href="docs/projects/04-knowledge-governance/README.md">English</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/projects/05-sku-asset-delivery/README.md"><img src="docs/design/assets/card-05.svg" alt="05 数字素材管理与交付 / Digital Asset Delivery" width="560"></a><br>
+      <a href="docs/projects/05-sku-asset-delivery/README_CN.md">中文</a> · <a href="docs/projects/05-sku-asset-delivery/README.md">English</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/projects/06-sales-assessment/README.md"><img src="docs/design/assets/card-06.svg" alt="06 AI 销售培训与考核 / AI Sales Assessment" width="560"></a><br>
+      <a href="docs/projects/06-sales-assessment/README_CN.md">中文</a> · <a href="docs/projects/06-sales-assessment/README.md">English</a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/projects/07-mcp-tool-gateway/README.md"><img src="docs/design/assets/card-07.svg" alt="07 MCP 工具与模型网关 / MCP Tool and Model Gateway" width="560"></a><br>
+      <a href="docs/projects/07-mcp-tool-gateway/README_CN.md">中文</a> · <a href="docs/projects/07-mcp-tool-gateway/README.md">English</a>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/projects/08-sft-data-and-evaluation/README.md"><img src="docs/design/assets/card-08.svg" alt="08 SFT 数据与离线评估 / SFT Data and Offline Evaluation" width="560"></a><br>
+      <a href="docs/projects/08-sft-data-and-evaluation/README_CN.md">中文</a> · <a href="docs/projects/08-sft-data-and-evaluation/README.md">English</a>
+    </td>
+  </tr>
+</tbody>
+</table>
+
+<details>
+<summary>Text index and stack / 文本索引与技术栈</summary>
+
+| ID | 中文项目 | English project | Core stack |
+| --- | --- | --- | --- |
+| 01 | [企业级可信智能客服系统](docs/projects/01-grounded-commerce-support/README_CN.md) | [Grounded Commerce Support Agent](docs/projects/01-grounded-commerce-support/README.md) | FastAPI, LangGraph, SQLite, FAISS, BM25Plus, RRF, optional reranking |
+| 02 | [人机协同式电商内容运营 Agent](docs/projects/02-content-operations-agent/README_CN.md) | [Human-in-the-Loop Content Operations Agent](docs/projects/02-content-operations-agent/README.md) | Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX |
+| 03 | [AI 直播视频分析与智能切片工作台](docs/projects/03-livestream-clipping/README_CN.md) | [AI-Powered Livestream Video Intelligence](docs/projects/03-livestream-clipping/README.md) | React, TypeScript, FastAPI, SQLAlchemy, ASR, FFmpeg.wasm, FFmpeg, SSE |
+| 04 | [企业商品知识治理与发布平台](docs/projects/04-knowledge-governance/README_CN.md) | [Product Knowledge Governance Platform](docs/projects/04-knowledge-governance/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, pgvector |
+| 05 | [企业数字素材管理与交付系统](docs/projects/05-sku-asset-delivery/README_CN.md) | [Digital Asset Management and Delivery](docs/projects/05-sku-asset-delivery/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, SHA-256, local or object storage |
+| 06 | [AI 销售培训与智能考核系统](docs/projects/06-sales-assessment/README_CN.md) | [AI Sales Training and Assessment](docs/projects/06-sales-assessment/README.md) | React, FastAPI, PostgreSQL, Pydantic, optional chat assessment |
+| 07 | [企业 MCP 工具与模型服务网关](docs/projects/07-mcp-tool-gateway/README_CN.md) | [Enterprise MCP Tool and Model Gateway](docs/projects/07-mcp-tool-gateway/README.md) | FastAPI, FastMCP, streamable HTTP, stdio, Chroma, SQLite |
+| 08 | [大模型 SFT 数据工程与离线评估系统](docs/projects/08-sft-data-and-evaluation/README_CN.md) | [LLM SFT Data Engineering and Offline Evaluation](docs/projects/08-sft-data-and-evaluation/README.md) | Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1 |
+
+</details>
+
+The standalone portal runs on 3000. 04–06 share an API. The guided demo covers five modules. [Independent setup](docs/deployment/LOCAL_DEVELOPMENT.md) · [AI capabilities](docs/architecture/AI_CAPABILITY_MATRIX.md) · [Interview assets](docs/portfolio/PROJECT_INDEX.md)
+
+## Product walkthrough
+
+The local portal shows each module’s availability. The second image shows a synthetic, offline 01 citation.
+
+<table>
+<tbody>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/portal-module-status.png" alt="Local portal showing module status" width="560"></td>
+    <td width="50%"><img src="docs/screenshots/offline-citation.png" alt="Offline customer workspace showing the cited synthetic article" width="560"></td>
+  </tr>
+</tbody>
+</table>
+
+[Full run gallery and scope](docs/screenshots/README.md)
+
 ## Layered architecture and business flows
 
-Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order.
 
 ### Platform runtime and integration boundaries
 
@@ -167,23 +251,6 @@ sequenceDiagram
 
 [Figure review](docs/public/DIAGRAM_REVIEW.md) · [Data model](docs/public/DATA_MODEL.md) · [Service identities](docs/security/RBAC_PERMISSION_MATRIX.md)
 
-## Eight projects
-
-[Project index · architecture · résumés · interviews](docs/portfolio/PROJECT_INDEX.md)
-
-| ID | 中文项目 | English project | Core stack |
-| --- | --- | --- | --- |
-| 01 | [企业级可信智能客服系统](docs/projects/01-grounded-commerce-support/README_CN.md) | [Grounded Commerce Support Agent](docs/projects/01-grounded-commerce-support/README.md) | FastAPI, LangGraph, SQLite, FAISS, BM25Plus, RRF, optional reranking |
-| 02 | [人机协同式电商内容运营 Agent](docs/projects/02-content-operations-agent/README_CN.md) | [Human-in-the-Loop Content Operations Agent](docs/projects/02-content-operations-agent/README.md) | Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX |
-| 03 | [AI 直播视频分析与智能切片工作台](docs/projects/03-livestream-clipping/README_CN.md) | [AI-Powered Livestream Video Intelligence](docs/projects/03-livestream-clipping/README.md) | React, TypeScript, FastAPI, SQLAlchemy, ASR, FFmpeg.wasm, FFmpeg, SSE |
-| 04 | [企业商品知识治理与发布平台](docs/projects/04-knowledge-governance/README_CN.md) | [Product Knowledge Governance Platform](docs/projects/04-knowledge-governance/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, pgvector |
-| 05 | [企业数字素材管理与交付系统](docs/projects/05-sku-asset-delivery/README_CN.md) | [Digital Asset Management and Delivery](docs/projects/05-sku-asset-delivery/README.md) | React, FastAPI, SQLAlchemy, PostgreSQL, SHA-256, local or object storage |
-| 06 | [AI 销售培训与智能考核系统](docs/projects/06-sales-assessment/README_CN.md) | [AI Sales Training and Assessment](docs/projects/06-sales-assessment/README.md) | React, FastAPI, PostgreSQL, Pydantic, optional chat assessment |
-| 07 | [企业 MCP 工具与模型服务网关](docs/projects/07-mcp-tool-gateway/README_CN.md) | [Enterprise MCP Tool and Model Gateway](docs/projects/07-mcp-tool-gateway/README.md) | FastAPI, FastMCP, streamable HTTP, stdio, Chroma, SQLite |
-| 08 | [大模型 SFT 数据工程与离线评估系统](docs/projects/08-sft-data-and-evaluation/README_CN.md) | [LLM SFT Data Engineering and Offline Evaluation](docs/projects/08-sft-data-and-evaluation/README.md) | Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1 |
-
-The standalone portal runs on 3000. 04–06 share an API. The guided demo covers five modules. [Independent setup](docs/deployment/LOCAL_DEVELOPMENT.md) · [AI capabilities](docs/architecture/AI_CAPABILITY_MATRIX.md) · [Interview assets](docs/portfolio/PROJECT_INDEX.md)
-
 ## Stack and runtime mechanics
 
 | Technology | Where and why |
@@ -217,8 +284,6 @@ Open the address printed in the terminal and sign in with the temporary credenti
 - **Targeted regression:** 19 selected 01 tests, four frontend TypeScript checks and three preparation-phase unit tests were recorded before this documentation update.
 
 [Evidence by scope and reproduction commands](docs/public/VERIFICATION.md). The latest real ASR request was rejected with `Arrearage`. The current [release checks](docs/evaluation/DELIVERY.md) include fresh dependency installation on the tested macOS host, scoped offline browser coverage, and CI links. Production benchmarks and completed GPU fine-tuning remain unverified.
-
-![Customer service evidence panel with a published knowledge citation](docs/screenshots/offline-citation.png)
 
 [Actual run gallery and screenshot scope](docs/screenshots/README.md)
 

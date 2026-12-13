@@ -1,0 +1,1250 @@
+{
+  "readme_pages": {
+    "README.md": {
+      "1180-light": {
+        "assets": 15,
+        "uniqueDiagrams": 4,
+        "badges": 8,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 15,
+        "uniqueDiagrams": 4,
+        "badges": 8,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 15,
+        "uniqueDiagrams": 4,
+        "badges": 8,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 15,
+        "uniqueDiagrams": 4,
+        "badges": 8,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "README_CN.md": {
+      "1180-light": {
+        "assets": 15,
+        "uniqueDiagrams": 4,
+        "badges": 8,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 15,
+        "uniqueDiagrams": 4,
+        "badges": 8,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 15,
+        "uniqueDiagrams": 4,
+        "badges": 8,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 15,
+        "uniqueDiagrams": 4,
+        "badges": 8,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/01-grounded-commerce-support/README.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/01-grounded-commerce-support/README_CN.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/02-content-operations-agent/README.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/02-content-operations-agent/README_CN.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/03-livestream-clipping/README.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/03-livestream-clipping/README_CN.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/04-knowledge-governance/README.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/04-knowledge-governance/README_CN.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/05-sku-asset-delivery/README.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/05-sku-asset-delivery/README_CN.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/06-sales-assessment/README.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/06-sales-assessment/README_CN.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/07-mcp-tool-gateway/README.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/07-mcp-tool-gateway/README_CN.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/08-sft-data-and-evaluation/README.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    },
+    "docs/projects/08-sft-data-and-evaluation/README_CN.md": {
+      "1180-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "1180-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-light": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      },
+      "390-dark": {
+        "assets": 5,
+        "uniqueDiagrams": 3,
+        "badges": 0,
+        "valid": true,
+        "overflow": false
+      }
+    }
+  },
+  "figures": {
+    "docs/projects/01-grounded-commerce-support/diagrams/function-calling.svg": {
+      "light": {
+        "width": 824,
+        "height": 1200,
+        "text": 38,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 1200,
+        "text": 38,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/01-grounded-commerce-support/diagrams/hybrid-agent.svg": {
+      "light": {
+        "width": 824,
+        "height": 855,
+        "text": 33,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 855,
+        "text": 33,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/01-grounded-commerce-support/diagrams/hybrid-rag.svg": {
+      "light": {
+        "width": 658,
+        "height": 2142,
+        "text": 31,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 658,
+        "height": 2142,
+        "text": 31,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/01-grounded-commerce-support/diagrams/memory-checkpoint.svg": {
+      "light": {
+        "width": 816,
+        "height": 1611,
+        "text": 57,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 816,
+        "height": 1611,
+        "text": 57,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/01-grounded-commerce-support/diagrams/query-rewrite.svg": {
+      "light": {
+        "width": 824,
+        "height": 1848,
+        "text": 32,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 1848,
+        "text": 32,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/01-grounded-commerce-support/diagrams/rrf-rerank.svg": {
+      "light": {
+        "width": 824,
+        "height": 1307,
+        "text": 41,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 1307,
+        "text": 41,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/01-grounded-commerce-support/diagrams/tool-routing.svg": {
+      "light": {
+        "width": 824,
+        "height": 910,
+        "text": 26,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 910,
+        "text": 26,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/01-grounded-commerce-support/diagrams/trusted-evidence.svg": {
+      "light": {
+        "width": 824,
+        "height": 846,
+        "text": 30,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 846,
+        "text": 30,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/02-content-operations-agent/diagrams/asset-delivery.svg": {
+      "light": {
+        "width": 673,
+        "height": 1322,
+        "text": 46,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 673,
+        "height": 1322,
+        "text": 46,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.svg": {
+      "light": {
+        "width": 686,
+        "height": 1529,
+        "text": 43,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 686,
+        "height": 1529,
+        "text": 43,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/02-content-operations-agent/diagrams/langgraph.svg": {
+      "light": {
+        "width": 655,
+        "height": 1103,
+        "text": 20,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 655,
+        "height": 1103,
+        "text": 20,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/02-content-operations-agent/diagrams/system.svg": {
+      "light": {
+        "width": 824,
+        "height": 640,
+        "text": 23,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 640,
+        "text": 23,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.svg": {
+      "light": {
+        "width": 752,
+        "height": 1786,
+        "text": 26,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 752,
+        "height": 1786,
+        "text": 26,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/03-livestream-clipping/diagrams/export-delivery.svg": {
+      "light": {
+        "width": 824,
+        "height": 1243,
+        "text": 45,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 1243,
+        "text": 45,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/03-livestream-clipping/diagrams/media-architecture.svg": {
+      "light": {
+        "width": 824,
+        "height": 861,
+        "text": 24,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 861,
+        "text": 24,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/03-livestream-clipping/diagrams/sse-progress.svg": {
+      "light": {
+        "width": 824,
+        "height": 1427,
+        "text": 54,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 1427,
+        "text": 54,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/03-livestream-clipping/diagrams/sse-retry.svg": {
+      "light": {
+        "width": 824,
+        "height": 774,
+        "text": 25,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 774,
+        "text": 25,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/04-knowledge-governance/diagrams/assessment-consumer.svg": {
+      "light": {
+        "width": 669,
+        "height": 1109,
+        "text": 39,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 669,
+        "height": 1109,
+        "text": 39,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/04-knowledge-governance/diagrams/consumer-sync.svg": {
+      "light": {
+        "width": 811,
+        "height": 1142,
+        "text": 45,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 811,
+        "height": 1142,
+        "text": 45,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/04-knowledge-governance/diagrams/intake-and-review.svg": {
+      "light": {
+        "width": 824,
+        "height": 984,
+        "text": 27,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 984,
+        "text": 27,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/04-knowledge-governance/diagrams/knowledge-er.svg": {
+      "light": {
+        "width": 805,
+        "height": 1337,
+        "text": 47,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 805,
+        "height": 1337,
+        "text": 47,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/04-knowledge-governance/diagrams/publication-state.svg": {
+      "light": {
+        "width": 655,
+        "height": 1243,
+        "text": 19,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 655,
+        "height": 1243,
+        "text": 19,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/05-sku-asset-delivery/diagrams/asset-review.svg": {
+      "light": {
+        "width": 655,
+        "height": 861,
+        "text": 20,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 655,
+        "height": 861,
+        "text": 20,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.svg": {
+      "light": {
+        "width": 824,
+        "height": 1278,
+        "text": 34,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 1278,
+        "text": 34,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/05-sku-asset-delivery/diagrams/delivery-er.svg": {
+      "light": {
+        "width": 655,
+        "height": 1481,
+        "text": 45,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 655,
+        "height": 1481,
+        "text": 45,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/05-sku-asset-delivery/diagrams/producer-auth.svg": {
+      "light": {
+        "width": 808,
+        "height": 940,
+        "text": 39,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 808,
+        "height": 940,
+        "text": 39,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/06-sales-assessment/diagrams/assessment-lifecycle.svg": {
+      "light": {
+        "width": 752,
+        "height": 1089,
+        "text": 24,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 752,
+        "height": 1089,
+        "text": 24,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/06-sales-assessment/diagrams/grading-evidence.svg": {
+      "light": {
+        "width": 655,
+        "height": 1431,
+        "text": 21,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 655,
+        "height": 1431,
+        "text": 21,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/06-sales-assessment/diagrams/grounded-generation.svg": {
+      "light": {
+        "width": 760,
+        "height": 1450,
+        "text": 26,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 760,
+        "height": 1450,
+        "text": 26,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/06-sales-assessment/diagrams/preview-and-start.svg": {
+      "light": {
+        "width": 656,
+        "height": 1188,
+        "text": 36,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 656,
+        "height": 1188,
+        "text": 36,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/07-mcp-tool-gateway/diagrams/auth-and-quota.svg": {
+      "light": {
+        "width": 824,
+        "height": 1789,
+        "text": 31,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 1789,
+        "text": 31,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/07-mcp-tool-gateway/diagrams/http-tool-sequence.svg": {
+      "light": {
+        "width": 660,
+        "height": 1586,
+        "text": 55,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 660,
+        "height": 1586,
+        "text": 55,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/07-mcp-tool-gateway/diagrams/service-data-paths.svg": {
+      "light": {
+        "width": 824,
+        "height": 649,
+        "text": 19,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 649,
+        "text": 19,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/07-mcp-tool-gateway/diagrams/service-topology.svg": {
+      "light": {
+        "width": 824,
+        "height": 658,
+        "text": 29,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 658,
+        "text": 29,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/07-mcp-tool-gateway/diagrams/stdio-catalog.svg": {
+      "light": {
+        "width": 683,
+        "height": 1111,
+        "text": 36,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 683,
+        "height": 1111,
+        "text": 36,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/08-sft-data-and-evaluation/diagrams/dataset-architecture.svg": {
+      "light": {
+        "width": 655,
+        "height": 1121,
+        "text": 18,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 655,
+        "height": 1121,
+        "text": 18,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.svg": {
+      "light": {
+        "width": 655,
+        "height": 1641,
+        "text": 27,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 655,
+        "height": 1641,
+        "text": 27,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.svg": {
+      "light": {
+        "width": 655,
+        "height": 1209,
+        "text": 17,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 655,
+        "height": 1209,
+        "text": 17,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/projects/08-sft-data-and-evaluation/diagrams/prediction-metrics.svg": {
+      "light": {
+        "width": 655,
+        "height": 906,
+        "text": 15,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 655,
+        "height": 906,
+        "text": 15,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/public/diagrams/clip-to-support.svg": {
+      "light": {
+        "width": 824,
+        "height": 1127,
+        "text": 52,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 1127,
+        "text": 52,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/public/diagrams/content-to-support.svg": {
+      "light": {
+        "width": 824,
+        "height": 1132,
+        "text": 55,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 1132,
+        "text": 55,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/public/diagrams/knowledge-to-assessment.svg": {
+      "light": {
+        "width": 671,
+        "height": 1244,
+        "text": 44,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 671,
+        "height": 1244,
+        "text": 44,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/public/diagrams/provider-boundaries.svg": {
+      "light": {
+        "width": 824,
+        "height": 327,
+        "text": 25,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 327,
+        "text": 25,
+        "spilled": [],
+        "hasVectors": true
+      }
+    },
+    "docs/public/diagrams/runtime-topology.svg": {
+      "light": {
+        "width": 824,
+        "height": 633,
+        "text": 23,
+        "spilled": [],
+        "hasVectors": true
+      },
+      "dark": {
+        "width": 824,
+        "height": 633,
+        "text": 23,
+        "spilled": [],
+        "hasVectors": true
+      }
+    }
+  }
+}

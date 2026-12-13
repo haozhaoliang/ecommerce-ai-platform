@@ -1,5 +1,7 @@
 # Architecture figure review / 架构图逐图验收
 
+The [v0.2.2 visual system](../design/DESIGN_SYSTEM.md) updates presentation of the figures checked below. The Mermaid sources retain their reviewed execution relationships. See the [browser evidence](../design/VISUAL_QA.md) for the visual upgrade.
+
 Scope is the v0.2.0 business implementation. Each accepted figure has a source trace and a stated interpretation. Source and SVG are paired; README embeds the SVG directly and retains native Mermaid in a collapsible section.
 
 审核维度包括组件、分支、顺序、权限、数据归属、模式和失败边界。下表的限制是面试讲解中需要主动说明的部分。

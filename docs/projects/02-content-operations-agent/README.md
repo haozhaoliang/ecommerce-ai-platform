@@ -1,14 +1,10 @@
 # Human-in-the-Loop Content Operations Agent
 
+![Content Operations Agent](../../design/assets/hero-02-en.svg)
+
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../02-content-agent/README.md)
 
 Campaign teams need to choose the topic, review generated copy and control exactly which version is delivered against a SKU.
-
-## Roles and stack
-
-operators, editors and asset reviewers. Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX.
-
-This project is part of the monorepo. The deployment guide documents shared services, permissions and data prerequisites. [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## Shortest demo
 
@@ -18,7 +14,7 @@ Run 02 with disposable PostgreSQL and isolated shared authentication. Enable tex
 
 ## Technical architecture and execution
 
-Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
 ### Content workflow and runtime components
 
@@ -140,6 +136,12 @@ sequenceDiagram
 ```
 
 </details>
+
+## Roles and stack
+
+operators, editors and asset reviewers. Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX.
+
+This project is part of the monorepo. The deployment guide documents shared services, permissions and data prerequisites. [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## Code and contracts
 

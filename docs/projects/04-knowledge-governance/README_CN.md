@@ -1,14 +1,10 @@
 # 企业商品知识治理与发布平台
 
+![商品知识治理](../../design/assets/hero-04-cn.svg)
+
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../04-data-platform/README_CN.md)
 
 商品说明和来源可能混杂。必须审核经核对的正文，发布、撤回均应及时影响客服和考核消费。
-
-## 角色与技术栈
-
-数据管理员、知识审核员、客服和考核消费者. React, FastAPI, SQLAlchemy, PostgreSQL, pgvector.
-
-此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 最短操作路径
 
@@ -18,7 +14,7 @@
 
 ## 技术架构与执行机制
 
-流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
 ### 真实商品与知识实体关系
 
@@ -136,6 +132,12 @@ stateDiagram-v2
 ```
 
 </details>
+
+## 角色与技术栈
+
+数据管理员、知识审核员、客服和考核消费者. React, FastAPI, SQLAlchemy, PostgreSQL, pgvector.
+
+此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 代码与契约
 

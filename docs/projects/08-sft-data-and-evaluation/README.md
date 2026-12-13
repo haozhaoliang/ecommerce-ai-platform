@@ -1,14 +1,10 @@
 # LLM SFT Data Engineering and Offline Evaluation
 
+![SFT Data and Offline Evaluation](../../design/assets/hero-08-en.svg)
+
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../08-model-finetuning/README_CN.md)
 
 A reviewed data source needs reproducible SFT exports, verifiable partitions and simple evaluation of predictions already generated.
-
-## Roles and stack
-
-data engineers, evaluators and reviewers. Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1.
-
-This project is part of the monorepo. The deployment guide documents shared services, permissions and data prerequisites. [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## Shortest demo
 
@@ -18,7 +14,7 @@ Inspect the static status page, evaluate supplied synthetic predictions, then ve
 
 ## Technical architecture and execution
 
-Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
 ### Authorized SFT export and verification
 
@@ -137,6 +133,12 @@ flowchart TB
 ```
 
 </details>
+
+## Roles and stack
+
+data engineers, evaluators and reviewers. Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1.
+
+This project is part of the monorepo. The deployment guide documents shared services, permissions and data prerequisites. [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## Code and contracts
 

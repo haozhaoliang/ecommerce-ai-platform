@@ -1,0 +1,8 @@
+{
+  "agent": {"label":"Agent & decision","ink":"#345BA5","fill":"#E6EDFC"},
+  "knowledge": {"label":"RAG & knowledge","ink":"#267650","fill":"#E3F3EA"},
+  "human": {"label":"Human review","ink":"#95631D","fill":"#FFF0D8"},
+  "service": {"label":"MCP & tools","ink":"#7052AD","fill":"#EEE8FA"},
+  "error": {"label":"Exception / stop","ink":"#AA4444","fill":"#FBE6E6"},
+  "platform": {"label":"Storage & infrastructure","ink":"#536174","fill":"#EDF0F4"}
+}

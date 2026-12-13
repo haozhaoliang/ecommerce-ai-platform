@@ -1,14 +1,10 @@
 # 人机协同式电商内容运营 Agent
 
+![人机协同内容运营](../../design/assets/hero-02-cn.svg)
+
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../02-content-agent/README.md)
 
 运营需要在模型生成过程中调整主题与文风，并能在确认后把同版本内容交付给素材中心。
-
-## 角色与技术栈
-
-运营人员、审稿人、素材审核人员. Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX.
-
-此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 最短操作路径
 
@@ -18,7 +14,7 @@
 
 ## 技术架构与执行机制
 
-流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
 ### 内容运营工作流与运行组件
 
@@ -140,6 +136,12 @@ sequenceDiagram
 ```
 
 </details>
+
+## 角色与技术栈
+
+运营人员、审稿人、素材审核人员. Vue 3, FastAPI, Pydantic, LangGraph, PostgreSQL, HTTPX.
+
+此展示页属于同一平台。共享服务、权限和数据先决条件见部署说明。 [Setup and ports](../../deployment/LOCAL_DEVELOPMENT.md) · [Evidence](../../public/VERIFICATION.md) · [Source manifest](../../SOURCE_MANIFEST.md)
 
 ## 代码与契约
 

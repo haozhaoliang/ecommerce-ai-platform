@@ -1,0 +1,10 @@
+{
+  "01":{"family":"agent","name":"Grounded Commerce Support","cn":"可信商品客服 Agent","description":"Cited knowledge and live SKU facts","description_cn":"有出处的商品知识与实时事实","stack":"LangGraph · FAISS · RRF","glyph":"agent"},
+  "02":{"family":"human","name":"Content Operations Agent","cn":"人机协同内容运营","description":"Editorial review and resumable generation","description_cn":"人工审稿与可恢复生成","stack":"LangGraph · HITL · PostgreSQL","glyph":"review"},
+  "03":{"family":"service","name":"Livestream Video Intelligence","cn":"直播视频分析与切片","description":"Timestamped plans and browser export","description_cn":"时间戳切片计划与浏览器导出","stack":"ASR · FFmpeg.wasm · SSE","glyph":"media"},
+  "04":{"family":"knowledge","name":"Product Knowledge Governance","cn":"商品知识治理","description":"Review, publish and withdraw knowledge","description_cn":"商品知识审核、发布与撤回","stack":"PostgreSQL · pgvector · RBAC","glyph":"knowledge"},
+  "05":{"family":"platform","name":"Digital Asset Delivery","cn":"数字素材管理与交付","description":"SKU receipts and replay-safe intake","description_cn":"SKU 回执与幂等入库","stack":"FastAPI · SHA-256 · PostgreSQL","glyph":"asset"},
+  "06":{"family":"human","name":"AI Sales Assessment","cn":"AI 销售培训与考核","description":"Source-linked drafts and protected review","description_cn":"带来源出题与权限隔离","stack":"FastAPI · HITL · RBAC","glyph":"review"},
+  "07":{"family":"service","name":"MCP Tool and Model Gateway","cn":"MCP 工具与模型网关","description":"Project-scoped tools, retrieval and memory","description_cn":"项目级工具、检索与记忆","stack":"FastMCP · HTTP · stdio","glyph":"gateway"},
+  "08":{"family":"knowledge","name":"SFT Data and Offline Evaluation","cn":"SFT 数据与离线评估","description":"Reviewed exports and integrity checks","description_cn":"已审数据导出与完整性核验","stack":"JSONL · SHA-256 · EM / F1","glyph":"dataset"}
+}
