@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 PROJECTS = json.loads((HERE/"projects.json").read_text())
+DOCS = HERE.parents[1]
 
 
 class ServerHandler(SimpleHTTPRequestHandler):
@@ -43,6 +44,22 @@ def inspect_site(browser, base, route, width, scheme, evidence):
         assert all(a["width"]>150 and a["right"]<=width+2 and a["natural"]>0 for a in assets),(url,width,assets)
         assert page.evaluate("document.documentElement.scrollWidth")<=width+2,(url,width)
         assert page.locator("main h1").count()==1
+        responsive=page.locator("main picture img").evaluate_all("""images=>images.filter(
+            i=>!i.closest('details')).map(i=>i.currentSrc)""")
+        assert responsive and all(("-mobile-" in src)==(width==390) for src in responsive),(url,width,responsive)
+        if not slug:
+            platform=page.locator("#platform-flows")
+            assert platform.locator("picture").count()==5
+            platform.locator("summary").click()
+            assert platform.locator("figure").first.is_visible()
+            for number in range(2,9):
+                section=page.locator(f"#project-{number:02}")
+                assert section.locator("figure").count()==3
+                assert section.locator(".step").count()>=5
+            if lang=="zh" and (width,scheme) in {(1440,"light"),(390,"dark")}:
+                platform.locator("figure").nth(1).scroll_into_view_if_needed()
+                page.screenshot(path=evidence/f"platform-handoff-{width}.png",animations="disabled")
+            platform.locator("summary").click()
         assert page.evaluate("(dark)=>matchMedia('(prefers-color-scheme: dark)').matches===dark",scheme=="dark")
         gallery_assets=page.locator("main details img").evaluate_all(
             "async images=>Promise.all(images.map(async i=>{await i.decode();return i.naturalWidth;}))")
@@ -60,7 +77,7 @@ def inspect_site(browser, base, route, width, scheme, evidence):
             slug.startswith("01-") and (lang,width,scheme) in {("zh",1440,"light"),("en",390,"dark")} or
             slug.startswith("07-") and (lang,width,scheme)==("zh",390,"dark")):
             page.screenshot(path=evidence/f'{slug[:2] or "home"}-{lang}-{width}-{scheme}.png',animations="disabled")
-        return {"lang":lang,"page":slug or "home","width":width,"theme":scheme,"images":len(assets),"expandable_images":len(gallery_assets)}
+        return {"responsive_figures":len(responsive),"lang":lang,"page":slug or "home","width":width,"theme":scheme,"images":len(assets),"expandable_images":len(gallery_assets)}
     finally:
         page.close()
 
@@ -70,13 +87,14 @@ def inspect_artwork(browser, base, names):
     results=[]
     try:
         for name in names:
-            response=page.goto(base+"assets/artwork/"+name,wait_until="load")
+            response=page.goto(base+"assets/"+name,wait_until="load")
             assert response and response.ok,name
             overflow=page.evaluate("""()=>{
-                const root=document.documentElement, b=root.viewBox.baseVal;
+                const root=document.documentElement, bounds=root.getBoundingClientRect();
                 return [...root.querySelectorAll('text')].filter(t=>{
-                    const r=t.getBBox();
-                    return r.x<0 || r.y<0 || r.x+r.width>b.width-4 || r.y+r.height>b.height-4;
+                    const r=t.getBoundingClientRect();
+                    return r.left<bounds.left-1 || r.top<bounds.top-1 ||
+                           r.right>bounds.right+1 || r.bottom>bounds.bottom+1;
                 }).map(t=>t.textContent);
             }""")
             assert not overflow,(name,overflow)
@@ -105,8 +123,10 @@ def main():
     else:
         base=args.url.rstrip("/")+"/"
     sample=pages(args.sample)
-    paths=[p["slug"][:2] for p in PROJECTS]
-    artwork=[f"{prefix}-{lang}.svg" for prefix in ("platform","platform-mobile","01-agent","01-rag",*(f"{number}-overview" for number in paths)) for lang in ("en","zh")]
+    artwork=[f'artwork/{p.name}' for p in sorted((DOCS/'portfolio/artwork').glob('*.svg'))]
+    artwork+=['platform/'+p.name for p in sorted((DOCS/'public/diagrams').glob('*.svg'))]
+    for project in PROJECTS:
+        artwork.extend(project['slug'][:2]+'/'+p.name for p in sorted((DOCS/'projects'/project['slug']/'diagrams').glob('*.svg')))
     def inspect_batch(jobs):
         with sync_playwright() as playwright, playwright.chromium.launch(
             executable_path=str(args.chromium) if args.chromium else None,headless=True,
@@ -124,7 +144,7 @@ def main():
             browser=playwright.chromium.launch(executable_path=str(args.chromium) if args.chromium else None,headless=True)
             page=browser.new_page()
             page.goto(base,wait_until="commit",timeout=30000)
-            page.wait_for_url("**/en/",timeout=15000)
+            page.wait_for_url("**/zh/",timeout=15000)
             browser.close()
         report={"environment":"hosted" if args.url else "local Chromium with project subpath",
                 "pages":[row for group in groups for row in group],"artwork":checked}

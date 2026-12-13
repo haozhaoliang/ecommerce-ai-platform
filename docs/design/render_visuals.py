@@ -17,7 +17,9 @@ FONT = "Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif"
 INK = "#152840"
 MUTED = "#52637A"
 LINE = "#D7E0EB"
-PAPER = "#F2F5F9"
+PAPER = "#EFF4FB"
+NAVY = "#12294D"
+HEADER = "#C3D9FF"
 
 
 def tx(x, y, value, size=18, color=INK, weight=400, extra=""):
@@ -178,7 +180,10 @@ def diagram_css(selector):
         add(".arrowMarkerPath","fill:#657C97!important;stroke:#657C97!important"),
         add(".edgeLabel rect.background","fill:#F3F6FA!important;stroke:none!important;opacity:1!important;rx:4px"),
         add(".edgeLabel text",f"fill:{INK}!important"),
-        add(".actor-box","fill:#E6EDFC!important;stroke:#617DA5!important;rx:8px;ry:8px"),
+        add("rect.actor","fill:#E6EDFC!important;stroke:#8BA5C5!important;rx:9px;ry:9px"),
+        add(".actor-box","fill:#E6EDFC!important;stroke:#8BA5C5!important;rx:9px;ry:9px"),
+        add(".actor-man circle","fill:#E6EDFC!important;stroke:#617DA5!important"),
+        add(".actor-man line","stroke:#617DA5!important"),
         add("text.actor","fill:#23446C!important;font-weight:700!important"),
         add(".actor-line","stroke:#91A5BD!important"),
         add(".messageLine0","stroke:#59728E!important;stroke-width:1.5px!important"),
@@ -203,18 +208,17 @@ def diagram_css(selector):
     return "".join(rules)
 
 
-def wrap_diagram(path, source, raw, title, translation, family, number):
+def wrap_diagram(path, source, raw, title, translation, number):
     tag,contents=raw.split(">",1)
     view=re.search(r'viewBox="([^"]+)"',tag)[1]
     _,_,dw,dh=(float(n) for n in view.split())
     # Preserve the drawing's aspect and expose a modest scalable frame. No geometry is cropped.
     w=max(655,round(dw)+42)
-    panel_at=104
+    panel_at=128
     dx=(w-dw)/2
     figure_height=round(dh)
     slug=path.stem
     cat=re.search(r'aria-roledescription="([^"]+)"',tag)[1]
-    token=PALETTE[family]
     stable_id=re.search(r'id="([^"]+)"',tag)[1]
     tag=re.sub(r'\sstyle="[^"]*"', '',tag, count=1)
     tag=re.sub(r'\swidth="[^"]*"', '',tag, count=1)
@@ -234,15 +238,15 @@ def wrap_diagram(path, source, raw, title, translation, family, number):
         present=[(key,label) for key,(label,keys) in labels.items() if classes.intersection(keys)]
     max_h=footer_y+(61 if present else 43)
     frame=box(1,1,w-2,max_h-2,PAPER,LINE,18)
-    frame+=f'<path d="M17 1H{w-17}" stroke="{token["ink"]}" stroke-width="3" stroke-linecap="round"/>'
+    frame+=box(8,8,w-16,103,NAVY,NAVY,14)
     project="PLATFORM" if number=="platform" else "PROJECT "+number
     kind={"sequence":"Sequence","er":"Entity model","stateDiagram":"State machine",
           "stateDiagram-v2":"State machine","flowchart-v2":"Execution map","flowchart":"Execution map"}.get(cat,cat)
-    frame+=tx(25,25,project+"  /  "+kind.upper(),14,token["ink"],700,' letter-spacing="1.2"')
+    frame+=tx(25,34,project+"  /  "+kind.upper(),14,HEADER,700,' letter-spacing="1.2"')
     title_size=min(29, int((w-52)/(0.70*len(title))))
-    frame+=tx(24,57,title,title_size,INK,700)
-    frame+=tx(25,80,translation,17,MUTED)
-    frame+=box(13,94,w-26,figure_height+22,"#FFFFFF",LINE,13)
+    frame+=tx(24,67,title,title_size,"#FFFFFF",700)
+    frame+=tx(25,92,translation,17,"#DCE8FF")
+    frame+=box(13,118,w-26,figure_height+22,"#FFFFFF",LINE,13)
     CSS=diagram_css("#"+stable_id)
     inner=tag+'<style>'+CSS+'</style>'+contents
     # The renderer CSS follows the leading style tag. To make equal-specificity rules deterministic,
@@ -297,8 +301,7 @@ def render_figures(bundle, chromium):
                 }""",[f'commerceFigure{index}',source])
                 assert "foreignObject" not in raw and "<script" not in raw, name
                 number=name.split("/")[2][:2] if "/projects/" in name else "platform"
-                family=PROJECTS.get(number,{"family":"platform"})["family"]
-                output=wrap_diagram(path,source,raw,meta["title"],meta["cn"],family,number)
+                output=wrap_diagram(path,source,raw,meta["title"],meta["cn"],number)
             except Exception as error:
                 raise RuntimeError(f'{name}: {error}') from None
             save(path.with_suffix(".svg"),output)

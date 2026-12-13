@@ -8,9 +8,22 @@
 HTTP 与商品目录 stdio 是独立调用路径。配额在进程内按项目和日期计量。
 
 [运行健康检查 · 四个 MCP 服务](../../screenshots/07-mcp-health.png)
-<!-- /portfolio -->
 
-![MCP 工具与模型网关](../../design/assets/hero-07-cn.svg)
+#### 技术栈各负责什么
+
+| 技术 | 在 07 中的职责 |
+| --- | --- |
+| [FastAPI / Gateway :8007](../../../docs/projects/07-mcp-tool-gateway/diagrams/service-topology.mmd) | 对外提供工具发现、调用和公开健康检查；受保护请求先经过鉴权。 |
+| [X-API-Key / QuotaTracker](../../../docs/projects/07-mcp-tool-gateway/diagrams/auth-and-quota.mmd) | 映射项目身份。按进程、项目、日期统计；有效 Chat 用量返回后计数。 |
+| [FastMCP / Streamable HTTP](../../../docs/projects/07-mcp-tool-gateway/diagrams/http-tool-sequence.mmd) | 由 MCPClientManager 建立单次会话，调用配置的本地 MCP 下游。 |
+| [LLM Gateway / Prompt Hub](../../../docs/projects/07-mcp-tool-gateway/diagrams/service-topology.mmd) | 9001 对接分开配置的 Chat 与 Embedding；9004 读 JSON Prompt 模板。 |
+| [Chroma / SQLite](../../../docs/projects/07-mcp-tool-gateway/diagrams/service-data-paths.mmd) | 9002 RAG 用项目 Chroma 集合，9003 Memory 用项目与会话键存 SQLite。 |
+| [FastMCP / stdio](../../../docs/projects/07-mcp-tool-gateway/diagrams/stdio-catalog.mmd) | 独立只读商品目录工具通过子进程运行；可配置共享目录后端。 |
+
+![HTTP Gateway 与四个 MCP 服务](../../portfolio/artwork/07-topology-zh.svg)
+
+![项目鉴权、隔离与配额](../../portfolio/artwork/07-authorization-zh.svg)
+<!-- /portfolio -->
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../07-mcp-agent-platform/README_CN.md)
 
@@ -23,6 +36,9 @@ HTTP 与商品目录 stdio 是独立调用路径。配额在进程内按项目�
 ![企业 MCP 工具与模型服务网关 running example](../../screenshots/07-mcp-health.png)
 
 ## 技术架构与执行机制
+
+<details>
+<summary>展开原始技术图与 Mermaid 源文件</summary>
 
 展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
@@ -151,6 +167,8 @@ flowchart TB
   classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
+
+</details>
 
 </details>
 

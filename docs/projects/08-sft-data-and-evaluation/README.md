@@ -8,9 +8,22 @@
 A session hash assigns groups deterministically. Export verification and prediction scoring are separate commands.
 
 [Offline status screen · pipeline entry](../../screenshots/08-training-status.png)
-<!-- /portfolio -->
 
-![SFT Data and Offline Evaluation](../../design/assets/hero-08-en.svg)
+#### What each technology does
+
+| Technology | Role in project 08 |
+| --- | --- |
+| [Python / SQLAlchemy](../../../docs/projects/08-sft-data-and-evaluation/diagrams/dataset-architecture.mmd) | Read authorized records with an explicit session prefix and a human approval gate. |
+| [Regex / SHA-256](../../../docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd) | Apply rule-based PII redaction, then deduplicate canonical messages by hash. |
+| [Session Hash / Grouped Split](../../../docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd) | Use a session ID or record ID for deterministic grouped splits. |
+| [JSONL / Manifest](../../../docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd) | Write three JSONL splits with file hashes, counts, group information and version. |
+| [Leakage Check](../../../docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd) | Check exact duplicates and session overlaps across splits; semantic leakage requires separate analysis. |
+| [EM / 字符 F1](../../../docs/projects/08-sft-data-and-evaluation/diagrams/prediction-metrics.mmd) | Normalize whitespace and measure exact match plus character multiset overlap on existing predictions. |
+
+![SFT data preparation and grouped splitting](../../portfolio/artwork/08-split-en.svg)
+
+![Dataset integrity and offline scoring](../../portfolio/artwork/08-evaluation-en.svg)
+<!-- /portfolio -->
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../08-model-finetuning/README_CN.md)
 
@@ -23,6 +36,9 @@ Inspect the static status page, evaluate supplied synthetic predictions, then ve
 ![LLM SFT Data Engineering and Offline Evaluation running example](../../screenshots/08-training-status.png)
 
 ## Technical architecture and execution
+
+<details>
+<summary>Open the original figures and Mermaid source</summary>
 
 Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
@@ -141,6 +157,8 @@ flowchart TB
   classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
+
+</details>
 
 </details>
 

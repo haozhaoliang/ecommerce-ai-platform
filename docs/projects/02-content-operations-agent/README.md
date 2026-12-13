@@ -8,9 +8,22 @@
 The selection and editorial gates are separate. Text and image Provider configurations are separate.
 
 [Offline text provider · topic selection gate](../../screenshots/02-topic-review.png)
-<!-- /portfolio -->
 
-![Content Operations Agent](../../design/assets/hero-02-en.svg)
+#### What each technology does
+
+| Technology | Role in project 02 |
+| --- | --- |
+| [Vue 3 / FastAPI](../../../docs/projects/02-content-operations-agent/diagrams/system.mmd) | Send topic direction and human actions to FastAPI, then show state and SSE updates. |
+| [LangGraph](../../../docs/projects/02-content-operations-agent/diagrams/langgraph.mmd) | The main graph sequences work. A topic subgraph turns structured candidates into a selected topic. |
+| [Interrupt / Command](../../../docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.mmd) | Pause separately at topic selection and draft review. Validate ownership, action and pending state before resume. |
+| [PostgreSQL / AsyncPostgresSaver](../../../docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.mmd) | Persist checkpoints under an owner-prefixed thread_id and resume the same thread. |
+| [Text / Image Provider](../../../docs/projects/02-content-operations-agent/diagrams/system.mmd) | Text and image Providers are configured separately. Approved work proceeds to visuals and delivery. |
+| [HTTP API / Service Identity](../../../docs/projects/02-content-operations-agent/diagrams/asset-delivery.mmd) | Deliver approved output for the target SKU using the content service identity, then retain 05’s receipt. |
+
+![LangGraph workflow and two review gates](../../portfolio/artwork/02-workflow-en.svg)
+
+![Checkpoint and Resume](../../portfolio/artwork/02-checkpoint-en.svg)
+<!-- /portfolio -->
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../02-content-agent/README.md)
 
@@ -23,6 +36,9 @@ Run 02 with disposable PostgreSQL and isolated shared authentication. Enable tex
 ![Human-in-the-Loop Content Operations Agent running example](../../screenshots/02-topic-review.png)
 
 ## Technical architecture and execution
+
+<details>
+<summary>Open the original figures and Mermaid source</summary>
 
 Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
@@ -144,6 +160,8 @@ sequenceDiagram
     API-->>U: Reject resume
   end
 ```
+
+</details>
 
 </details>
 

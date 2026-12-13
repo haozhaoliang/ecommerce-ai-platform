@@ -15,6 +15,21 @@ Eight applications turn e-commerce content and replay clips into reviewed, SKU-l
 
 ![Eight-project system map](docs/portfolio/artwork/platform-en.svg)
 
+<details>
+<summary>Platform topology and cross-project handoffs</summary>
+
+![Platform runtime and integration boundaries](docs/portfolio/artwork/platform-runtime-topology-en.svg)
+
+![02 → 05 → 04 → 01 · content to citations](docs/portfolio/artwork/platform-content-to-support-en.svg)
+
+![03 → 05 → 04 → 01 · video to citations](docs/portfolio/artwork/platform-clip-to-support-en.svg)
+
+![04 → 06 · shared knowledge and exam access](docs/portfolio/artwork/platform-knowledge-to-assessment-en.svg)
+
+![Model Providers and offline boundaries](docs/portfolio/artwork/platform-provider-boundaries-en.svg)
+
+</details>
+
 ## Project links
 
 - [01 Grounded Commerce Support](#01-grounded-commerce-support) · [README](docs/projects/01-grounded-commerce-support/README.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/en/01-grounded-commerce-support/)
@@ -69,7 +84,22 @@ Published knowledge and live inventory have different freshness rules. Direct pr
 
 The selection and editorial gates are separate. Text and image Provider configurations are separate.
 
-![editorial gates](docs/portfolio/artwork/02-overview-en.svg)
+![Content Operations Agent](docs/portfolio/artwork/02-overview-en.svg)
+
+#### What each technology does
+
+| Technology | Role in project 02 |
+| --- | --- |
+| [Vue 3 / FastAPI](docs/projects/02-content-operations-agent/diagrams/system.mmd) | Send topic direction and human actions to FastAPI, then show state and SSE updates. |
+| [LangGraph](docs/projects/02-content-operations-agent/diagrams/langgraph.mmd) | The main graph sequences work. A topic subgraph turns structured candidates into a selected topic. |
+| [Interrupt / Command](docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.mmd) | Pause separately at topic selection and draft review. Validate ownership, action and pending state before resume. |
+| [PostgreSQL / AsyncPostgresSaver](docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.mmd) | Persist checkpoints under an owner-prefixed thread_id and resume the same thread. |
+| [Text / Image Provider](docs/projects/02-content-operations-agent/diagrams/system.mmd) | Text and image Providers are configured separately. Approved work proceeds to visuals and delivery. |
+| [HTTP API / Service Identity](docs/projects/02-content-operations-agent/diagrams/asset-delivery.mmd) | Deliver approved output for the target SKU using the content service identity, then retain 05’s receipt. |
+
+![LangGraph workflow and two review gates](docs/portfolio/artwork/02-workflow-en.svg)
+
+![Checkpoint and Resume](docs/portfolio/artwork/02-checkpoint-en.svg)
 
 [Source-traced figures](docs/projects/02-content-operations-agent/ARCHITECTURE.md)
 
@@ -77,7 +107,22 @@ The selection and editorial gates are separate. Text and image Provider configur
 
 Persisted task status is authoritative for terminal refresh. Other modules receive an uploaded asset receipt.
 
-![media timeline](docs/portfolio/artwork/03-overview-en.svg)
+![Livestream Video Intelligence](docs/portfolio/artwork/03-overview-en.svg)
+
+#### What each technology does
+
+| Technology | Role in project 03 |
+| --- | --- |
+| [React / WORKERFS](docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd) | Mount the source video in the browser and prepare audio plus the start offset. |
+| [FastAPI / SQLAlchemy](docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd) | Store uploaded audio, create a task, and persist worker progress and clip plans. |
+| [ASR / 时间戳](docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | Transcribe chunks, merge segment offsets and align media timing when needed. |
+| [LLM / 切片计划](docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | Generate proposals via configured chat or offline analysis, then validate them against transcript timing. |
+| [SSE / EventSource](docs/projects/03-livestream-clipping/diagrams/sse-progress.mmd) | Read task progress once per second. Refresh task details at completion and poll after stream errors. |
+| [FFmpeg.wasm / fflate](docs/projects/03-livestream-clipping/diagrams/export-delivery.mmd) | Export MP4 in the browser and download it or deliver the bytes with a SKU to 05. |
+
+![Browser, worker and Provider boundaries](docs/portfolio/artwork/03-media-en.svg)
+
+![Timestamp alignment and task completion](docs/portfolio/artwork/03-timing-en.svg)
 
 [Source-traced figures](docs/projects/03-livestream-clipping/ARCHITECTURE.md)
 
@@ -85,7 +130,21 @@ Persisted task status is authoritative for terminal refresh. Other modules recei
 
 Asset metadata and approved knowledge body have separate publication paths.
 
-![knowledge lifecycle](docs/portfolio/artwork/04-overview-en.svg)
+![Product Knowledge Governance](docs/portfolio/artwork/04-overview-en.svg)
+
+#### What each technology does
+
+| Technology | Role in project 04 |
+| --- | --- |
+| [FastAPI / SQLAlchemy](docs/projects/04-knowledge-governance/diagrams/intake-and-review.mmd) | Separate intake, review, publication and withdrawal actions on the shared API. |
+| [PostgreSQL](docs/projects/04-knowledge-governance/diagrams/knowledge-er.mmd) | Store product, SKU, submitted source, article and version with traceable relationships. |
+| [RBAC / Human Review](docs/projects/04-knowledge-governance/diagrams/publication-state.mmd) | A reviewer approves usable customer text. Approval and publication are distinct. |
+| [Trusted Snapshot / 01](docs/projects/04-knowledge-governance/diagrams/consumer-sync.mmd) | Authorized snapshots contain published verified usable knowledge. 01 rechecks the version before answering. |
+| [Shared Data Layer / 06](docs/projects/04-knowledge-governance/diagrams/assessment-consumer.mmd) | 06 queries approved knowledge through the shared data layer and records quiz-level sources. |
+
+![Knowledge lifecycle and version boundary](docs/portfolio/artwork/04-publication-en.svg)
+
+![Two consumers of one knowledge source](docs/portfolio/artwork/04-consumers-en.svg)
 
 [Source-traced figures](docs/projects/04-knowledge-governance/ARCHITECTURE.md)
 
@@ -93,7 +152,22 @@ Asset metadata and approved knowledge body have separate publication paths.
 
 Asset approval and knowledge submission are separate actions. File writes and database persistence have a compensation boundary.
 
-![receipt and replay](docs/portfolio/artwork/05-overview-en.svg)
+![Digital Asset Delivery](docs/portfolio/artwork/05-overview-en.svg)
+
+#### What each technology does
+
+| Technology | Role in project 05 |
+| --- | --- |
+| [FastAPI / Multipart](docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | Accept exported MP4 bytes with task, clip and SKU metadata. |
+| [Service Identity / SKU](docs/projects/05-sku-asset-delivery/diagrams/producer-auth.mmd) | 02 and 03 use independent service identities. Intake verifies SKU and file. |
+| [SHA-256](docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | Hash the business identity for idempotency and the file bytes independently. |
+| [Object Storage / PostgreSQL](docs/projects/05-sku-asset-delivery/diagrams/delivery-er.mmd) | Use configured local or object storage. Persist material, asset, receipt and audit in a transaction. |
+| [Rollback / Compensation](docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | Roll back, remove the new object and reread the winning receipt on unique-key contention. |
+| [Human Review / 04](docs/projects/05-sku-asset-delivery/diagrams/asset-review.mmd) | An asset is reviewed before a separate submission to 04 for knowledge review. |
+
+![Clip delivery and idempotency](docs/portfolio/artwork/05-intake-en.svg)
+
+![Storage, transaction and compensation](docs/portfolio/artwork/05-compensation-en.svg)
 
 [Source-traced figures](docs/projects/05-sku-asset-delivery/ARCHITECTURE.md)
 
@@ -101,7 +175,21 @@ Asset approval and knowledge submission are separate actions. File writes and da
 
 Source references are quiz-level. Candidate access is enforced by the detail and start endpoints.
 
-![reviewer and candidate](docs/portfolio/artwork/06-overview-en.svg)
+![AI Sales Assessment](docs/portfolio/artwork/06-overview-en.svg)
+
+#### What each technology does
+
+| Technology | Role in project 06 |
+| --- | --- |
+| [FastAPI / Shared PostgreSQL](docs/projects/06-sales-assessment/diagrams/grounded-generation.mmd) | Use the shared knowledge layer for cited quiz drafts and persist quizzes and attempts. |
+| [Structured JSON / Prompt](docs/projects/06-sales-assessment/diagrams/grounded-generation.mmd) | Configured Provider output is parsed as JSON. Offline mode uses an explicit template. |
+| [Source References](docs/projects/06-sales-assessment/diagrams/preview-and-start.mmd) | Retain quiz-level source references for authorized reviewer preview. |
+| [RBAC / Candidate Boundary](docs/projects/06-sales-assessment/diagrams/preview-and-start.mmd) | Enforce separate detail and start checks. Filter candidate fields and block unapproved starts. |
+| [LLM Grading / Human Review](docs/projects/06-sales-assessment/diagrams/grading-evidence.mmd) | AI grading is optional. Human review is independent and stores a separate result. |
+
+![Knowledge-grounded generation and review](docs/portfolio/artwork/06-generation-en.svg)
+
+![Reviewer and candidate access boundaries](docs/portfolio/artwork/06-roles-en.svg)
 
 [Source-traced figures](docs/projects/06-sales-assessment/ARCHITECTURE.md)
 
@@ -109,7 +197,22 @@ Source references are quiz-level. Candidate access is enforced by the detail and
 
 HTTP and the catalog stdio adapter have separate call paths. The quota tracker counts in-process by project and day.
 
-![transport and services](docs/portfolio/artwork/07-overview-en.svg)
+![MCP Tool and Model Gateway](docs/portfolio/artwork/07-overview-en.svg)
+
+#### What each technology does
+
+| Technology | Role in project 07 |
+| --- | --- |
+| [FastAPI / Gateway :8007](docs/projects/07-mcp-tool-gateway/diagrams/service-topology.mmd) | Expose discovery, calls and public health. Authenticate protected requests first. |
+| [X-API-Key / QuotaTracker](docs/projects/07-mcp-tool-gateway/diagrams/auth-and-quota.mmd) | Bind project identity and track daily process-local usage when Chat reports it. |
+| [FastMCP / Streamable HTTP](docs/projects/07-mcp-tool-gateway/diagrams/http-tool-sequence.mmd) | Open per-operation sessions to configured downstream MCP servers. |
+| [LLM Gateway / Prompt Hub](docs/projects/07-mcp-tool-gateway/diagrams/service-topology.mmd) | 9001 uses separately configured Chat and Embedding. 9004 reads JSON prompt templates. |
+| [Chroma / SQLite](docs/projects/07-mcp-tool-gateway/diagrams/service-data-paths.mmd) | 9002 uses per-project Chroma collections. 9003 keys SQLite memory by project and session. |
+| [FastMCP / stdio](docs/projects/07-mcp-tool-gateway/diagrams/stdio-catalog.mmd) | The independent read-only catalog adapter runs as a subprocess and can use the shared catalog API. |
+
+![HTTP gateway and four MCP services](docs/portfolio/artwork/07-topology-en.svg)
+
+![Project identity, isolation and quota](docs/portfolio/artwork/07-authorization-en.svg)
 
 [Source-traced figures](docs/projects/07-mcp-tool-gateway/ARCHITECTURE.md)
 
@@ -117,7 +220,22 @@ HTTP and the catalog stdio adapter have separate call paths. The quota tracker c
 
 A session hash assigns groups deterministically. Export verification and prediction scoring are separate commands.
 
-![dataset evidence](docs/portfolio/artwork/08-overview-en.svg)
+![SFT Data and Offline Evaluation](docs/portfolio/artwork/08-overview-en.svg)
+
+#### What each technology does
+
+| Technology | Role in project 08 |
+| --- | --- |
+| [Python / SQLAlchemy](docs/projects/08-sft-data-and-evaluation/diagrams/dataset-architecture.mmd) | Read authorized records with an explicit session prefix and a human approval gate. |
+| [Regex / SHA-256](docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd) | Apply rule-based PII redaction, then deduplicate canonical messages by hash. |
+| [Session Hash / Grouped Split](docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd) | Use a session ID or record ID for deterministic grouped splits. |
+| [JSONL / Manifest](docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd) | Write three JSONL splits with file hashes, counts, group information and version. |
+| [Leakage Check](docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd) | Check exact duplicates and session overlaps across splits; semantic leakage requires separate analysis. |
+| [EM / 字符 F1](docs/projects/08-sft-data-and-evaluation/diagrams/prediction-metrics.mmd) | Normalize whitespace and measure exact match plus character multiset overlap on existing predictions. |
+
+![SFT data preparation and grouped splitting](docs/portfolio/artwork/08-split-en.svg)
+
+![Dataset integrity and offline scoring](docs/portfolio/artwork/08-evaluation-en.svg)
 
 [Source-traced figures](docs/projects/08-sft-data-and-evaluation/ARCHITECTURE.md)
 <!-- /portfolio -->

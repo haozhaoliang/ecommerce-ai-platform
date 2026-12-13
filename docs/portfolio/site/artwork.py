@@ -58,12 +58,12 @@ def wrap(value, cn, width):
     return textwrap.wrap(value, width, break_long_words=False)
 
 
-def heading(label, title, subtitle, color, w=920, h=625):
-    return (rect(1, 1, w-2, h-2, PAPER, "#d0ddeb", 23)
-            + rect(29, 29, 6, 94, color, color, 3)
-            + txt(50, 48, label, 15, color, 700)
-            + txt(50, 86, title, 34, INK, 700)
-            + txt(50, 116, subtitle, 18, MUTED))
+def heading(label, title, subtitle, w=920, h=625):
+    return (rect(1, 1, w-2, h-2, "#eff4fb", "#cbd9ed", 20)
+            + rect(8, 8, w-16, 123, "#12294d", "#12294d", 15)
+            + txt(32, 40, label, 15, "#c3d9ff", 700)
+            + txt(32, 78, title, 33, "#ffffff", 700)
+            + txt(32, 108, subtitle, 17, "#dce8ff"))
 
 
 def card(x, y, w, h, label, title, description, color, cn):
@@ -74,33 +74,11 @@ def card(x, y, w, h, label, title, description, color, cn):
     return layers
 
 
-def project_cover(project, brand, lang):
-    number = project["slug"][:2]
-    color = COLORS[int(number)-1]
-    cn = lang == "zh"
-    title = brand["cn" if cn else "name"]
-    body = heading("PROJECT " + number, title, project["theme"][lang], color, h=544)
-    # The order encoded in the stage metadata is the reading order. 07 has two transports.
-    if number == "07":
-        coords = [(32, 151), (493, 151), (493, 330), (32, 330)]
-        connectors = [[(427,220),(488,220)], [(691,294),(691,326)]]
-        body += txt(47, 527, "独立传输路径：stdio 目录工具" if cn else "Independent transport: catalog stdio adapter", 16, color, 700)
-    else:
-        coords = [(32, 151), (493, 151), (493, 330), (32, 330)]
-        connectors = [[(427,220),(488,220)],[(691,294),(691,326)],[(493,401),(432,401)]]
-        body += txt(47, 527, brand["stack"], 16, color, 700)
-    body += "".join(path(link) for link in connectors)
-    for index, ((x, y), stage) in enumerate(zip(coords, project["stages"]), 1):
-        label = "STDIO" if number == "07" and index == 4 else f"{index:02}"
-        body += card(x, y, 395, 143, label, stage["title"][lang], stage["text"][lang], color, cn)
-    return svg(920, 544, title, body)
-
-
 def platform_map(lang):
     cn = lang == "zh"
     title = "八项目平台全景" if cn else "Eight projects. One commerce platform."
     subtitle = "内容与视频素材进入审核，已发布知识供客服与考核使用。" if cn else "Content and media enter review. Published knowledge serves support and assessment."
-    body = heading("PLATFORM  /  SYSTEM MAP", title, subtitle, COLORS[0], h=676)
+    body = heading("平台  /  系统总图" if cn else "PLATFORM  /  SYSTEM MAP", title, subtitle, h=676)
     positions = {"02":(31,147), "03":(31,267), "05":(258,207), "04":(482,207),
                  "01":(706,147), "06":(706,267), "07":(31,418), "08":(482,418)}
     # 07 and 08 have distinct interfaces and no fabricated edges into either business chain.
@@ -139,27 +117,23 @@ def platform_map(lang):
 
 
 def write_art(projects, brands):
+    from gallery import write_walkthroughs
     from support import write_support
 
     ART.mkdir(exist_ok=True)
     write_support()
+    write_walkthroughs(projects,brands)
     for lang in ("en","zh"):
         (ART/f"platform-{lang}.svg").write_text(platform_map(lang), encoding="utf-8")
         (ART/f"platform-mobile-{lang}.svg").write_text(platform_mobile(lang), encoding="utf-8")
-        for project in projects:
-            number=project["slug"][:2]
-            if number == "01":
-                continue
-            (ART/f"{number}-overview-{lang}.svg").write_text(
-                project_cover(project,brands[number],lang), encoding="utf-8")
-
 
 def platform_mobile(lang):
     cn = lang == "zh"
     title = "八项目平台全景" if cn else "Platform map"
     body = rect(1,1,418,764,PAPER,"#d0ddeb",18)
-    body += txt(21,33,"ECOMMERCE AI  /  SYSTEM MAP",13,COLORS[0],700)
-    body += txt(21,69,title,28,INK,700)
+    body += rect(8,8,404,73,"#12294d","#12294d",13)
+    body += txt(21,32,"平台  /  系统总图" if cn else "PLATFORM  /  SYSTEM MAP",13,"#c3d9ff",700)
+    body += txt(21,64,title,27,"#ffffff",700)
     nodes = [
         (18,95,180,"02","内容运营","Content Ops"),
         (222,95,180,"03","直播切片","Video Clipping"),

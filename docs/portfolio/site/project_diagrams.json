@@ -1,0 +1,823 @@
+{
+  "02": {
+    "stack": [
+      [
+        "Vue 3 / FastAPI",
+        "提交选题方向、人工操作和 resume 请求，界面接收状态与 SSE 更新。",
+        "Send topic direction and human actions to FastAPI, then show state and SSE updates.",
+        "system"
+      ],
+      [
+        "LangGraph",
+        "主图负责编排。选题子图把结构化候选转换成已选题目，再进入写稿。",
+        "The main graph sequences work. A topic subgraph turns structured candidates into a selected topic.",
+        "langgraph"
+      ],
+      [
+        "Interrupt / Command",
+        "选题和审稿各暂停一次。恢复时校验操作、所有者和等待状态，再传入 resume 值。",
+        "Pause separately at topic selection and draft review. Validate ownership, action and pending state before resume.",
+        "checkpoint-resume"
+      ],
+      [
+        "PostgreSQL / AsyncPostgresSaver",
+        "按带所有者前缀的 thread_id 持久化检查点，沿原线程恢复。",
+        "Persist checkpoints under an owner-prefixed thread_id and resume the same thread.",
+        "checkpoint-resume"
+      ],
+      [
+        "Text / Image Provider",
+        "文本模型生成选题和文案，图像 Provider 单独配置；获批后才进入配图与交付。",
+        "Text and image Providers are configured separately. Approved work proceeds to visuals and delivery.",
+        "system"
+      ],
+      [
+        "HTTP API / Service Identity",
+        "使用内容服务身份和目标 SKU 提交获批产物，保存 05 返回的交付回执。",
+        "Deliver approved output for the target SKU using the content service identity, then retain 05’s receipt.",
+        "asset-delivery"
+      ]
+    ],
+    "figures": [
+      [
+        "workflow",
+        "LangGraph 主图与双审核",
+        "LangGraph workflow and two review gates",
+        "langgraph",
+        "list",
+        [
+          [
+            "agent",
+            "生成候选选题",
+            "Propose topics",
+            "选题子图接收方向，先返回结构化候选。",
+            "The topic subgraph receives the direction and produces structured candidates."
+          ],
+          [
+            "human",
+            "选题 Interrupt",
+            "Pause for topic selection",
+            "人工选择后恢复子图，输出 selected_topic。",
+            "The editor selects a topic and resumes the subgraph with selected_topic."
+          ],
+          [
+            "agent",
+            "写稿与审稿",
+            "Draft and review",
+            "主图写稿，再次 Interrupt。驳回反馈返回写稿节点。",
+            "Draft in the main graph and interrupt again. Rejection feedback loops back to drafting."
+          ],
+          [
+            "service",
+            "获批后配图并交付",
+            "Illustrate and deliver after approval",
+            "批准后提取视觉需求、生成配图，校验 SKU 后交给 05。",
+            "Approval opens visual extraction and image generation. Validate the SKU before delivery to 05."
+          ]
+        ]
+      ],
+      [
+        "checkpoint",
+        "Checkpoint 与 Resume",
+        "Checkpoint and Resume",
+        "checkpoint-resume",
+        "flow",
+        [
+          [
+            "platform",
+            "保存暂停状态",
+            "Persist the pending state",
+            "AsyncPostgresSaver 存图状态和待处理的 Interrupt。",
+            "AsyncPostgresSaver persists graph state and the pending interrupt."
+          ],
+          [
+            "control",
+            "检查恢复请求",
+            "Validate the resume request",
+            "FastAPI 校验所有者、原 thread_id、待处理动作。",
+            "FastAPI validates ownership, thread_id and the expected action."
+          ],
+          [
+            "human",
+            "提交 Command(resume=…)",
+            "Submit Command(resume=…)",
+            "选择、批准或反馈进入原 Interrupt，不从头运行。",
+            "Send the choice, approval or feedback to the original pending interrupt."
+          ],
+          [
+            "platform",
+            "更新检查点并回传",
+            "Update checkpoint and return",
+            "结果保存到 PostgreSQL。无权限、操作不合法或无待恢复状态时拒绝。",
+            "Persist the new state. Reject invalid owners, actions or missing pending state."
+          ]
+        ]
+      ]
+    ]
+  },
+  "03": {
+    "stack": [
+      [
+        "React / WORKERFS",
+        "浏览器挂载原视频，准备音频及视频起始偏移，保留原素材供本地导出。",
+        "Mount the source video in the browser and prepare audio plus the start offset.",
+        "media-architecture"
+      ],
+      [
+        "FastAPI / SQLAlchemy",
+        "上传音频获取 storage key，再创建任务。Worker 领取持久化任务并写回进度和切片计划。",
+        "Store uploaded audio, create a task, and persist worker progress and clip plans.",
+        "media-architecture"
+      ],
+      [
+        "ASR / 时间戳",
+        "Provider 分段转录后累加 chunk offset，必要时对齐视频起始偏移。",
+        "Transcribe chunks, merge segment offsets and align media timing when needed.",
+        "asr-clip-analysis"
+      ],
+      [
+        "LLM / 切片计划",
+        "配置的 Chat Provider 或显式离线分析，输出计划后按转录范围和时长校验。",
+        "Generate proposals via configured chat or offline analysis, then validate them against transcript timing.",
+        "asr-clip-analysis"
+      ],
+      [
+        "SSE / EventSource",
+        "按秒读取任务。终态重新取详情；断线使用详情轮询。",
+        "Read task progress once per second. Refresh task details at completion and poll after stream errors.",
+        "sse-progress"
+      ],
+      [
+        "FFmpeg.wasm / fflate",
+        "浏览器根据时间段导出 MP4，可下载或把导出文件与 SKU 交付给 05。",
+        "Export MP4 in the browser and download it or deliver the bytes with a SKU to 05.",
+        "export-delivery"
+      ]
+    ],
+    "figures": [
+      [
+        "media",
+        "浏览器、Worker 与 Provider 的职责",
+        "Browser, worker and Provider boundaries",
+        "media-architecture",
+        "flow",
+        [
+          [
+            "control",
+            "浏览器准备素材",
+            "Prepare media in the browser",
+            "WORKERFS 读取原视频，提取音频与时间元数据。",
+            "WORKERFS reads the original video and extracts audio and timing metadata."
+          ],
+          [
+            "platform",
+            "Task API 保存任务",
+            "Task API persists the job",
+            "音频上传返回 storage key，任务记录时长和起始偏移。",
+            "Audio upload returns a storage key. Task state includes duration and offset."
+          ],
+          [
+            "agent",
+            "Worker 转录与分析",
+            "Transcribe and analyze",
+            "Worker 领取任务，调用已配置 ASR 与分析适配器。",
+            "A worker claims the task and uses the configured ASR and analyzer adapters."
+          ],
+          [
+            "service",
+            "浏览器导出 MP4",
+            "Export MP4 in the browser",
+            "用计划和原视频执行 FFmpeg.wasm。可选：上传导出字节给 05。",
+            "FFmpeg.wasm uses the plan and original video. The exported bytes can be delivered to 05."
+          ]
+        ]
+      ],
+      [
+        "timing",
+        "时间戳对齐、终态与断线",
+        "Timestamp alignment and task completion",
+        "asr-clip-analysis",
+        "flow",
+        [
+          [
+            "agent",
+            "ASR 分段",
+            "Transcribe segments",
+            "真实 Provider 按 chunk 转录。合并时把 chunk offset 加回段落起止时间。",
+            "Real Providers transcribe audio chunks. Add each chunk offset when merging timestamps."
+          ],
+          [
+            "control",
+            "对齐与校验",
+            "Align and validate",
+            "必要时加上视频起始偏移。转录为空则回滚并标记失败。",
+            "Apply the video offset when needed. Empty transcripts roll back and fail the task."
+          ],
+          [
+            "agent",
+            "生成并裁剪计划",
+            "Generate and bound the plan",
+            "在转录和场景时长内校验计划。有效 Clip 数据先提交，再标记 done。",
+            "Constrain clip plans to transcript and scene duration, then persist clips before done."
+          ],
+          [
+            "service",
+            "SSE 更新页面",
+            "Update the page over SSE",
+            "终态关闭 EventSource，done 时重取详情；EventSource 出错走详情轮询。",
+            "Close EventSource at terminal status. Fetch final details on done and poll if the stream fails."
+          ]
+        ]
+      ]
+    ]
+  },
+  "04": {
+    "stack": [
+      [
+        "FastAPI / SQLAlchemy",
+        "接收原始资料，审核、发布和撤回使用独立路由。",
+        "Separate intake, review, publication and withdrawal actions on the shared API.",
+        "intake-and-review"
+      ],
+      [
+        "PostgreSQL",
+        "保存商品、SKU、原始资料、知识条目与版本，保留来源关系。",
+        "Store product, SKU, submitted source, article and version with traceable relationships.",
+        "knowledge-er"
+      ],
+      [
+        "RBAC / Human Review",
+        "审核员校验可对客使用的正文；批准与发布是两个动作。",
+        "A reviewer approves usable customer text. Approval and publication are distinct.",
+        "publication-state"
+      ],
+      [
+        "Trusted Snapshot / 01",
+        "仅发布、验证、可用的知识进入授权快照；01 在回答前复查版本。",
+        "Authorized snapshots contain published verified usable knowledge. 01 rechecks the version before answering.",
+        "consumer-sync"
+      ],
+      [
+        "Shared Data Layer / 06",
+        "06 从共享数据层查询获批知识，由测验逻辑保存试卷级来源。",
+        "06 queries approved knowledge through the shared data layer and records quiz-level sources.",
+        "assessment-consumer"
+      ]
+    ],
+    "figures": [
+      [
+        "publication",
+        "知识状态机与版本边界",
+        "Knowledge lifecycle and version boundary",
+        "publication-state",
+        "list",
+        [
+          [
+            "platform",
+            "Pending · 原始资料",
+            "Pending source document",
+            "接收正文和 SKU 关联，资料进入待审核。",
+            "Store submitted content and SKU associations for review."
+          ],
+          [
+            "human",
+            "Approved / Rejected",
+            "Approve or reject",
+            "有权限的审核员校验正文。被拒绝的资料可再次进入获批状态。",
+            "An authorized reviewer validates the body. A rejected source may later be approved."
+          ],
+          [
+            "knowledge",
+            "Published · Verified",
+            "Published and verified",
+            "单独执行发布，将获批内容写成已验证知识版本。",
+            "Publish as a separate action and create a verified knowledge version."
+          ],
+          [
+            "error",
+            "Withdrawn · 从快照排除",
+            "Withdrawn from snapshot",
+            "撤回清除 verified，后续消费者不能继续引用该版本。",
+            "Withdrawal clears verified. Subsequent consumers cannot cite that version."
+          ]
+        ]
+      ],
+      [
+        "consumers",
+        "一份知识的两条消费路径",
+        "Two consumers of one knowledge source",
+        "consumer-sync",
+        "list",
+        [
+          [
+            "knowledge",
+            "发布进入共享数据层",
+            "Publish to the shared data layer",
+            "PostgreSQL 存储已发布且已验证的版本。",
+            "PostgreSQL stores a published and verified version."
+          ],
+          [
+            "control",
+            "01 · 查询快照",
+            "01 reads the snapshot API",
+            "校验授权和 complete，更新本地版本化 RAG 索引，再在 Finish 时复查。",
+            "Check authorization and completeness, update the local index, and recheck at Finish."
+          ],
+          [
+            "service",
+            "06 · 查询共享数据层",
+            "06 queries the shared data layer",
+            "从发布知识生成题目，保存试卷级来源，不复用 01 的快照链路。",
+            "Generate questions from published knowledge and keep quiz-level sources without the 01 snapshot path."
+          ],
+          [
+            "error",
+            "权限或版本失败",
+            "Authorization or version failure",
+            "权限不足、快照不完整或版本被撤回时，01 停止使用相关证据。",
+            "01 blocks evidence if authorization, completeness or version validation fails."
+          ]
+        ]
+      ]
+    ]
+  },
+  "05": {
+    "stack": [
+      [
+        "FastAPI / Multipart",
+        "接收 03 导出的 MP4 和任务、切片、SKU 信息。",
+        "Accept exported MP4 bytes with task, clip and SKU metadata.",
+        "clip-idempotency"
+      ],
+      [
+        "Service Identity / SKU",
+        "02 和 03 各自使用受限服务身份，接收端校验目标 SKU 与文件。",
+        "02 and 03 use independent service identities. Intake verifies SKU and file.",
+        "producer-auth"
+      ],
+      [
+        "SHA-256",
+        "交付业务字段生成幂等键，文件字节另行计算摘要。",
+        "Hash the business identity for idempotency and the file bytes independently.",
+        "clip-idempotency"
+      ],
+      [
+        "Object Storage / PostgreSQL",
+        "可使用已配置本地或对象存储。数据库事务保存素材、媒体、回执和审计。",
+        "Use configured local or object storage. Persist material, asset, receipt and audit in a transaction.",
+        "delivery-er"
+      ],
+      [
+        "Rollback / Compensation",
+        "数据库提交失败时回滚并删除本次写入对象，唯一键冲突时重读获胜回执。",
+        "Roll back, remove the new object and reread the winning receipt on unique-key contention.",
+        "clip-idempotency"
+      ],
+      [
+        "Human Review / 04",
+        "素材先进入人工审核，再通过独立动作提交 04 知识审核。",
+        "An asset is reviewed before a separate submission to 04 for knowledge review.",
+        "asset-review"
+      ]
+    ],
+    "figures": [
+      [
+        "intake",
+        "切片交付与幂等决策",
+        "Clip delivery and idempotency",
+        "clip-idempotency",
+        "list",
+        [
+          [
+            "control",
+            "校验身份、SKU 和文件",
+            "Validate identity, SKU and file",
+            "Multipart 请求包含任务、切片、目标 SKU 与 MP4。",
+            "The multipart request includes task, clip, target SKU and MP4."
+          ],
+          [
+            "platform",
+            "业务键与文件摘要",
+            "Business key and file digest",
+            "分别计算 SHA-256：任务、切片和 SKU 组成业务键，字节摘要独立。",
+            "Use separate SHA-256 hashes for business identity and file bytes."
+          ],
+          [
+            "knowledge",
+            "同键同摘要 · 重放回执",
+            "Same key, same digest",
+            "直接返回已有回执，created=false。",
+            "Return the prior receipt with created=false."
+          ],
+          [
+            "error",
+            "同键不同摘要 · 409",
+            "Same key, different digest",
+            "返回冲突，避免无意替换已经入库的文件。",
+            "Reject conflict to avoid replacing a persisted file."
+          ],
+          [
+            "service",
+            "新键 · 存储和事务",
+            "New key proceeds to storage",
+            "仅此前没有回执时，写入素材存储再提交数据库事务。",
+            "Write the object and commit records only when the key has no prior receipt."
+          ]
+        ]
+      ],
+      [
+        "compensation",
+        "存储、事务与失败补偿",
+        "Storage, transaction and compensation",
+        "clip-idempotency",
+        "list",
+        [
+          [
+            "service",
+            "写入对象",
+            "Store the file",
+            "配置允许本地目录或对象存储；文件未写成功时不会提交回执。",
+            "Use configured local or object storage. A failed write never commits a receipt."
+          ],
+          [
+            "platform",
+            "提交数据库事务",
+            "Commit database transaction",
+            "素材、媒体文件、交付与审计记录一并提交。",
+            "Commit material, media asset, delivery and audit together."
+          ],
+          [
+            "error",
+            "失败回滚与删除",
+            "Roll back and remove new object",
+            "事务失败时清理本次创建的对象；唯一键竞争时再读胜出的回执。",
+            "On failure remove the new object. A unique-key race causes a reread of the winner."
+          ],
+          [
+            "human",
+            "停在素材待审核",
+            "Stop at asset review",
+            "通过素材审核后可另行送交 04，素材批准本身不会发布知识。",
+            "Approved assets may be explicitly handed off to 04. Asset approval does not publish knowledge."
+          ]
+        ]
+      ]
+    ]
+  },
+  "06": {
+    "stack": [
+      [
+        "FastAPI / Shared PostgreSQL",
+        "从共享已发布知识中准备有来源的试卷，保存试卷与作答。",
+        "Use the shared knowledge layer for cited quiz drafts and persist quizzes and attempts.",
+        "grounded-generation"
+      ],
+      [
+        "Structured JSON / Prompt",
+        "真实 Provider 按结构约束生成，离线模式使用明确选择的模板。",
+        "Configured Provider output is parsed as JSON. Offline mode uses an explicit template.",
+        "grounded-generation"
+      ],
+      [
+        "Source References",
+        "来源保存到试卷层级，审核员在权限允许时可以预览已保存来源。",
+        "Retain quiz-level source references for authorized reviewer preview.",
+        "preview-and-start"
+      ],
+      [
+        "RBAC / Candidate Boundary",
+        "详情和开考分别校验。考生可见题目经过裁剪，待审或拒绝时不能开始。",
+        "Enforce separate detail and start checks. Filter candidate fields and block unapproved starts.",
+        "preview-and-start"
+      ],
+      [
+        "LLM Grading / Human Review",
+        "模型评分为可配置能力，人工可独立复核，结果保存到独立字段。",
+        "AI grading is optional. Human review is independent and stores a separate result.",
+        "grading-evidence"
+      ]
+    ],
+    "figures": [
+      [
+        "generation",
+        "从知识约束出题到人工复核",
+        "Knowledge-grounded generation and review",
+        "grounded-generation",
+        "flow",
+        [
+          [
+            "knowledge",
+            "选取已发布知识",
+            "Read published knowledge",
+            "共享数据层查询已发布已验证知识，保留试卷级来源。",
+            "Read published verified knowledge through shared data access and retain quiz references."
+          ],
+          [
+            "agent",
+            "结构化生成",
+            "Generate structured questions",
+            "真实模型返回受约束 JSON；显式离线模式选模板。",
+            "Parse structured Provider JSON or use the explicitly selected offline template."
+          ],
+          [
+            "platform",
+            "保存待复核草稿",
+            "Persist a reviewable draft",
+            "保存题目与来源，试卷进入 pending_review。",
+            "Persist questions and source references in pending_review."
+          ],
+          [
+            "human",
+            "审核员选择批准或拒绝",
+            "Reviewer approves or rejects",
+            "有权限的审核员可以预览、查看已有来源并记录复核结果。",
+            "Authorized reviewers preview saved content and record the review outcome."
+          ]
+        ]
+      ],
+      [
+        "roles",
+        "审核员和考生的两条权限路径",
+        "Reviewer and candidate access boundaries",
+        "preview-and-start",
+        "list",
+        [
+          [
+            "human",
+            "审核员 · 详情和参考答案",
+            "Reviewer sees preview and reference",
+            "服务端鉴权后返回完整预览及可用的来源引用。",
+            "The server returns full preview and available sources after checking reviewer privilege."
+          ],
+          [
+            "control",
+            "考生 · 详情与开考独立校验",
+            "Candidate detail and start are separate",
+            "待审或拒绝时，预览或开考由服务端拒绝。",
+            "The server rejects candidate preview or start for pending or rejected quizzes."
+          ],
+          [
+            "service",
+            "获准开考 · 裁剪题目",
+            "Allowed start uses filtered questions",
+            "仅将考生应该看到的字段返回，作答记录绑定所有者。",
+            "Expose candidate fields only and bind the attempt to its owner."
+          ],
+          [
+            "agent",
+            "评分与人工结论",
+            "Optional grading and human outcome",
+            "配置模型时可解析 JSON 评分。模型失败不保存分数，人工可独立写入结论。",
+            "Configured AI grading parses JSON. Provider failure leaves no saved score. Human output is separate."
+          ]
+        ]
+      ]
+    ]
+  },
+  "07": {
+    "stack": [
+      [
+        "FastAPI / Gateway :8007",
+        "对外提供工具发现、调用和公开健康检查；受保护请求先经过鉴权。",
+        "Expose discovery, calls and public health. Authenticate protected requests first.",
+        "service-topology"
+      ],
+      [
+        "X-API-Key / QuotaTracker",
+        "映射项目身份。按进程、项目、日期统计；有效 Chat 用量返回后计数。",
+        "Bind project identity and track daily process-local usage when Chat reports it.",
+        "auth-and-quota"
+      ],
+      [
+        "FastMCP / Streamable HTTP",
+        "由 MCPClientManager 建立单次会话，调用配置的本地 MCP 下游。",
+        "Open per-operation sessions to configured downstream MCP servers.",
+        "http-tool-sequence"
+      ],
+      [
+        "LLM Gateway / Prompt Hub",
+        "9001 对接分开配置的 Chat 与 Embedding；9004 读 JSON Prompt 模板。",
+        "9001 uses separately configured Chat and Embedding. 9004 reads JSON prompt templates.",
+        "service-topology"
+      ],
+      [
+        "Chroma / SQLite",
+        "9002 RAG 用项目 Chroma 集合，9003 Memory 用项目与会话键存 SQLite。",
+        "9002 uses per-project Chroma collections. 9003 keys SQLite memory by project and session.",
+        "service-data-paths"
+      ],
+      [
+        "FastMCP / stdio",
+        "独立只读商品目录工具通过子进程运行；可配置共享目录后端。",
+        "The independent read-only catalog adapter runs as a subprocess and can use the shared catalog API.",
+        "stdio-catalog"
+      ]
+    ],
+    "figures": [
+      [
+        "topology",
+        "HTTP Gateway 与四个 MCP 服务",
+        "HTTP gateway and four MCP services",
+        "service-topology",
+        "list",
+        [
+          [
+            "control",
+            "入口与协议",
+            "Ingress and protocol",
+            "FastAPI :8007 处理工具请求；MCPClientManager 用 Streamable HTTP 连接本地服务。",
+            "FastAPI :8007 accepts requests. MCPClientManager connects using Streamable HTTP."
+          ],
+          [
+            "agent",
+            "9001 · LLM Gateway",
+            "9001 · LLM Gateway",
+            "Chat 与 Embedding 使用各自配置的 OpenAI-compatible Provider。",
+            "Chat and Embedding use separately configured OpenAI-compatible endpoints."
+          ],
+          [
+            "knowledge",
+            "9002 · RAG Service",
+            "9002 · RAG Service",
+            "按项目隔离 Chroma 集合，检索链路独立于 LLM Gateway 的 Embedding 工具。",
+            "Chroma collections are scoped per project. Retrieval is independent of the gateway embedding tool."
+          ],
+          [
+            "platform",
+            "9003 · Memory Service",
+            "9003 · Memory Service",
+            "以项目和会话为键读写 SQLite。",
+            "Read and write SQLite by project and session."
+          ],
+          [
+            "service",
+            "9004 · Prompt Hub",
+            "9004 · Prompt Hub",
+            "读取并格式化本地 JSON Prompt 模板。",
+            "Load and format local JSON prompt templates."
+          ],
+          [
+            "service",
+            "独立 stdio · 商品目录",
+            "Independent stdio catalog",
+            "FastMCP 子进程运行只读 catalog_lookup，不经过四个 HTTP 下游。",
+            "A FastMCP subprocess exposes read-only catalog_lookup outside the four HTTP services."
+          ]
+        ]
+      ],
+      [
+        "authorization",
+        "项目鉴权、隔离与配额",
+        "Project identity, isolation and quota",
+        "auth-and-quota",
+        "flow",
+        [
+          [
+            "control",
+            "认证 HTTP 请求",
+            "Authenticate HTTP requests",
+            "健康检查和文档公开；保护路径按 X-API-Key 映射项目，未通过返回 401。",
+            "Health and docs are public. Protected operations bind X-API-Key to a project or return 401."
+          ],
+          [
+            "control",
+            "检查每日使用量",
+            "Check daily usage",
+            "按项目检查进程内配额，超限返回 429。",
+            "Check process-local project usage and reject over-quota requests with 429."
+          ],
+          [
+            "service",
+            "验证项目命名空间",
+            "Bind project namespace",
+            "RAG / Memory 使用已认证项目 ID，传入冲突项目时返回 403。",
+            "RAG and Memory use authenticated project identity. Conflicting input returns 403."
+          ],
+          [
+            "platform",
+            "转发及使用量更新",
+            "Dispatch and update usage",
+            "调用下游后，只有 Chat 返回有效 usage 时增加 Token 计数。",
+            "Dispatch downstream, then increment token counts when Chat returns usage."
+          ]
+        ]
+      ]
+    ]
+  },
+  "08": {
+    "stack": [
+      [
+        "Python / SQLAlchemy",
+        "显式会话前缀约束授权导出，只处理人工确认的记录。",
+        "Read authorized records with an explicit session prefix and a human approval gate.",
+        "dataset-architecture"
+      ],
+      [
+        "Regex / SHA-256",
+        "对消息正文做规则脱敏，再按规范消息哈希去重。",
+        "Apply rule-based PII redaction, then deduplicate canonical messages by hash.",
+        "grouped-split"
+      ],
+      [
+        "Session Hash / Grouped Split",
+        "用 session ID 或记录 ID 做确定性分桶，保证同会话进入同一集合。",
+        "Use a session ID or record ID for deterministic grouped splits.",
+        "grouped-split"
+      ],
+      [
+        "JSONL / Manifest",
+        "导出三套 JSONL 和文件摘要、计数、来源组及版本清单。",
+        "Write three JSONL splits with file hashes, counts, group information and version.",
+        "manifest-verification"
+      ],
+      [
+        "Leakage Check",
+        "检查精确重复与会话跨集合，无法代替语义泄漏分析。",
+        "Check exact duplicates and session overlaps across splits; semantic leakage requires separate analysis.",
+        "manifest-verification"
+      ],
+      [
+        "EM / 字符 F1",
+        "已有预测与参考答案去空白后做整串匹配与字符多重集重叠，按实际样本平均。",
+        "Normalize whitespace and measure exact match plus character multiset overlap on existing predictions.",
+        "prediction-metrics"
+      ]
+    ],
+    "figures": [
+      [
+        "split",
+        "SFT 数据清洗、脱敏与拆分",
+        "SFT data preparation and grouped splitting",
+        "grouped-split",
+        "flow",
+        [
+          [
+            "human",
+            "核对人工批准和轮次",
+            "Validate approval and turns",
+            "需存在审核员元数据。消息须符合 user / assistant 结构与顺序。",
+            "Require reviewer metadata and valid user / assistant turn order."
+          ],
+          [
+            "control",
+            "规则脱敏与精确去重",
+            "Redact and deduplicate",
+            "清理消息正文，对规范化消息计算 SHA-256，拦截重复内容。",
+            "Redact message text, hash canonical messages with SHA-256 and reject duplicates."
+          ],
+          [
+            "platform",
+            "会话级确定性分组",
+            "Deterministic session grouping",
+            "以会话 ID 或回退记录 ID 为键，哈希前八位转整数后模 100。",
+            "Hash the session ID or record ID, convert the first eight hex digits, and take modulo 100."
+          ],
+          [
+            "knowledge",
+            "JSONL 与 Manifest",
+            "Write JSONL and Manifest",
+            "0–79 训练，80–89 验证，90–99 测试。输出文件摘要、计数与来源组。",
+            "Use buckets 0–79 for train, 80–89 for validation, and 90–99 for test. Write hashes, counts and groups."
+          ]
+        ]
+      ],
+      [
+        "evaluation",
+        "完整性校验与离线评分",
+        "Dataset integrity and offline scoring",
+        "prediction-metrics",
+        "list",
+        [
+          [
+            "platform",
+            "重算文件与分组清单",
+            "Recompute file and group metadata",
+            "逐文件核对 SHA-256 和计数，并检查会话或精确重复跨集合。",
+            "Verify SHA-256, counts and cross-split group or exact-duplicate collisions."
+          ],
+          [
+            "control",
+            "独立评估输入",
+            "Read separate evaluation inputs",
+            "对已有 prediction/reference JSONL 去除空白，空数据报错。",
+            "Strip whitespace from existing prediction/reference pairs. Reject empty input."
+          ],
+          [
+            "knowledge",
+            "EM 与字符 F1",
+            "Compute EM and character F1",
+            "EM 比较整串。F1 按字符多重集交集计算，重复字符计数。",
+            "EM compares the whole string. F1 uses character multiset overlap and counts repeats."
+          ],
+          [
+            "service",
+            "按样本求平均",
+            "Average over samples",
+            "按实际行数汇总。验证范围是数据导出与离线评估，未运行 GPU 训练。",
+            "Average over the actual rows. Scope covers dataset export and offline scoring, without a GPU training run."
+          ]
+        ]
+      ]
+    ]
+  }
+}

@@ -8,9 +8,22 @@
 会话哈希决定固定分组。导出校验与预测评分各自是独立命令。
 
 [离线状态页 · 数据工程入口](../../screenshots/08-training-status.png)
-<!-- /portfolio -->
 
-![SFT 数据与离线评估](../../design/assets/hero-08-cn.svg)
+#### 技术栈各负责什么
+
+| 技术 | 在 08 中的职责 |
+| --- | --- |
+| [Python / SQLAlchemy](../../../docs/projects/08-sft-data-and-evaluation/diagrams/dataset-architecture.mmd) | 显式会话前缀约束授权导出，只处理人工确认的记录。 |
+| [Regex / SHA-256](../../../docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd) | 对消息正文做规则脱敏，再按规范消息哈希去重。 |
+| [Session Hash / Grouped Split](../../../docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd) | 用 session ID 或记录 ID 做确定性分桶，保证同会话进入同一集合。 |
+| [JSONL / Manifest](../../../docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd) | 导出三套 JSONL 和文件摘要、计数、来源组及版本清单。 |
+| [Leakage Check](../../../docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd) | 检查精确重复与会话跨集合，无法代替语义泄漏分析。 |
+| [EM / 字符 F1](../../../docs/projects/08-sft-data-and-evaluation/diagrams/prediction-metrics.mmd) | 已有预测与参考答案去空白后做整串匹配与字符多重集重叠，按实际样本平均。 |
+
+![SFT 数据清洗、脱敏与拆分](../../portfolio/artwork/08-split-zh.svg)
+
+![完整性校验与离线评分](../../portfolio/artwork/08-evaluation-zh.svg)
+<!-- /portfolio -->
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../08-model-finetuning/README_CN.md)
 
@@ -23,6 +36,9 @@
 ![大模型 SFT 数据工程与离线评估系统 running example](../../screenshots/08-training-status.png)
 
 ## 技术架构与执行机制
+
+<details>
+<summary>展开原始技术图与 Mermaid 源文件</summary>
 
 展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
@@ -141,6 +157,8 @@ flowchart TB
   classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
+
+</details>
 
 </details>
 

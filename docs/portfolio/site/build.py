@@ -8,6 +8,7 @@ import re
 import shutil
 from urllib.parse import unquote, urlsplit
 
+from gallery import PLATFORM_DIAGRAMS, PROJECT_DIAGRAMS, overview
 from support import FIGURES as SUPPORT_FIGURES, STACK as SUPPORT_STACK
 from artwork import ART, COLORS, ROOT, write_art
 
@@ -20,6 +21,7 @@ BRANDS = json.loads((DOCS / "design/components/projects.json").read_text())
 FIGURE_META = json.loads((DOCS / "design/components/figures.json").read_text())
 EVAL = json.loads((DOCS / "evaluation/retrieval-offline.json").read_text())
 LANGUAGES = ("en", "zh")
+PROJECT_BY_NUMBER = {project["slug"][:2]: project for project in PROJECTS}
 
 
 def tr(lang, en, zh):
@@ -134,17 +136,38 @@ def support_figure(name, lang, prefix):
                   mobile=f"{prefix}assets/artwork/01-{name}-mobile-{lang}.svg")
 
 
-def support_stack(lang, markdown_prefix=None):
+def project_cards(number):
+    project = PROJECT_BY_NUMBER[number]
+    return [overview(project,BRANDS[number]),*PROJECT_DIAGRAMS[number]["figures"]]
+
+
+def walkthrough(number, card, lang, prefix):
+    name, zh, en, source, *_ = card
+    directory = "docs/public" if number == "platform" else "docs/projects/"+PROJECT_BY_NUMBER[number]["slug"]
+    file = f"{directory}/diagrams/{source}.mmd"
+    asset = f"{prefix}assets/artwork/{number}-{name}"
+    return figure(f"{asset}-{lang}.svg",tr(lang,en,zh),lang,
+                  link(gh(file),tr(lang,"Mermaid source","Mermaid 源图")),
+                  mobile=f"{asset}-mobile-{lang}.svg")
+
+
+def technique_stack(number, lang, markdown_prefix=None):
     rows=[]
     label=tr(lang,"What each technology does","技术栈各负责什么")
+    entries=SUPPORT_STACK
+    if number!="01":
+        slug=PROJECT_BY_NUMBER[number]["slug"]
+        entries=[(name, zh, en, f"docs/projects/{slug}/diagrams/{source}.mmd")
+                 for name, zh, en, source in PROJECT_DIAGRAMS[number]["stack"]]
     if markdown_prefix is not None:
-        rows=[f"#### {label}", "", f"| {tr(lang,'Technology','技术')} | {tr(lang,'Role in project 01','在 01 中的职责')} |",
+        heading=tr(lang,f"Role in project {number}",f"在 {number} 中的职责")
+        rows=[f"#### {label}", "", f"| {tr(lang,'Technology','技术')} | {heading} |",
               "| --- | --- |"]
-        for name, zh, en, source in SUPPORT_STACK:
+        for name, zh, en, source in entries:
             rows.append(f"| [{name}]({markdown_prefix}{source}) | {tr(lang,en,zh)} |")
         return "\n".join(rows)
-    for name, zh, en, source in SUPPORT_STACK:
-        rows.append(f"<article class=\"step\"><h3>{escape(name)}</h3><p>{escape(tr(lang,en,zh))}</p>"
+    for name, zh, en, source in entries:
+        rows.append(f'<article class="step"><h3>{escape(name)}</h3><p>{escape(tr(lang,en,zh))}</p>'
                     f'{link(gh(source),tr(lang,"Source and implementation","源码与实现"))}</article>')
     return f'<h3>{label}</h3><div class="grid projects">{"".join(rows)}</div>'
 
@@ -164,7 +187,10 @@ def home(lang):
                    link(gh("docs/public/DIAGRAM_REVIEW.md#platform"),tr(lang,"Source trace","源码对应")),
                    mobile=f'{prefix}assets/artwork/platform-mobile-{lang}.svg')
     body += f'<div class="row">{link(gh("docs/public/ARCHITECTURE.md"),tr(lang,"System architecture","平台技术架构"))}{link(gh("docs/public/VERIFICATION.md"),tr(lang,"Verification scope","验收范围"))}</div>'
-    body += f'<details><summary>{tr(lang,"Five reviewed platform figures","查看五张已核对平台技术图")}</summary>'
+    body += f'<details id="platform-flows"><summary>{tr(lang,"Platform topology and cross-project handoffs","展开平台运行拓扑与跨模块交接")}</summary>'
+    body += "".join(walkthrough("platform",card,lang,prefix) for card in PLATFORM_DIAGRAMS)
+    body += '</details>'
+    body += f'<details><summary>{tr(lang,"Source-traced platform figures","展开平台源码图册")}</summary>'
     for raw, metadata in FIGURE_META.items():
         if raw.startswith("docs/public/diagrams/"):
             body += figure(f'{prefix}assets/platform/{Path(raw).stem}.svg',
@@ -186,12 +212,14 @@ def home(lang):
                  f'<h3>{escape(title(project,lang))}</h3><p>{escape(project["decision"][lang])}</p>')
         if number == "01":
             body += support_figure("overview",lang,prefix)
-            body += support_stack(lang)
+            body += technique_stack(number,lang)
             body += "".join(support_figure(name,lang,prefix) for name in ("agent","index","rag","fusion","facts"))
             body += f'<p>{link(project["slug"]+"/#runtime",tr(lang,"See the real cited answer","查看实际引用回答"))}</p>'
         else:
-            body += figure(f'{prefix}assets/artwork/{number}-overview-{lang}.svg',project["theme"][lang],lang,
-                           link(project["slug"]+"/#diagrams",tr(lang,"Architecture and detailed execution","详细架构与执行图")))
+            cards=project_cards(number)
+            body += walkthrough(number,cards[0],lang,prefix)
+            body += technique_stack(number,lang)
+            body += "".join(walkthrough(number,card,lang,prefix) for card in cards[1:])
         body += f'<p>{link(project["slug"]+"/",tr(lang,"Open full project","打开独立项目"))}</p></article>'
     body += '</section>'
     body += f'<section id="gallery"><h2>{tr(lang,"Runtime gallery","实际运行页面")}</h2>'
@@ -222,9 +250,10 @@ def project_page(project, lang):
     body += f'<section><h2>{tr(lang,"Project overview","项目全景")}</h2>'
     if number == "01":
         body += support_figure("overview",lang,prefix)
-        body += support_stack(lang)
+        body += technique_stack(number,lang)
     else:
-        body += figure(f'{prefix}assets/artwork/{number}-overview-{lang}.svg',project["theme"][lang],lang)
+        body += walkthrough(number,project_cards(number)[0],lang,prefix)
+        body += technique_stack(number,lang)
     body += f'<p>{escape(project["decision"][lang])}</p></section>'
     body += f'<section id="workflow"><h2>{tr(lang,"Follow the workflow","沿步骤看业务如何执行")}</h2><div class="grid stages">'
     capture_stage = {"01":4, "02":2, "03":4, "04":3, "05":4, "06":2}.get(number)
@@ -239,13 +268,11 @@ def project_page(project, lang):
     body += f'<section id="diagrams"><h2>{tr(lang,"Architecture, execution and mechanisms","架构、执行流程与关键机制")}</h2>'
     if number == "01":
         body += "".join(support_figure(name,lang,prefix) for name in ("agent","index","rag","fusion","facts"))
-        additional = [Path(name).stem for name in FIGURE_META if f"/{slug}/" in name]
     else:
-        body += "".join(technique_figure(project,name,lang,prefix) for name in project["figures"])
-        additional = [Path(name).stem for name in FIGURE_META
-                      if f"/{slug}/" in name and Path(name).stem not in project["figures"]]
+        body += "".join(walkthrough(number,card,lang,prefix) for card in project_cards(number)[1:])
+    additional = [Path(name).stem for name in FIGURE_META if f"/{slug}/" in name]
     if additional:
-        body += f'<details><summary>{tr(lang,"More reviewed diagrams","展开其余已核对技术图")}</summary>'
+        body += f'<details><summary>{tr(lang,"Reviewed Mermaid diagrams","展开已核对的 Mermaid 源码图册")}</summary>'
         body += "".join(technique_figure(project,name,lang,prefix) for name in additional)
         body += '</details>'
     body += '</section>'
@@ -299,8 +326,8 @@ def build(output):
         shutil.copyfile(DOCS/"screenshots"/name,target)
     write_text(output/".nojekyll","")
     write_text(output/"index.html",'''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="0; URL=./en/"><title>E-Commerce AI Platform</title></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; URL=./zh/"><title>E-Commerce AI Platform</title></head>
 <body><a href="./en/">English</a> · <a href="./zh/" lang="zh-CN">简体中文</a></body></html>
 ''')
     for lang in LANGUAGES:
@@ -365,6 +392,10 @@ def sync_root(lang):
     staged = [
         f'[**{tr(lang,"Open the product portfolio","打开产品作品集")}**]({PAGES}{local(lang)})',
         f'![{tr(lang,"Eight-project system map","八项目总览")}](docs/portfolio/artwork/platform-{lang}.svg)',
+        f'<details>\n<summary>{tr(lang,"Platform topology and cross-project handoffs","展开平台运行拓扑与跨模块交接")}</summary>',
+        *[f'![{tr(lang,en,zh)}](docs/portfolio/artwork/platform-{name}-{lang}.svg)'
+          for name,zh,en,*_ in PLATFORM_DIAGRAMS],
+        "</details>",
         f'## {tr(lang,"Project links","项目目录")}',
     ]
     for project in PROJECTS:
@@ -381,12 +412,17 @@ def sync_root(lang):
         staged.extend((f'### {number} {title(project,lang)}',project["decision"][lang]))
         if number=="01":
             staged.append(f'![{tr(lang,"Support architecture","可信客服全景")}](docs/portfolio/artwork/01-overview-{lang}.svg)')
-            staged.append(support_stack(lang,""))
+            staged.append(technique_stack(number,lang,""))
             for kind in ("agent","index","rag","fusion","facts"):
                 zh,en,*_=SUPPORT_FIGURES[kind]
                 staged.append(f'![{tr(lang,en,zh)}](docs/portfolio/artwork/01-{kind}-{lang}.svg)')
         else:
-            staged.append(f'![{project["theme"][lang]}](docs/portfolio/artwork/{number}-overview-{lang}.svg)')
+            overview_card, *technical_cards=project_cards(number)
+            name, zh, en, *_ = overview_card
+            staged.append(f'![{tr(lang,en,zh)}](docs/portfolio/artwork/{number}-{name}-{lang}.svg)')
+            staged.append(technique_stack(number,lang,""))
+            for name, zh, en, *_ in technical_cards:
+                staged.append(f'![{tr(lang,en,zh)}](docs/portfolio/artwork/{number}-{name}-{lang}.svg)')
         staged.append(f'[{tr(lang,"Source-traced figures","源码与完整图册")}](docs/projects/{slug}/ARCHITECTURE.md)')
     block="\n\n".join(staged)
     staged=[f'## {tr(lang,"Runtime gallery","实际运行页面图册")}']
@@ -411,10 +447,14 @@ def sync_projects(lang):
             f'{project["decision"][lang]}\n\n'
             f'[{project["caption"][lang]}](../../screenshots/{project["screen"]})')
         if number=="01":
-            block+="\n\n"+support_stack(lang,"../../../")
+            block+="\n\n"+technique_stack(number,lang,"../../../")
             for kind in ("agent","index","rag","fusion","facts"):
                 zh,en,*_=SUPPORT_FIGURES[kind]
                 block+=f'\n\n![{tr(lang,en,zh)}](../../portfolio/artwork/01-{kind}-{lang}.svg)'
+        else:
+            block+="\n\n"+technique_stack(number,lang,"../../../")
+            for name, zh, en, *_ in project_cards(number)[1:]:
+                block+=f'\n\n![{tr(lang,en,zh)}](../../portfolio/artwork/{number}-{name}-{lang}.svg)'
         write_text(file,header+f"\n\n<!-- portfolio:project -->\n{block}\n<!-- /portfolio -->\n\n"+rest)
 
 

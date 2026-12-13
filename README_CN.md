@@ -15,6 +15,21 @@
 
 ![八项目总览](docs/portfolio/artwork/platform-zh.svg)
 
+<details>
+<summary>展开平台运行拓扑与跨模块交接</summary>
+
+![平台运行拓扑与权限边界](docs/portfolio/artwork/platform-runtime-topology-zh.svg)
+
+![02 → 05 → 04 → 01 · 文案交付到引用](docs/portfolio/artwork/platform-content-to-support-zh.svg)
+
+![03 → 05 → 04 → 01 · 切片交付到引用](docs/portfolio/artwork/platform-clip-to-support-zh.svg)
+
+![04 → 06 · 共享知识与开考权限](docs/portfolio/artwork/platform-knowledge-to-assessment-zh.svg)
+
+![模型 Provider 与离线模式边界](docs/portfolio/artwork/platform-provider-boundaries-zh.svg)
+
+</details>
+
 ## 项目目录
 
 - [01 可信商品客服 Agent](#01-可信商品客服-agent) · [README](docs/projects/01-grounded-commerce-support/README_CN.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/01-grounded-commerce-support/)
@@ -69,7 +84,22 @@
 
 选题和审稿是两个独立关口，文本和图片 Provider 分别配置。
 
-![双审核与恢复](docs/portfolio/artwork/02-overview-zh.svg)
+![人机协同内容运营](docs/portfolio/artwork/02-overview-zh.svg)
+
+#### 技术栈各负责什么
+
+| 技术 | 在 02 中的职责 |
+| --- | --- |
+| [Vue 3 / FastAPI](docs/projects/02-content-operations-agent/diagrams/system.mmd) | 提交选题方向、人工操作和 resume 请求，界面接收状态与 SSE 更新。 |
+| [LangGraph](docs/projects/02-content-operations-agent/diagrams/langgraph.mmd) | 主图负责编排。选题子图把结构化候选转换成已选题目，再进入写稿。 |
+| [Interrupt / Command](docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.mmd) | 选题和审稿各暂停一次。恢复时校验操作、所有者和等待状态，再传入 resume 值。 |
+| [PostgreSQL / AsyncPostgresSaver](docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.mmd) | 按带所有者前缀的 thread_id 持久化检查点，沿原线程恢复。 |
+| [Text / Image Provider](docs/projects/02-content-operations-agent/diagrams/system.mmd) | 文本模型生成选题和文案，图像 Provider 单独配置；获批后才进入配图与交付。 |
+| [HTTP API / Service Identity](docs/projects/02-content-operations-agent/diagrams/asset-delivery.mmd) | 使用内容服务身份和目标 SKU 提交获批产物，保存 05 返回的交付回执。 |
+
+![LangGraph 主图与双审核](docs/portfolio/artwork/02-workflow-zh.svg)
+
+![Checkpoint 与 Resume](docs/portfolio/artwork/02-checkpoint-zh.svg)
 
 [源码与完整图册](docs/projects/02-content-operations-agent/ARCHITECTURE.md)
 
@@ -77,7 +107,22 @@
 
 终态刷新以任务 API 的持久化状态为准。其他模块接收素材交付回执。
 
-![视频处理时间轴](docs/portfolio/artwork/03-overview-zh.svg)
+![直播视频分析与切片](docs/portfolio/artwork/03-overview-zh.svg)
+
+#### 技术栈各负责什么
+
+| 技术 | 在 03 中的职责 |
+| --- | --- |
+| [React / WORKERFS](docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd) | 浏览器挂载原视频，准备音频及视频起始偏移，保留原素材供本地导出。 |
+| [FastAPI / SQLAlchemy](docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd) | 上传音频获取 storage key，再创建任务。Worker 领取持久化任务并写回进度和切片计划。 |
+| [ASR / 时间戳](docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | Provider 分段转录后累加 chunk offset，必要时对齐视频起始偏移。 |
+| [LLM / 切片计划](docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | 配置的 Chat Provider 或显式离线分析，输出计划后按转录范围和时长校验。 |
+| [SSE / EventSource](docs/projects/03-livestream-clipping/diagrams/sse-progress.mmd) | 按秒读取任务。终态重新取详情；断线使用详情轮询。 |
+| [FFmpeg.wasm / fflate](docs/projects/03-livestream-clipping/diagrams/export-delivery.mmd) | 浏览器根据时间段导出 MP4，可下载或把导出文件与 SKU 交付给 05。 |
+
+![浏览器、Worker 与 Provider 的职责](docs/portfolio/artwork/03-media-zh.svg)
+
+![时间戳对齐、终态与断线](docs/portfolio/artwork/03-timing-zh.svg)
 
 [源码与完整图册](docs/projects/03-livestream-clipping/ARCHITECTURE.md)
 
@@ -85,7 +130,21 @@
 
 素材元数据和获批知识正文有各自的发布流程。
 
-![知识版本生命周期](docs/portfolio/artwork/04-overview-zh.svg)
+![商品知识治理](docs/portfolio/artwork/04-overview-zh.svg)
+
+#### 技术栈各负责什么
+
+| 技术 | 在 04 中的职责 |
+| --- | --- |
+| [FastAPI / SQLAlchemy](docs/projects/04-knowledge-governance/diagrams/intake-and-review.mmd) | 接收原始资料，审核、发布和撤回使用独立路由。 |
+| [PostgreSQL](docs/projects/04-knowledge-governance/diagrams/knowledge-er.mmd) | 保存商品、SKU、原始资料、知识条目与版本，保留来源关系。 |
+| [RBAC / Human Review](docs/projects/04-knowledge-governance/diagrams/publication-state.mmd) | 审核员校验可对客使用的正文；批准与发布是两个动作。 |
+| [Trusted Snapshot / 01](docs/projects/04-knowledge-governance/diagrams/consumer-sync.mmd) | 仅发布、验证、可用的知识进入授权快照；01 在回答前复查版本。 |
+| [Shared Data Layer / 06](docs/projects/04-knowledge-governance/diagrams/assessment-consumer.mmd) | 06 从共享数据层查询获批知识，由测验逻辑保存试卷级来源。 |
+
+![知识状态机与版本边界](docs/portfolio/artwork/04-publication-zh.svg)
+
+![一份知识的两条消费路径](docs/portfolio/artwork/04-consumers-zh.svg)
 
 [源码与完整图册](docs/projects/04-knowledge-governance/ARCHITECTURE.md)
 
@@ -93,7 +152,22 @@
 
 素材获批与送知识审核是两个动作。文件写入与数据库持久化之间有失败补偿边界。
 
-![交付回执与重放](docs/portfolio/artwork/05-overview-zh.svg)
+![数字素材管理与交付](docs/portfolio/artwork/05-overview-zh.svg)
+
+#### 技术栈各负责什么
+
+| 技术 | 在 05 中的职责 |
+| --- | --- |
+| [FastAPI / Multipart](docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | 接收 03 导出的 MP4 和任务、切片、SKU 信息。 |
+| [Service Identity / SKU](docs/projects/05-sku-asset-delivery/diagrams/producer-auth.mmd) | 02 和 03 各自使用受限服务身份，接收端校验目标 SKU 与文件。 |
+| [SHA-256](docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | 交付业务字段生成幂等键，文件字节另行计算摘要。 |
+| [Object Storage / PostgreSQL](docs/projects/05-sku-asset-delivery/diagrams/delivery-er.mmd) | 可使用已配置本地或对象存储。数据库事务保存素材、媒体、回执和审计。 |
+| [Rollback / Compensation](docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | 数据库提交失败时回滚并删除本次写入对象，唯一键冲突时重读获胜回执。 |
+| [Human Review / 04](docs/projects/05-sku-asset-delivery/diagrams/asset-review.mmd) | 素材先进入人工审核，再通过独立动作提交 04 知识审核。 |
+
+![切片交付与幂等决策](docs/portfolio/artwork/05-intake-zh.svg)
+
+![存储、事务与失败补偿](docs/portfolio/artwork/05-compensation-zh.svg)
 
 [源码与完整图册](docs/projects/05-sku-asset-delivery/ARCHITECTURE.md)
 
@@ -101,7 +175,21 @@
 
 来源记录属于试卷级。详情和开考接口分别约束考生权限。
 
-![审核员与考生双视角](docs/portfolio/artwork/06-overview-zh.svg)
+![AI 销售培训与考核](docs/portfolio/artwork/06-overview-zh.svg)
+
+#### 技术栈各负责什么
+
+| 技术 | 在 06 中的职责 |
+| --- | --- |
+| [FastAPI / Shared PostgreSQL](docs/projects/06-sales-assessment/diagrams/grounded-generation.mmd) | 从共享已发布知识中准备有来源的试卷，保存试卷与作答。 |
+| [Structured JSON / Prompt](docs/projects/06-sales-assessment/diagrams/grounded-generation.mmd) | 真实 Provider 按结构约束生成，离线模式使用明确选择的模板。 |
+| [Source References](docs/projects/06-sales-assessment/diagrams/preview-and-start.mmd) | 来源保存到试卷层级，审核员在权限允许时可以预览已保存来源。 |
+| [RBAC / Candidate Boundary](docs/projects/06-sales-assessment/diagrams/preview-and-start.mmd) | 详情和开考分别校验。考生可见题目经过裁剪，待审或拒绝时不能开始。 |
+| [LLM Grading / Human Review](docs/projects/06-sales-assessment/diagrams/grading-evidence.mmd) | 模型评分为可配置能力，人工可独立复核，结果保存到独立字段。 |
+
+![从知识约束出题到人工复核](docs/portfolio/artwork/06-generation-zh.svg)
+
+![审核员和考生的两条权限路径](docs/portfolio/artwork/06-roles-zh.svg)
 
 [源码与完整图册](docs/projects/06-sales-assessment/ARCHITECTURE.md)
 
@@ -109,7 +197,22 @@
 
 HTTP 与商品目录 stdio 是独立调用路径。配额在进程内按项目和日期计量。
 
-![传输与服务拓扑](docs/portfolio/artwork/07-overview-zh.svg)
+![MCP 工具与模型网关](docs/portfolio/artwork/07-overview-zh.svg)
+
+#### 技术栈各负责什么
+
+| 技术 | 在 07 中的职责 |
+| --- | --- |
+| [FastAPI / Gateway :8007](docs/projects/07-mcp-tool-gateway/diagrams/service-topology.mmd) | 对外提供工具发现、调用和公开健康检查；受保护请求先经过鉴权。 |
+| [X-API-Key / QuotaTracker](docs/projects/07-mcp-tool-gateway/diagrams/auth-and-quota.mmd) | 映射项目身份。按进程、项目、日期统计；有效 Chat 用量返回后计数。 |
+| [FastMCP / Streamable HTTP](docs/projects/07-mcp-tool-gateway/diagrams/http-tool-sequence.mmd) | 由 MCPClientManager 建立单次会话，调用配置的本地 MCP 下游。 |
+| [LLM Gateway / Prompt Hub](docs/projects/07-mcp-tool-gateway/diagrams/service-topology.mmd) | 9001 对接分开配置的 Chat 与 Embedding；9004 读 JSON Prompt 模板。 |
+| [Chroma / SQLite](docs/projects/07-mcp-tool-gateway/diagrams/service-data-paths.mmd) | 9002 RAG 用项目 Chroma 集合，9003 Memory 用项目与会话键存 SQLite。 |
+| [FastMCP / stdio](docs/projects/07-mcp-tool-gateway/diagrams/stdio-catalog.mmd) | 独立只读商品目录工具通过子进程运行；可配置共享目录后端。 |
+
+![HTTP Gateway 与四个 MCP 服务](docs/portfolio/artwork/07-topology-zh.svg)
+
+![项目鉴权、隔离与配额](docs/portfolio/artwork/07-authorization-zh.svg)
 
 [源码与完整图册](docs/projects/07-mcp-tool-gateway/ARCHITECTURE.md)
 
@@ -117,7 +220,22 @@ HTTP 与商品目录 stdio 是独立调用路径。配额在进程内按项目�
 
 会话哈希决定固定分组。导出校验与预测评分各自是独立命令。
 
-![数据工程与评估](docs/portfolio/artwork/08-overview-zh.svg)
+![SFT 数据与离线评估](docs/portfolio/artwork/08-overview-zh.svg)
+
+#### 技术栈各负责什么
+
+| 技术 | 在 08 中的职责 |
+| --- | --- |
+| [Python / SQLAlchemy](docs/projects/08-sft-data-and-evaluation/diagrams/dataset-architecture.mmd) | 显式会话前缀约束授权导出，只处理人工确认的记录。 |
+| [Regex / SHA-256](docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd) | 对消息正文做规则脱敏，再按规范消息哈希去重。 |
+| [Session Hash / Grouped Split](docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd) | 用 session ID 或记录 ID 做确定性分桶，保证同会话进入同一集合。 |
+| [JSONL / Manifest](docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd) | 导出三套 JSONL 和文件摘要、计数、来源组及版本清单。 |
+| [Leakage Check](docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd) | 检查精确重复与会话跨集合，无法代替语义泄漏分析。 |
+| [EM / 字符 F1](docs/projects/08-sft-data-and-evaluation/diagrams/prediction-metrics.mmd) | 已有预测与参考答案去空白后做整串匹配与字符多重集重叠，按实际样本平均。 |
+
+![SFT 数据清洗、脱敏与拆分](docs/portfolio/artwork/08-split-zh.svg)
+
+![完整性校验与离线评分](docs/portfolio/artwork/08-evaluation-zh.svg)
 
 [源码与完整图册](docs/projects/08-sft-data-and-evaluation/ARCHITECTURE.md)
 <!-- /portfolio -->

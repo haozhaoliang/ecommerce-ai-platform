@@ -1,0 +1,229 @@
+[
+  [
+    "runtime-topology",
+    "平台运行拓扑与权限边界",
+    "Platform runtime and integration boundaries",
+    "runtime-topology",
+    "list",
+    [
+      [
+        "control",
+        "Portal :3000 · 导航和状态",
+        "Portal :3000 · navigation and status",
+        "发布项目入口和运行状态，使用源共享身份。业务请求走各模块服务。",
+        "Expose project entry points and status using shared identity. Business calls go to module services."
+      ],
+      [
+        "agent",
+        "01 独立 Agent 和检索",
+        "01 Agent and local retrieval",
+        "本地 FAISS / BM25Plus 与配置的 Provider。Integrated 读取共享商品事实和授权快照。",
+        "Run local FAISS / BM25Plus with configured Providers. Integrated reads shared facts and authorized snapshots."
+      ],
+      [
+        "service",
+        "02 与 03 服务身份",
+        "02 and 03 service identities",
+        "02 LangGraph + PostgreSQL 检查点，03 Task API + ASR。各有独立身份向共享 API 交付。",
+        "02 uses LangGraph and PostgreSQL checkpoints. 03 uses a Task API and ASR. Separate identities deliver to shared APIs."
+      ],
+      [
+        "platform",
+        "Shared API :8004",
+        "Shared API :8004",
+        "04–06 分别提供前端，共享身份、目录、素材、知识和试卷 API；使用 PostgreSQL、pgvector 及配置存储。",
+        "04–06 keep separate frontends and share identity, catalog, asset, knowledge and quiz APIs with PostgreSQL, pgvector and configured storage."
+      ],
+      [
+        "service",
+        "07 工具网关",
+        "07 tool gateway",
+        "独立 HTTP Gateway :8007 接四个 MCP 服务。管理页读取健康检查。",
+        "Independent HTTP Gateway :8007 connects to four MCP services. The management page reads health."
+      ],
+      [
+        "knowledge",
+        "08 离线数据工程",
+        "08 offline data workflow",
+        "授权 CLI 导出已审核数据，由独立离线工具做评估。",
+        "Authorized CLI exports reviewed records for a separate offline evaluator."
+      ]
+    ]
+  ],
+  [
+    "content-to-support",
+    "02 → 05 → 04 → 01 · 文案交付到引用",
+    "02 → 05 → 04 → 01 · content to citations",
+    "content-to-support",
+    "flow",
+    [
+      [
+        "agent",
+        "02 · 选题、审稿与交付",
+        "02 · choose, review and deliver",
+        "LangGraph 接收人工选择及批准，生成包含任务、商品、SKU、版本和素材引用的交付。",
+        "LangGraph takes human selection and approval, then submits task, product, SKU, version and asset references."
+      ],
+      [
+        "service",
+        "05 · 受限身份接收",
+        "05 · authenticated intake",
+        "POST /api/asset-governance/generated 返回待审回执。",
+        "POST /api/asset-governance/generated returns a pending receipt."
+      ],
+      [
+        "human",
+        "05 · 审核后送知识审核",
+        "05 · review then hand off",
+        "逐个核对关联素材。submit-knowledge 创建 04 的待审资料。",
+        "Review referenced assets. submit-knowledge creates a pending source for 04."
+      ],
+      [
+        "knowledge",
+        "04 · 批准正文并发布",
+        "04 · approve body and publish",
+        "审核的是对客可用正文，发布时保存可追溯知识版本。",
+        "Review usable customer text and create a traceable version on publish."
+      ],
+      [
+        "control",
+        "01 · 快照与最终引用",
+        "01 · snapshot and final citation",
+        "读取授权完整快照，建立检索索引并在 Finish 时校验引用。",
+        "Read an authorized complete snapshot, build the index, and verify citations at Finish."
+      ]
+    ]
+  ],
+  [
+    "clip-to-support",
+    "03 → 05 → 04 → 01 · 切片交付到引用",
+    "03 → 05 → 04 → 01 · video to citations",
+    "clip-to-support",
+    "flow",
+    [
+      [
+        "control",
+        "03 · 浏览器导出 MP4",
+        "03 · export MP4 in the browser",
+        "切片计划和原视频驱动 FFmpeg.wasm；交付代理核对任务终态、切片及精确 SKU。",
+        "FFmpeg.wasm uses the plan and original video. The delivery proxy verifies final task, clip and exact SKU."
+      ],
+      [
+        "service",
+        "05 · 接收文件与摘要",
+        "05 · receive bytes and digest",
+        "受限身份转发 Multipart MP4，返回回执、文件摘要和待审核素材。",
+        "Forward multipart MP4 using scoped identity and return receipt, digest and pending asset."
+      ],
+      [
+        "human",
+        "05 · 素材审核与交接",
+        "05 · review asset and hand off",
+        "审核员下载和确认素材，再提交知识审核。数据库创建 04 待审引用。",
+        "A reviewer checks the asset and submits it to create a pending knowledge reference in shared storage."
+      ],
+      [
+        "knowledge",
+        "04 · 补写正文并发布",
+        "04 · write and publish the body",
+        "填写可对客使用的文本后审批并发布。文件和交付元数据属于来源。",
+        "Add usable customer-facing text, approve it and publish. The file and receipt remain source evidence."
+      ],
+      [
+        "control",
+        "01 · 校验快照文本与版本",
+        "01 · verify snapshot and version",
+        "从授权已发布快照读取文本、来源、ID 和版本，Finish 前再校验有效性。",
+        "Read authorized published text, lineage, ID and version. Validate them again at Finish."
+      ]
+    ]
+  ],
+  [
+    "knowledge-to-assessment",
+    "04 → 06 · 共享知识与开考权限",
+    "04 → 06 · shared knowledge and exam access",
+    "knowledge-to-assessment",
+    "flow",
+    [
+      [
+        "knowledge",
+        "04 · 发布知识版本",
+        "04 · publish a knowledge version",
+        "人工审核批准后，PostgreSQL 保存已验证 KnowledgeArticle。",
+        "After review, persist a verified KnowledgeArticle in PostgreSQL."
+      ],
+      [
+        "control",
+        "06 · 查共享发布数据",
+        "06 · read shared published data",
+        "POST /api/quiz/generate 按商品检索已发布已验证知识，无合格知识返回 422。",
+        "POST /api/quiz/generate reads published verified rows and returns 422 if none are eligible."
+      ],
+      [
+        "human",
+        "06 · 审核员预览和批准",
+        "06 · reviewer previews and approves",
+        "新试卷保存试卷级 source_refs，先停在待人工复核。",
+        "Save quiz-level source_refs and hold the draft in pending review."
+      ],
+      [
+        "service",
+        "考生 · 获准后开考",
+        "Candidate · start when authorized",
+        "开考接口创建绑定考生的 attempt，只返回可见字段。",
+        "Start creates an owned attempt with candidate-safe question fields."
+      ]
+    ]
+  ],
+  [
+    "provider-boundaries",
+    "模型 Provider 与离线模式边界",
+    "Model Providers and offline boundaries",
+    "provider-boundaries",
+    "list",
+    [
+      [
+        "agent",
+        "01 · Chat 与检索",
+        "01 · Chat and retrieval",
+        "客服对话 Provider 与 Embedding / Rerank 各自配置。",
+        "Chat and retrieval providers are independently configurable."
+      ],
+      [
+        "agent",
+        "02 · 文本与图片",
+        "02 · text and image",
+        "选题、文案使用文本 Provider；配图模式独立配置。",
+        "Topic and copy use the text Provider. Image mode has separate configuration."
+      ],
+      [
+        "agent",
+        "03 · ASR 与分析",
+        "03 · ASR and analysis",
+        "Worker 可使用 Groq 或 native Bailian ASR，以及配置的分析模型。",
+        "The worker can use Groq or native Bailian ASR and a configured analysis model."
+      ],
+      [
+        "platform",
+        "04–06 · 共享能力配置",
+        "04–06 · shared capability settings",
+        "按提炼、视觉、出题等能力单独配置，根据权限和模式执行。",
+        "Configure distillation, vision and quiz abilities separately and enforce permissions and mode."
+      ],
+      [
+        "service",
+        "07 · 独立 LLM Gateway",
+        "07 · separate LLM Gateway",
+        "MCP Chat / Embedding 只服务该网关的授权请求。",
+        "MCP Chat and Embedding serve authorized requests to that gateway."
+      ],
+      [
+        "control",
+        "离线环境",
+        "Explicit offline environment",
+        "在已记录的独立演示中使用 Mock、本地检索或准备好的切片，并明确展示执行模式。",
+        "The isolated demo uses mock adapters, local retrieval or prepared clips and labels its operating mode."
+      ]
+    ]
+  ]
+]

@@ -2,13 +2,14 @@
 
 [Public portfolio](https://haozhaoliang.github.io/ecommerce-ai-platform/) · [Chinese homepage](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/) · [Engineering evidence](../evaluation/DELIVERY.md) · [Figure ledger](../public/DIAGRAM_REVIEW.md)
 
-This is a bilingual static presentation of the eight projects. Local applications, databases and AI Providers run in the [documented environment](../deployment/LOCAL_DEVELOPMENT.md).
+This is a bilingual static presentation of the eight projects with Simplified Chinese at the root address. Local applications, databases and AI Providers run in the [documented environment](../deployment/LOCAL_DEVELOPMENT.md).
 
 ## Maintenance
 
 - `site/projects.json` contains bilingual cases, mechanism descriptions, figure selections, screenshot captions and verification boundaries.
-- `site/artwork.py` generates the fixed-layout SVG project overviews, the platform handoff map and the 01 Agent and retrieval walkthroughs. Each custom overview expands into a documented set of source-traced diagrams.
-- The detailed figures use the existing checked-in SVGs and original Mermaid files. The [figure ledger](../public/DIAGRAM_REVIEW.md) points to implementation and validation for each one.
+- `site/artwork.py`, `site/support.py` and `site/gallery.py` build the responsive bilingual artwork. Project 01 has separate indexing, rank-fusion and retrieval examples. Projects 02–08 pair an overview with two source-traced technical walk-throughs.
+- `site/project_diagrams.json` and `site/platform_diagrams.json` define localized stack roles, titles, Mermaid sources, layouts and numbered content cards. `flow` draws arrows in the authored order. `list` groups roles or alternatives without implying sequential execution.
+- The 44 checked-in source-ledger SVGs retain all original Mermaid sources and execution relationships. The [figure ledger](../public/DIAGRAM_REVIEW.md) traces each graph to reviewed implementation.
 - Runtime images are copied from the [reviewed screenshot gallery](../screenshots/README.md). Captions state what each clip or screenshot demonstrates. Only selected public assets are copied into the Pages artifact.
 - Local and hosted validation checks image loading, topic links, language navigation, mobile scroll width and the zoom viewer.
 

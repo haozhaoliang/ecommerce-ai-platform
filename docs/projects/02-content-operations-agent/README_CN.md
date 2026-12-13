@@ -8,9 +8,22 @@
 选题和审稿是两个独立关口，文本和图片 Provider 分别配置。
 
 [离线文本 Provider · 选题审核](../../screenshots/02-topic-review.png)
-<!-- /portfolio -->
 
-![人机协同内容运营](../../design/assets/hero-02-cn.svg)
+#### 技术栈各负责什么
+
+| 技术 | 在 02 中的职责 |
+| --- | --- |
+| [Vue 3 / FastAPI](../../../docs/projects/02-content-operations-agent/diagrams/system.mmd) | 提交选题方向、人工操作和 resume 请求，界面接收状态与 SSE 更新。 |
+| [LangGraph](../../../docs/projects/02-content-operations-agent/diagrams/langgraph.mmd) | 主图负责编排。选题子图把结构化候选转换成已选题目，再进入写稿。 |
+| [Interrupt / Command](../../../docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.mmd) | 选题和审稿各暂停一次。恢复时校验操作、所有者和等待状态，再传入 resume 值。 |
+| [PostgreSQL / AsyncPostgresSaver](../../../docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.mmd) | 按带所有者前缀的 thread_id 持久化检查点，沿原线程恢复。 |
+| [Text / Image Provider](../../../docs/projects/02-content-operations-agent/diagrams/system.mmd) | 文本模型生成选题和文案，图像 Provider 单独配置；获批后才进入配图与交付。 |
+| [HTTP API / Service Identity](../../../docs/projects/02-content-operations-agent/diagrams/asset-delivery.mmd) | 使用内容服务身份和目标 SKU 提交获批产物，保存 05 返回的交付回执。 |
+
+![LangGraph 主图与双审核](../../portfolio/artwork/02-workflow-zh.svg)
+
+![Checkpoint 与 Resume](../../portfolio/artwork/02-checkpoint-zh.svg)
+<!-- /portfolio -->
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../02-content-agent/README.md)
 
@@ -23,6 +36,9 @@
 ![人机协同式电商内容运营 Agent running example](../../screenshots/02-topic-review.png)
 
 ## 技术架构与执行机制
+
+<details>
+<summary>展开原始技术图与 Mermaid 源文件</summary>
 
 展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
@@ -144,6 +160,8 @@ sequenceDiagram
     API-->>U: Reject resume
   end
 ```
+
+</details>
 
 </details>
 

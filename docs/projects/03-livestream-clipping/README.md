@@ -8,9 +8,22 @@
 Persisted task status is authoritative for terminal refresh. Other modules receive an uploaded asset receipt.
 
 [Historical synthetic media · delivery receipt and SKU](../../screenshots/clip-delivery.png)
-<!-- /portfolio -->
 
-![Livestream Video Intelligence](../../design/assets/hero-03-en.svg)
+#### What each technology does
+
+| Technology | Role in project 03 |
+| --- | --- |
+| [React / WORKERFS](../../../docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd) | Mount the source video in the browser and prepare audio plus the start offset. |
+| [FastAPI / SQLAlchemy](../../../docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd) | Store uploaded audio, create a task, and persist worker progress and clip plans. |
+| [ASR / 时间戳](../../../docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | Transcribe chunks, merge segment offsets and align media timing when needed. |
+| [LLM / 切片计划](../../../docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | Generate proposals via configured chat or offline analysis, then validate them against transcript timing. |
+| [SSE / EventSource](../../../docs/projects/03-livestream-clipping/diagrams/sse-progress.mmd) | Read task progress once per second. Refresh task details at completion and poll after stream errors. |
+| [FFmpeg.wasm / fflate](../../../docs/projects/03-livestream-clipping/diagrams/export-delivery.mmd) | Export MP4 in the browser and download it or deliver the bytes with a SKU to 05. |
+
+![Browser, worker and Provider boundaries](../../portfolio/artwork/03-media-en.svg)
+
+![Timestamp alignment and task completion](../../portfolio/artwork/03-timing-en.svg)
+<!-- /portfolio -->
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../03-live-clipping-agent/README.md)
 
@@ -23,6 +36,9 @@ Inspect a pre-completed synthetic task and export with its original video or del
 ![AI-Powered Livestream Video Intelligence running example](../../screenshots/clip-delivery.png)
 
 ## Technical architecture and execution
+
+<details>
+<summary>Open the original figures and Mermaid source</summary>
 
 Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
@@ -145,6 +161,8 @@ sequenceDiagram
     A-->>B: Receipt or conflict via the proxy
   end
 ```
+
+</details>
 
 </details>
 

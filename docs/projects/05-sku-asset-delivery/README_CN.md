@@ -8,9 +8,22 @@
 素材获批与送知识审核是两个动作。文件写入与数据库持久化之间有失败补偿边界。
 
 [历史合成切片 · 待审核和摘要](../../screenshots/05-clip-asset-review.png)
-<!-- /portfolio -->
 
-![数字素材管理与交付](../../design/assets/hero-05-cn.svg)
+#### 技术栈各负责什么
+
+| 技术 | 在 05 中的职责 |
+| --- | --- |
+| [FastAPI / Multipart](../../../docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | 接收 03 导出的 MP4 和任务、切片、SKU 信息。 |
+| [Service Identity / SKU](../../../docs/projects/05-sku-asset-delivery/diagrams/producer-auth.mmd) | 02 和 03 各自使用受限服务身份，接收端校验目标 SKU 与文件。 |
+| [SHA-256](../../../docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | 交付业务字段生成幂等键，文件字节另行计算摘要。 |
+| [Object Storage / PostgreSQL](../../../docs/projects/05-sku-asset-delivery/diagrams/delivery-er.mmd) | 可使用已配置本地或对象存储。数据库事务保存素材、媒体、回执和审计。 |
+| [Rollback / Compensation](../../../docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | 数据库提交失败时回滚并删除本次写入对象，唯一键冲突时重读获胜回执。 |
+| [Human Review / 04](../../../docs/projects/05-sku-asset-delivery/diagrams/asset-review.mmd) | 素材先进入人工审核，再通过独立动作提交 04 知识审核。 |
+
+![切片交付与幂等决策](../../portfolio/artwork/05-intake-zh.svg)
+
+![存储、事务与失败补偿](../../portfolio/artwork/05-compensation-zh.svg)
+<!-- /portfolio -->
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../05-ai-asset-center/README_CN.md)
 
@@ -23,6 +36,9 @@
 ![企业数字素材管理与交付系统 running example](../../screenshots/05-clip-asset-review.png)
 
 ## 技术架构与执行机制
+
+<details>
+<summary>展开原始技术图与 Mermaid 源文件</summary>
 
 展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
@@ -141,6 +157,8 @@ sequenceDiagram
   I->>D: Validated MP4 bytes and transaction
   I-->>V: Receipt and digest
 ```
+
+</details>
 
 </details>
 

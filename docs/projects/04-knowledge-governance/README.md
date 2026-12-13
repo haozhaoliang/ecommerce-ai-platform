@@ -8,9 +8,21 @@
 Asset metadata and approved knowledge body have separate publication paths.
 
 [Historical synthetic records · review and publication states](../../screenshots/04-knowledge-publication.png)
-<!-- /portfolio -->
 
-![Product Knowledge Governance](../../design/assets/hero-04-en.svg)
+#### What each technology does
+
+| Technology | Role in project 04 |
+| --- | --- |
+| [FastAPI / SQLAlchemy](../../../docs/projects/04-knowledge-governance/diagrams/intake-and-review.mmd) | Separate intake, review, publication and withdrawal actions on the shared API. |
+| [PostgreSQL](../../../docs/projects/04-knowledge-governance/diagrams/knowledge-er.mmd) | Store product, SKU, submitted source, article and version with traceable relationships. |
+| [RBAC / Human Review](../../../docs/projects/04-knowledge-governance/diagrams/publication-state.mmd) | A reviewer approves usable customer text. Approval and publication are distinct. |
+| [Trusted Snapshot / 01](../../../docs/projects/04-knowledge-governance/diagrams/consumer-sync.mmd) | Authorized snapshots contain published verified usable knowledge. 01 rechecks the version before answering. |
+| [Shared Data Layer / 06](../../../docs/projects/04-knowledge-governance/diagrams/assessment-consumer.mmd) | 06 queries approved knowledge through the shared data layer and records quiz-level sources. |
+
+![Knowledge lifecycle and version boundary](../../portfolio/artwork/04-publication-en.svg)
+
+![Two consumers of one knowledge source](../../portfolio/artwork/04-consumers-en.svg)
+<!-- /portfolio -->
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../04-data-platform/README_CN.md)
 
@@ -23,6 +35,9 @@ Run 04 with the shared backend, review synthetic material received from 05, publ
 ![Product Knowledge Governance Platform running example](../../screenshots/04-knowledge-publication.png)
 
 ## Technical architecture and execution
+
+<details>
+<summary>Open the original figures and Mermaid source</summary>
 
 Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
@@ -140,6 +155,8 @@ stateDiagram-v2
     SnapshotExcluded --> SnapshotExcluded: later consumers cannot cite withdrawn version
   }
 ```
+
+</details>
 
 </details>
 

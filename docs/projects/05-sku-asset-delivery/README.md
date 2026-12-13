@@ -8,9 +8,22 @@
 Asset approval and knowledge submission are separate actions. File writes and database persistence have a compensation boundary.
 
 [Historical synthetic clip · pending review and checksum](../../screenshots/05-clip-asset-review.png)
-<!-- /portfolio -->
 
-![Digital Asset Delivery](../../design/assets/hero-05-en.svg)
+#### What each technology does
+
+| Technology | Role in project 05 |
+| --- | --- |
+| [FastAPI / Multipart](../../../docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | Accept exported MP4 bytes with task, clip and SKU metadata. |
+| [Service Identity / SKU](../../../docs/projects/05-sku-asset-delivery/diagrams/producer-auth.mmd) | 02 and 03 use independent service identities. Intake verifies SKU and file. |
+| [SHA-256](../../../docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | Hash the business identity for idempotency and the file bytes independently. |
+| [Object Storage / PostgreSQL](../../../docs/projects/05-sku-asset-delivery/diagrams/delivery-er.mmd) | Use configured local or object storage. Persist material, asset, receipt and audit in a transaction. |
+| [Rollback / Compensation](../../../docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd) | Roll back, remove the new object and reread the winning receipt on unique-key contention. |
+| [Human Review / 04](../../../docs/projects/05-sku-asset-delivery/diagrams/asset-review.mmd) | An asset is reviewed before a separate submission to 04 for knowledge review. |
+
+![Clip delivery and idempotency](../../portfolio/artwork/05-intake-en.svg)
+
+![Storage, transaction and compensation](../../portfolio/artwork/05-compensation-en.svg)
+<!-- /portfolio -->
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../05-ai-asset-center/README_CN.md)
 
@@ -23,6 +36,9 @@ Deliver the prepared MP4 from 03, open the pending receipt in 05 and compare dow
 ![Digital Asset Management and Delivery running example](../../screenshots/05-clip-asset-review.png)
 
 ## Technical architecture and execution
+
+<details>
+<summary>Open the original figures and Mermaid source</summary>
 
 Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
@@ -141,6 +157,8 @@ sequenceDiagram
   I->>D: Validated MP4 bytes and transaction
   I-->>V: Receipt and digest
 ```
+
+</details>
 
 </details>
 

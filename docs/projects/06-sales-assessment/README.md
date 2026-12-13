@@ -8,9 +8,21 @@
 Source references are quiz-level. Candidate access is enforced by the detail and start endpoints.
 
 [Offline synthetic quiz · draft pending review](../../screenshots/06-assessment-draft.png)
-<!-- /portfolio -->
 
-![AI Sales Assessment](../../design/assets/hero-06-en.svg)
+#### What each technology does
+
+| Technology | Role in project 06 |
+| --- | --- |
+| [FastAPI / Shared PostgreSQL](../../../docs/projects/06-sales-assessment/diagrams/grounded-generation.mmd) | Use the shared knowledge layer for cited quiz drafts and persist quizzes and attempts. |
+| [Structured JSON / Prompt](../../../docs/projects/06-sales-assessment/diagrams/grounded-generation.mmd) | Configured Provider output is parsed as JSON. Offline mode uses an explicit template. |
+| [Source References](../../../docs/projects/06-sales-assessment/diagrams/preview-and-start.mmd) | Retain quiz-level source references for authorized reviewer preview. |
+| [RBAC / Candidate Boundary](../../../docs/projects/06-sales-assessment/diagrams/preview-and-start.mmd) | Enforce separate detail and start checks. Filter candidate fields and block unapproved starts. |
+| [LLM Grading / Human Review](../../../docs/projects/06-sales-assessment/diagrams/grading-evidence.mmd) | AI grading is optional. Human review is independent and stores a separate result. |
+
+![Knowledge-grounded generation and review](../../portfolio/artwork/06-generation-en.svg)
+
+![Reviewer and candidate access boundaries](../../portfolio/artwork/06-roles-en.svg)
+<!-- /portfolio -->
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../06-sales-assessment/README_CN.md)
 
@@ -23,6 +35,9 @@ Generate one question from published synthetic knowledge; compare the reviewer p
 ![AI Sales Training and Assessment running example](../../screenshots/06-assessment-draft.png)
 
 ## Technical architecture and execution
+
+<details>
+<summary>Open the original figures and Mermaid source</summary>
 
 Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
@@ -133,6 +148,8 @@ stateDiagram-v2
     Attempt access is owner or permitted reviewer.
   end note
 ```
+
+</details>
 
 </details>
 

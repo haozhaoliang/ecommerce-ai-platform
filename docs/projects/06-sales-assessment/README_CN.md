@@ -8,9 +8,21 @@
 来源记录属于试卷级。详情和开考接口分别约束考生权限。
 
 [离线合成试卷 · 草稿待复核](../../screenshots/06-assessment-draft.png)
-<!-- /portfolio -->
 
-![AI 销售培训与考核](../../design/assets/hero-06-cn.svg)
+#### 技术栈各负责什么
+
+| 技术 | 在 06 中的职责 |
+| --- | --- |
+| [FastAPI / Shared PostgreSQL](../../../docs/projects/06-sales-assessment/diagrams/grounded-generation.mmd) | 从共享已发布知识中准备有来源的试卷，保存试卷与作答。 |
+| [Structured JSON / Prompt](../../../docs/projects/06-sales-assessment/diagrams/grounded-generation.mmd) | 真实 Provider 按结构约束生成，离线模式使用明确选择的模板。 |
+| [Source References](../../../docs/projects/06-sales-assessment/diagrams/preview-and-start.mmd) | 来源保存到试卷层级，审核员在权限允许时可以预览已保存来源。 |
+| [RBAC / Candidate Boundary](../../../docs/projects/06-sales-assessment/diagrams/preview-and-start.mmd) | 详情和开考分别校验。考生可见题目经过裁剪，待审或拒绝时不能开始。 |
+| [LLM Grading / Human Review](../../../docs/projects/06-sales-assessment/diagrams/grading-evidence.mmd) | 模型评分为可配置能力，人工可独立复核，结果保存到独立字段。 |
+
+![从知识约束出题到人工复核](../../portfolio/artwork/06-generation-zh.svg)
+
+![审核员和考生的两条权限路径](../../portfolio/artwork/06-roles-zh.svg)
+<!-- /portfolio -->
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../06-sales-assessment/README_CN.md)
 
@@ -23,6 +35,9 @@
 ![AI 销售培训与智能考核系统 running example](../../screenshots/06-assessment-draft.png)
 
 ## 技术架构与执行机制
+
+<details>
+<summary>展开原始技术图与 Mermaid 源文件</summary>
 
 展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
@@ -133,6 +148,8 @@ stateDiagram-v2
     Attempt access is owner or permitted reviewer.
   end note
 ```
+
+</details>
 
 </details>
 

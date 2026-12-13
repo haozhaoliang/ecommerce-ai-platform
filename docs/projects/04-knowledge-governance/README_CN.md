@@ -8,9 +8,21 @@
 素材元数据和获批知识正文有各自的发布流程。
 
 [历史合成资料 · 审核和发布状态](../../screenshots/04-knowledge-publication.png)
-<!-- /portfolio -->
 
-![商品知识治理](../../design/assets/hero-04-cn.svg)
+#### 技术栈各负责什么
+
+| 技术 | 在 04 中的职责 |
+| --- | --- |
+| [FastAPI / SQLAlchemy](../../../docs/projects/04-knowledge-governance/diagrams/intake-and-review.mmd) | 接收原始资料，审核、发布和撤回使用独立路由。 |
+| [PostgreSQL](../../../docs/projects/04-knowledge-governance/diagrams/knowledge-er.mmd) | 保存商品、SKU、原始资料、知识条目与版本，保留来源关系。 |
+| [RBAC / Human Review](../../../docs/projects/04-knowledge-governance/diagrams/publication-state.mmd) | 审核员校验可对客使用的正文；批准与发布是两个动作。 |
+| [Trusted Snapshot / 01](../../../docs/projects/04-knowledge-governance/diagrams/consumer-sync.mmd) | 仅发布、验证、可用的知识进入授权快照；01 在回答前复查版本。 |
+| [Shared Data Layer / 06](../../../docs/projects/04-knowledge-governance/diagrams/assessment-consumer.mmd) | 06 从共享数据层查询获批知识，由测验逻辑保存试卷级来源。 |
+
+![知识状态机与版本边界](../../portfolio/artwork/04-publication-zh.svg)
+
+![一份知识的两条消费路径](../../portfolio/artwork/04-consumers-zh.svg)
+<!-- /portfolio -->
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../04-data-platform/README_CN.md)
 
@@ -23,6 +35,9 @@
 ![企业商品知识治理与发布平台 running example](../../screenshots/04-knowledge-publication.png)
 
 ## 技术架构与执行机制
+
+<details>
+<summary>展开原始技术图与 Mermaid 源文件</summary>
 
 展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
@@ -140,6 +155,8 @@ stateDiagram-v2
     SnapshotExcluded --> SnapshotExcluded: later consumers cannot cite withdrawn version
   }
 ```
+
+</details>
 
 </details>
 

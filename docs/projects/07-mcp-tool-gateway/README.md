@@ -8,9 +8,22 @@
 HTTP and the catalog stdio adapter have separate call paths. The quota tracker counts in-process by project and day.
 
 [Runtime health capture · four MCP services](../../screenshots/07-mcp-health.png)
-<!-- /portfolio -->
 
-![MCP Tool and Model Gateway](../../design/assets/hero-07-en.svg)
+#### What each technology does
+
+| Technology | Role in project 07 |
+| --- | --- |
+| [FastAPI / Gateway :8007](../../../docs/projects/07-mcp-tool-gateway/diagrams/service-topology.mmd) | Expose discovery, calls and public health. Authenticate protected requests first. |
+| [X-API-Key / QuotaTracker](../../../docs/projects/07-mcp-tool-gateway/diagrams/auth-and-quota.mmd) | Bind project identity and track daily process-local usage when Chat reports it. |
+| [FastMCP / Streamable HTTP](../../../docs/projects/07-mcp-tool-gateway/diagrams/http-tool-sequence.mmd) | Open per-operation sessions to configured downstream MCP servers. |
+| [LLM Gateway / Prompt Hub](../../../docs/projects/07-mcp-tool-gateway/diagrams/service-topology.mmd) | 9001 uses separately configured Chat and Embedding. 9004 reads JSON prompt templates. |
+| [Chroma / SQLite](../../../docs/projects/07-mcp-tool-gateway/diagrams/service-data-paths.mmd) | 9002 uses per-project Chroma collections. 9003 keys SQLite memory by project and session. |
+| [FastMCP / stdio](../../../docs/projects/07-mcp-tool-gateway/diagrams/stdio-catalog.mmd) | The independent read-only catalog adapter runs as a subprocess and can use the shared catalog API. |
+
+![HTTP gateway and four MCP services](../../portfolio/artwork/07-topology-en.svg)
+
+![Project identity, isolation and quota](../../portfolio/artwork/07-authorization-en.svg)
+<!-- /portfolio -->
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../07-mcp-agent-platform/README_CN.md)
 
@@ -23,6 +36,9 @@ Start the HTTP gateway and four MCP services. Compare public health with authent
 ![Enterprise MCP Tool and Model Gateway running example](../../screenshots/07-mcp-health.png)
 
 ## Technical architecture and execution
+
+<details>
+<summary>Open the original figures and Mermaid source</summary>
 
 Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
@@ -151,6 +167,8 @@ flowchart TB
   classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
+
+</details>
 
 </details>
 

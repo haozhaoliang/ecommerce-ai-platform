@@ -8,9 +8,22 @@
 终态刷新以任务 API 的持久化状态为准。其他模块接收素材交付回执。
 
 [历史合成素材 · 交付回执和 SKU](../../screenshots/clip-delivery.png)
-<!-- /portfolio -->
 
-![直播视频分析与切片](../../design/assets/hero-03-cn.svg)
+#### 技术栈各负责什么
+
+| 技术 | 在 03 中的职责 |
+| --- | --- |
+| [React / WORKERFS](../../../docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd) | 浏览器挂载原视频，准备音频及视频起始偏移，保留原素材供本地导出。 |
+| [FastAPI / SQLAlchemy](../../../docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd) | 上传音频获取 storage key，再创建任务。Worker 领取持久化任务并写回进度和切片计划。 |
+| [ASR / 时间戳](../../../docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | Provider 分段转录后累加 chunk offset，必要时对齐视频起始偏移。 |
+| [LLM / 切片计划](../../../docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd) | 配置的 Chat Provider 或显式离线分析，输出计划后按转录范围和时长校验。 |
+| [SSE / EventSource](../../../docs/projects/03-livestream-clipping/diagrams/sse-progress.mmd) | 按秒读取任务。终态重新取详情；断线使用详情轮询。 |
+| [FFmpeg.wasm / fflate](../../../docs/projects/03-livestream-clipping/diagrams/export-delivery.mmd) | 浏览器根据时间段导出 MP4，可下载或把导出文件与 SKU 交付给 05。 |
+
+![浏览器、Worker 与 Provider 的职责](../../portfolio/artwork/03-media-zh.svg)
+
+![时间戳对齐、终态与断线](../../portfolio/artwork/03-timing-zh.svg)
+<!-- /portfolio -->
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../03-live-clipping-agent/README.md)
 
@@ -23,6 +36,9 @@
 ![AI 直播视频分析与智能切片工作台 running example](../../screenshots/clip-delivery.png)
 
 ## 技术架构与执行机制
+
+<details>
+<summary>展开原始技术图与 Mermaid 源文件</summary>
 
 展示图用蓝色表示编排与决策，绿色表示知识，琥珀色表示人工审核，紫色表示工具，灰蓝色表示基础设施，红色表示异常。执行顺序以有向连线和文字标注为准。 窄屏可打开每张图的 SVG 或展开原生 Mermaid，以查看完整标签。
 
@@ -145,6 +161,8 @@ sequenceDiagram
     A-->>B: Receipt or conflict via the proxy
   end
 ```
+
+</details>
 
 </details>
 
