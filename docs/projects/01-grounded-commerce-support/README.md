@@ -1,5 +1,17 @@
 # Grounded Commerce Support Agent
 
+<!-- portfolio:project -->
+[Open the interactive project page](https://haozhaoliang.github.io/ecommerce-ai-platform/en/01-grounded-commerce-support/)
+
+![answer loop](../../portfolio/artwork/01-overview-en.svg)
+
+Published knowledge and live inventory have different freshness rules. Direct price or stock questions use product_facts in Integrated mode.
+
+[Offline browser · published synthetic citation](../../screenshots/offline-citation.png)
+
+![Hybrid RAG](../../portfolio/artwork/01-rag-en.svg)
+<!-- /portfolio -->
+
 ![Grounded Commerce Support](../../design/assets/hero-01-en.svg)
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../01-ai-customer-service/customer-service/README.md)

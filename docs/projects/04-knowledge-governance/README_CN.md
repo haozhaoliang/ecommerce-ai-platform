@@ -1,5 +1,15 @@
 # 企业商品知识治理与发布平台
 
+<!-- portfolio:project -->
+[查看交互式项目页](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/04-knowledge-governance/)
+
+![知识版本生命周期](../../portfolio/artwork/04-overview-zh.svg)
+
+素材元数据和获批知识正文有各自的发布流程。
+
+[历史合成资料 · 审核和发布状态](../../screenshots/04-knowledge-publication.png)
+<!-- /portfolio -->
+
 ![商品知识治理](../../design/assets/hero-04-cn.svg)
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../04-data-platform/README_CN.md)

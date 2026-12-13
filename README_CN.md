@@ -10,6 +10,98 @@
 
 **已核验成果** · 8 个独立项目 · 44 张技术图 · 120 条合成检索用例 · 7 项离线业务浏览器检查。[验收记录](docs/evaluation/DELIVERY.md)
 
+<!-- portfolio:home -->
+[**打开产品作品集**](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/)
+
+![八项目总览](docs/portfolio/artwork/platform-zh.svg)
+
+## 项目目录
+
+- [01 可信商品客服 Agent](#01-可信商品客服-agent) · [README](docs/projects/01-grounded-commerce-support/README_CN.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/01-grounded-commerce-support/)
+
+- [02 人机协同内容运营](#02-人机协同内容运营) · [README](docs/projects/02-content-operations-agent/README_CN.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/02-content-operations-agent/)
+
+- [03 直播视频分析与切片](#03-直播视频分析与切片) · [README](docs/projects/03-livestream-clipping/README_CN.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/03-livestream-clipping/)
+
+- [04 商品知识治理](#04-商品知识治理) · [README](docs/projects/04-knowledge-governance/README_CN.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/04-knowledge-governance/)
+
+- [05 数字素材管理与交付](#05-数字素材管理与交付) · [README](docs/projects/05-sku-asset-delivery/README_CN.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/05-sku-asset-delivery/)
+
+- [06 AI 销售培训与考核](#06-ai-销售培训与考核) · [README](docs/projects/06-sales-assessment/README_CN.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/06-sales-assessment/)
+
+- [07 MCP 工具与模型网关](#07-mcp-工具与模型网关) · [README](docs/projects/07-mcp-tool-gateway/README_CN.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/07-mcp-tool-gateway/)
+
+- [08 SFT 数据与离线评估](#08-sft-数据与离线评估) · [README](docs/projects/08-sft-data-and-evaluation/README_CN.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/08-sft-data-and-evaluation/)
+
+## 技术执行图解
+
+### 01 可信商品客服 Agent
+
+已发布知识和实时库存有不同的时效规则。Integrated 的纯询价和查库存请求使用 product_facts。
+
+![Hybrid Agent · model to execute loop](docs/portfolio/artwork/01-agent-zh.svg)
+
+![Hybrid RAG](docs/portfolio/artwork/01-rag-zh.svg)
+
+[源码与完整图册](docs/projects/01-grounded-commerce-support/ARCHITECTURE.md)
+
+### 02 人机协同内容运营
+
+选题和审稿是两个独立关口，文本和图片 Provider 分别配置。
+
+![双审核与恢复](docs/portfolio/artwork/02-overview-zh.svg)
+
+[源码与完整图册](docs/projects/02-content-operations-agent/ARCHITECTURE.md)
+
+### 03 直播视频分析与切片
+
+终态刷新以任务 API 的持久化状态为准。其他模块接收素材交付回执。
+
+![视频处理时间轴](docs/portfolio/artwork/03-overview-zh.svg)
+
+[源码与完整图册](docs/projects/03-livestream-clipping/ARCHITECTURE.md)
+
+### 04 商品知识治理
+
+素材元数据和获批知识正文有各自的发布流程。
+
+![知识版本生命周期](docs/portfolio/artwork/04-overview-zh.svg)
+
+[源码与完整图册](docs/projects/04-knowledge-governance/ARCHITECTURE.md)
+
+### 05 数字素材管理与交付
+
+素材获批与送知识审核是两个动作。文件写入与数据库持久化之间有失败补偿边界。
+
+![交付回执与重放](docs/portfolio/artwork/05-overview-zh.svg)
+
+[源码与完整图册](docs/projects/05-sku-asset-delivery/ARCHITECTURE.md)
+
+### 06 AI 销售培训与考核
+
+来源记录属于试卷级。详情和开考接口分别约束考生权限。
+
+![审核员与考生双视角](docs/portfolio/artwork/06-overview-zh.svg)
+
+[源码与完整图册](docs/projects/06-sales-assessment/ARCHITECTURE.md)
+
+### 07 MCP 工具与模型网关
+
+HTTP 与商品目录 stdio 是独立调用路径。配额在进程内按项目和日期计量。
+
+![传输与服务拓扑](docs/portfolio/artwork/07-overview-zh.svg)
+
+[源码与完整图册](docs/projects/07-mcp-tool-gateway/ARCHITECTURE.md)
+
+### 08 SFT 数据与离线评估
+
+会话哈希决定固定分组。导出校验与预测评分各自是独立命令。
+
+![数据工程与评估](docs/portfolio/artwork/08-overview-zh.svg)
+
+[源码与完整图册](docs/projects/08-sft-data-and-evaluation/ARCHITECTURE.md)
+<!-- /portfolio -->
+
 ## 项目背景
 
 运营文案、直播回放、商品资料与客服对话通常分散在不同系统。运营需要追溯素材对应的 SKU 和来源，审核员需要拦截不适合公开的内容，客服需要拿到独立于知识索引的实时库存。项目使用共享商品目录、明确的服务权限及可追溯的发布状态，连接这些独立流程。
@@ -264,3 +356,25 @@ bash scripts/interview_demo.sh
 ## 许可证与来源
 
 根 [MIT 许可证](LICENSE)适用于原创贡献，Copyright © 2026 Zhaoliang Hao。复用代码按保留的许可声明或记录的授权范围分发。[来源及第三方边界](docs/SOURCE_MANIFEST.md)
+
+<!-- portfolio:gallery -->
+## 实际运行页面图册
+
+[02 · 离线文本 Provider · 选题审核](docs/screenshots/02-topic-review.png)
+
+[03 · 历史合成素材 · 交付回执和 SKU](docs/screenshots/clip-delivery.png)
+
+[05 · 历史合成切片 · 待审核和摘要](docs/screenshots/05-clip-asset-review.png)
+
+[04 · 历史合成资料 · 审核和发布状态](docs/screenshots/04-knowledge-publication.png)
+
+[01 · 离线浏览器 · 已发布的合成知识引用](docs/screenshots/offline-citation.png)
+
+[06 · 离线合成试卷 · 草稿待复核](docs/screenshots/06-assessment-draft.png)
+
+[07 · 运行健康检查 · 四个 MCP 服务](docs/screenshots/07-mcp-health.png)
+
+[08 · 离线状态页 · 数据工程入口](docs/screenshots/08-training-status.png)
+
+![本地门户状态](docs/screenshots/portal-module-status.png)
+<!-- /portfolio -->

@@ -1,5 +1,15 @@
 # AI 直播视频分析与智能切片工作台
 
+<!-- portfolio:project -->
+[查看交互式项目页](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/03-livestream-clipping/)
+
+![视频处理时间轴](../../portfolio/artwork/03-overview-zh.svg)
+
+终态刷新以任务 API 的持久化状态为准。其他模块接收素材交付回执。
+
+[历史合成素材 · 交付回执和 SKU](../../screenshots/clip-delivery.png)
+<!-- /portfolio -->
+
 ![直播视频分析与切片](../../design/assets/hero-03-cn.svg)
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../03-live-clipping-agent/README.md)

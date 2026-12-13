@@ -1,5 +1,15 @@
 # 企业数字素材管理与交付系统
 
+<!-- portfolio:project -->
+[查看交互式项目页](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/05-sku-asset-delivery/)
+
+![交付回执与重放](../../portfolio/artwork/05-overview-zh.svg)
+
+素材获批与送知识审核是两个动作。文件写入与数据库持久化之间有失败补偿边界。
+
+[历史合成切片 · 待审核和摘要](../../screenshots/05-clip-asset-review.png)
+<!-- /portfolio -->
+
 ![数字素材管理与交付](../../design/assets/hero-05-cn.svg)
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../05-ai-asset-center/README_CN.md)

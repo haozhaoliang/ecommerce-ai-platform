@@ -1,5 +1,15 @@
 # AI 销售培训与智能考核系统
 
+<!-- portfolio:project -->
+[查看交互式项目页](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/06-sales-assessment/)
+
+![审核员与考生双视角](../../portfolio/artwork/06-overview-zh.svg)
+
+来源记录属于试卷级。详情和开考接口分别约束考生权限。
+
+[离线合成试卷 · 草稿待复核](../../screenshots/06-assessment-draft.png)
+<!-- /portfolio -->
+
 ![AI 销售培训与考核](../../design/assets/hero-06-cn.svg)
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../06-sales-assessment/README_CN.md)

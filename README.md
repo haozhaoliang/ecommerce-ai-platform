@@ -10,6 +10,98 @@ Eight applications turn e-commerce content and replay clips into reviewed, SKU-l
 
 **Verified assets** · 8 project dossiers · 44 technical diagrams · 120 synthetic retrieval cases · 7 offline browser workflow checks. [Evidence](docs/evaluation/DELIVERY.md)
 
+<!-- portfolio:home -->
+[**Open the product portfolio**](https://haozhaoliang.github.io/ecommerce-ai-platform/en/)
+
+![Eight-project system map](docs/portfolio/artwork/platform-en.svg)
+
+## Project links
+
+- [01 Grounded Commerce Support](#01-grounded-commerce-support) · [README](docs/projects/01-grounded-commerce-support/README.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/en/01-grounded-commerce-support/)
+
+- [02 Content Operations Agent](#02-content-operations-agent) · [README](docs/projects/02-content-operations-agent/README.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/en/02-content-operations-agent/)
+
+- [03 Livestream Video Intelligence](#03-livestream-video-intelligence) · [README](docs/projects/03-livestream-clipping/README.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/en/03-livestream-clipping/)
+
+- [04 Product Knowledge Governance](#04-product-knowledge-governance) · [README](docs/projects/04-knowledge-governance/README.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/en/04-knowledge-governance/)
+
+- [05 Digital Asset Delivery](#05-digital-asset-delivery) · [README](docs/projects/05-sku-asset-delivery/README.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/en/05-sku-asset-delivery/)
+
+- [06 AI Sales Assessment](#06-ai-sales-assessment) · [README](docs/projects/06-sales-assessment/README.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/en/06-sales-assessment/)
+
+- [07 MCP Tool and Model Gateway](#07-mcp-tool-and-model-gateway) · [README](docs/projects/07-mcp-tool-gateway/README.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/en/07-mcp-tool-gateway/)
+
+- [08 SFT Data and Offline Evaluation](#08-sft-data-and-offline-evaluation) · [README](docs/projects/08-sft-data-and-evaluation/README.md) · [Pages](https://haozhaoliang.github.io/ecommerce-ai-platform/en/08-sft-data-and-evaluation/)
+
+## Technical flows
+
+### 01 Grounded Commerce Support
+
+Published knowledge and live inventory have different freshness rules. Direct price or stock questions use product_facts in Integrated mode.
+
+![Hybrid Agent · model to execute loop](docs/portfolio/artwork/01-agent-en.svg)
+
+![Hybrid RAG](docs/portfolio/artwork/01-rag-en.svg)
+
+[Source-traced figures](docs/projects/01-grounded-commerce-support/ARCHITECTURE.md)
+
+### 02 Content Operations Agent
+
+The selection and editorial gates are separate. Text and image Provider configurations are separate.
+
+![editorial gates](docs/portfolio/artwork/02-overview-en.svg)
+
+[Source-traced figures](docs/projects/02-content-operations-agent/ARCHITECTURE.md)
+
+### 03 Livestream Video Intelligence
+
+Persisted task status is authoritative for terminal refresh. Other modules receive an uploaded asset receipt.
+
+![media timeline](docs/portfolio/artwork/03-overview-en.svg)
+
+[Source-traced figures](docs/projects/03-livestream-clipping/ARCHITECTURE.md)
+
+### 04 Product Knowledge Governance
+
+Asset metadata and approved knowledge body have separate publication paths.
+
+![knowledge lifecycle](docs/portfolio/artwork/04-overview-en.svg)
+
+[Source-traced figures](docs/projects/04-knowledge-governance/ARCHITECTURE.md)
+
+### 05 Digital Asset Delivery
+
+Asset approval and knowledge submission are separate actions. File writes and database persistence have a compensation boundary.
+
+![receipt and replay](docs/portfolio/artwork/05-overview-en.svg)
+
+[Source-traced figures](docs/projects/05-sku-asset-delivery/ARCHITECTURE.md)
+
+### 06 AI Sales Assessment
+
+Source references are quiz-level. Candidate access is enforced by the detail and start endpoints.
+
+![reviewer and candidate](docs/portfolio/artwork/06-overview-en.svg)
+
+[Source-traced figures](docs/projects/06-sales-assessment/ARCHITECTURE.md)
+
+### 07 MCP Tool and Model Gateway
+
+HTTP and the catalog stdio adapter have separate call paths. The quota tracker counts in-process by project and day.
+
+![transport and services](docs/portfolio/artwork/07-overview-en.svg)
+
+[Source-traced figures](docs/projects/07-mcp-tool-gateway/ARCHITECTURE.md)
+
+### 08 SFT Data and Offline Evaluation
+
+A session hash assigns groups deterministically. Export verification and prediction scoring are separate commands.
+
+![dataset evidence](docs/portfolio/artwork/08-overview-en.svg)
+
+[Source-traced figures](docs/projects/08-sft-data-and-evaluation/ARCHITECTURE.md)
+<!-- /portfolio -->
+
 ## Why this exists
 
 In a typical e-commerce team, campaign drafts, live clips, product manuals and customer conversations live in different systems. Operators need to know which SKU and source an answer refers to, reviewers need a way to keep unapproved material out of customer-facing search, and a support agent needs live inventory even when its knowledge index is unchanged. This platform integrates those workflows around a shared catalog, service permissions and traceable publication.
@@ -264,3 +356,25 @@ Planned work covers clean-machine setup and CI, representative evaluation, long-
 ## Licensing and provenance
 
 The root [MIT license](LICENSE) applies to original contributions, Copyright © 2026 Zhaoliang Hao. Reused code is covered by its existing notices or the recorded authorization. [Source manifest and third-party boundaries](docs/SOURCE_MANIFEST.md)
+
+<!-- portfolio:gallery -->
+## Runtime gallery
+
+[02 · Offline text provider · topic selection gate](docs/screenshots/02-topic-review.png)
+
+[03 · Historical synthetic media · delivery receipt and SKU](docs/screenshots/clip-delivery.png)
+
+[05 · Historical synthetic clip · pending review and checksum](docs/screenshots/05-clip-asset-review.png)
+
+[04 · Historical synthetic records · review and publication states](docs/screenshots/04-knowledge-publication.png)
+
+[01 · Offline browser · published synthetic citation](docs/screenshots/offline-citation.png)
+
+[06 · Offline synthetic quiz · draft pending review](docs/screenshots/06-assessment-draft.png)
+
+[07 · Runtime health capture · four MCP services](docs/screenshots/07-mcp-health.png)
+
+[08 · Offline status screen · pipeline entry](docs/screenshots/08-training-status.png)
+
+![Local portal status](docs/screenshots/portal-module-status.png)
+<!-- /portfolio -->

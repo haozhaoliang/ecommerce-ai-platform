@@ -1,5 +1,15 @@
 # Human-in-the-Loop Content Operations Agent
 
+<!-- portfolio:project -->
+[Open the interactive project page](https://haozhaoliang.github.io/ecommerce-ai-platform/en/02-content-operations-agent/)
+
+![editorial gates](../../portfolio/artwork/02-overview-en.svg)
+
+The selection and editorial gates are separate. Text and image Provider configurations are separate.
+
+[Offline text provider · topic selection gate](../../screenshots/02-topic-review.png)
+<!-- /portfolio -->
+
 ![Content Operations Agent](../../design/assets/hero-02-en.svg)
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../02-content-agent/README.md)

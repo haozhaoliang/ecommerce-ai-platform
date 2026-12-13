@@ -1,5 +1,15 @@
 # Product Knowledge Governance Platform
 
+<!-- portfolio:project -->
+[Open the interactive project page](https://haozhaoliang.github.io/ecommerce-ai-platform/en/04-knowledge-governance/)
+
+![knowledge lifecycle](../../portfolio/artwork/04-overview-en.svg)
+
+Asset metadata and approved knowledge body have separate publication paths.
+
+[Historical synthetic records · review and publication states](../../screenshots/04-knowledge-publication.png)
+<!-- /portfolio -->
+
 ![Product Knowledge Governance](../../design/assets/hero-04-en.svg)
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../04-data-platform/README_CN.md)

@@ -1,5 +1,15 @@
 # 企业 MCP 工具与模型服务网关
 
+<!-- portfolio:project -->
+[查看交互式项目页](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/07-mcp-tool-gateway/)
+
+![传输与服务拓扑](../../portfolio/artwork/07-overview-zh.svg)
+
+HTTP 与商品目录 stdio 是独立调用路径。配额在进程内按项目和日期计量。
+
+[运行健康检查 · 四个 MCP 服务](../../screenshots/07-mcp-health.png)
+<!-- /portfolio -->
+
 ![MCP 工具与模型网关](../../design/assets/hero-07-cn.svg)
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../07-mcp-agent-platform/README_CN.md)

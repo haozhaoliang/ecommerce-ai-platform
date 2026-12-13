@@ -1,5 +1,15 @@
 # 大模型 SFT 数据工程与离线评估系统
 
+<!-- portfolio:project -->
+[查看交互式项目页](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/08-sft-data-and-evaluation/)
+
+![数据工程与评估](../../portfolio/artwork/08-overview-zh.svg)
+
+会话哈希决定固定分组。导出校验与预测评分各自是独立命令。
+
+[离线状态页 · 数据工程入口](../../screenshots/08-training-status.png)
+<!-- /portfolio -->
+
 ![SFT 数据与离线评估](../../design/assets/hero-08-cn.svg)
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../08-model-finetuning/README_CN.md)

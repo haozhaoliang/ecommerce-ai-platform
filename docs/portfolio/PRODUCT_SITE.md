@@ -1,0 +1,28 @@
+# Product portfolio / 产品作品集
+
+[Public portfolio](https://haozhaoliang.github.io/ecommerce-ai-platform/) · [Chinese homepage](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/) · [Engineering evidence](../evaluation/DELIVERY.md) · [Figure ledger](../public/DIAGRAM_REVIEW.md)
+
+This is a bilingual static presentation of the eight projects. Local applications, databases and AI Providers run in the [documented environment](../deployment/LOCAL_DEVELOPMENT.md).
+
+## Maintenance
+
+- `site/projects.json` contains bilingual cases, mechanism descriptions, figure selections, screenshot captions and verification boundaries.
+- `site/artwork.py` generates the fixed-layout SVG project overviews, the platform handoff map and the 01 Agent and retrieval walkthroughs. Each custom overview expands into a documented set of source-traced diagrams.
+- The detailed figures use the existing checked-in SVGs and original Mermaid files. The [figure ledger](../public/DIAGRAM_REVIEW.md) points to implementation and validation for each one.
+- Runtime images are copied from the [reviewed screenshot gallery](../screenshots/README.md). Captions state what each clip or screenshot demonstrates. Only selected public assets are copied into the Pages artifact.
+- Local and hosted validation checks image loading, topic links, language navigation, mobile scroll width and the zoom viewer.
+
+Run from the repository root:
+
+```bash
+python3 -B docs/portfolio/site/build.py --refresh --output output/pages/ecommerce-ai-platform
+python3 -m http.server 8080 --bind 127.0.0.1 --directory output/pages
+```
+
+Open [the local homepage](http://127.0.0.1:8080/ecommerce-ai-platform/). To construct the site without refreshing tracked images or Markdown excerpts, omit `--refresh`. The standard-library builder requires Python 3.8 or later. Python Playwright with Chromium is needed only for visual acceptance.
+
+```bash
+python3 -B docs/portfolio/site/browser_check.py --directory output/pages --evidence output/playwright/portfolio
+```
+
+GitHub Actions deploys the generated static artifact from `main`. Project URLs use the repository path and language subdirectory. Both languages share fact data, the artwork renderer and the historical source record.

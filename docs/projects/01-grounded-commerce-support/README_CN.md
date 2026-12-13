@@ -1,5 +1,17 @@
 # 企业级可信智能客服系统
 
+<!-- portfolio:project -->
+[查看交互式项目页](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/01-grounded-commerce-support/)
+
+![问答与证据](../../portfolio/artwork/01-overview-zh.svg)
+
+已发布知识和实时库存有不同的时效规则。Integrated 的纯询价和查库存请求使用 product_facts。
+
+[离线浏览器 · 已发布的合成知识引用](../../screenshots/offline-citation.png)
+
+![Hybrid RAG](../../portfolio/artwork/01-rag-zh.svg)
+<!-- /portfolio -->
+
 ![可信商品客服 Agent](../../design/assets/hero-01-cn.svg)
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../01-ai-customer-service/customer-service/README.md)

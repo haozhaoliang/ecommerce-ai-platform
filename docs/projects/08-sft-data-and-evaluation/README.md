@@ -1,5 +1,15 @@
 # LLM SFT Data Engineering and Offline Evaluation
 
+<!-- portfolio:project -->
+[Open the interactive project page](https://haozhaoliang.github.io/ecommerce-ai-platform/en/08-sft-data-and-evaluation/)
+
+![dataset evidence](../../portfolio/artwork/08-overview-en.svg)
+
+A session hash assigns groups deterministically. Export verification and prediction scoring are separate commands.
+
+[Offline status screen · pipeline entry](../../screenshots/08-training-status.png)
+<!-- /portfolio -->
+
 ![SFT Data and Offline Evaluation](../../design/assets/hero-08-en.svg)
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../08-model-finetuning/README_CN.md)

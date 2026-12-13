@@ -1,5 +1,15 @@
 # 人机协同式电商内容运营 Agent
 
+<!-- portfolio:project -->
+[查看交互式项目页](https://haozhaoliang.github.io/ecommerce-ai-platform/zh/02-content-operations-agent/)
+
+![双审核与恢复](../../portfolio/artwork/02-overview-zh.svg)
+
+选题和审稿是两个独立关口，文本和图片 Provider 分别配置。
+
+[离线文本 Provider · 选题审核](../../screenshots/02-topic-review.png)
+<!-- /portfolio -->
+
 ![人机协同内容运营](../../design/assets/hero-02-cn.svg)
 
 [English](README.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../02-content-agent/README.md)

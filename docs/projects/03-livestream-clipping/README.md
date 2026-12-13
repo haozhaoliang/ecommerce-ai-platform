@@ -1,5 +1,15 @@
 # AI-Powered Livestream Video Intelligence
 
+<!-- portfolio:project -->
+[Open the interactive project page](https://haozhaoliang.github.io/ecommerce-ai-platform/en/03-livestream-clipping/)
+
+![media timeline](../../portfolio/artwork/03-overview-en.svg)
+
+Persisted task status is authoritative for terminal refresh. Other modules receive an uploaded asset receipt.
+
+[Historical synthetic media · delivery receipt and SKU](../../screenshots/clip-delivery.png)
+<!-- /portfolio -->
+
 ![Livestream Video Intelligence](../../design/assets/hero-03-en.svg)
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../03-live-clipping-agent/README.md)

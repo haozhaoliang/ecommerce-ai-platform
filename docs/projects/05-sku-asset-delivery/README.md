@@ -1,5 +1,15 @@
 # Digital Asset Management and Delivery
 
+<!-- portfolio:project -->
+[Open the interactive project page](https://haozhaoliang.github.io/ecommerce-ai-platform/en/05-sku-asset-delivery/)
+
+![receipt and replay](../../portfolio/artwork/05-overview-en.svg)
+
+Asset approval and knowledge submission are separate actions. File writes and database persistence have a compensation boundary.
+
+[Historical synthetic clip · pending review and checksum](../../screenshots/05-clip-asset-review.png)
+<!-- /portfolio -->
+
 ![Digital Asset Delivery](../../design/assets/hero-05-en.svg)
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../05-ai-asset-center/README_CN.md)

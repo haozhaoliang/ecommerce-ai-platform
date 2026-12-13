@@ -1,5 +1,15 @@
 # AI Sales Training and Assessment
 
+<!-- portfolio:project -->
+[Open the interactive project page](https://haozhaoliang.github.io/ecommerce-ai-platform/en/06-sales-assessment/)
+
+![reviewer and candidate](../../portfolio/artwork/06-overview-en.svg)
+
+Source references are quiz-level. Candidate access is enforced by the detail and start endpoints.
+
+[Offline synthetic quiz · draft pending review](../../screenshots/06-assessment-draft.png)
+<!-- /portfolio -->
+
 ![AI Sales Assessment](../../design/assets/hero-06-en.svg)
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../06-sales-assessment/README_CN.md)

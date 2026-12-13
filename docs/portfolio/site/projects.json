@@ -1,0 +1,548 @@
+[
+  {
+    "slug": "01-grounded-commerce-support",
+    "theme": {
+      "en": "answer loop",
+      "zh": "问答与证据"
+    },
+    "screen": "offline-citation.png",
+    "caption": {
+      "en": "Offline browser · published synthetic citation",
+      "zh": "离线浏览器 · 已发布的合成知识引用"
+    },
+    "figures": [
+      "hybrid-agent",
+      "hybrid-rag",
+      "rrf-rerank",
+      "trusted-evidence"
+    ],
+    "stages": [
+      {
+        "title": {
+          "en": "Bound the session",
+          "zh": "约束会话"
+        },
+        "text": {
+          "en": "Bind the task to its owner and trim inherited context.",
+          "zh": "任务绑定会话所有者，并限制继承的上下文。"
+        }
+      },
+      {
+        "title": {
+          "en": "Select a tool",
+          "zh": "选择工具"
+        },
+        "text": {
+          "en": "Hybrid Auto begins reactively. request_plan can switch to planning.",
+          "zh": "Hybrid Auto 从响应式开始，可通过 request_plan 进入规划。"
+        }
+      },
+      {
+        "title": {
+          "en": "Retrieve evidence",
+          "zh": "获取证据"
+        },
+        "text": {
+          "en": "Resolve the SKU before optional rewriting. Run FAISS, then BM25Plus.",
+          "zh": "显式 SKU 约束先于可选改写。先 FAISS，再 BM25Plus。"
+        }
+      },
+      {
+        "title": {
+          "en": "Validate the answer",
+          "zh": "校验回答"
+        },
+        "text": {
+          "en": "Verify final citations and gate volatile commerce facts.",
+          "zh": "校验最终引用，并检查实时业务事实。"
+        }
+      }
+    ],
+    "decision": {
+      "en": "Published knowledge and live inventory have different freshness rules. Direct price or stock questions use product_facts in Integrated mode.",
+      "zh": "已发布知识和实时库存有不同的时效规则。Integrated 的纯询价和查库存请求使用 product_facts。"
+    },
+    "limits": {
+      "en": "General conversation reference resolution is unverified. The retrieval benchmark uses 120 synthetic queries.",
+      "zh": "通用多轮指代消解尚未验证。检索实验使用 120 条合成查询。"
+    }
+  },
+  {
+    "slug": "02-content-operations-agent",
+    "theme": {
+      "en": "editorial gates",
+      "zh": "双审核与恢复"
+    },
+    "screen": "02-topic-review.png",
+    "caption": {
+      "en": "Offline text provider · topic selection gate",
+      "zh": "离线文本 Provider · 选题审核"
+    },
+    "figures": [
+      "system",
+      "langgraph",
+      "checkpoint-resume",
+      "asset-delivery"
+    ],
+    "stages": [
+      {
+        "title": {
+          "en": "Propose topics",
+          "zh": "生成选题"
+        },
+        "text": {
+          "en": "The LangGraph topic subgraph proposes structured candidates.",
+          "zh": "LangGraph 选题子图生成结构化候选。"
+        }
+      },
+      {
+        "title": {
+          "en": "Pause for selection",
+          "zh": "暂停等待选题"
+        },
+        "text": {
+          "en": "Interrupt and persist the thread in PostgreSQL.",
+          "zh": "通过 Interrupt 暂停，并把线程检查点写入 PostgreSQL。"
+        }
+      },
+      {
+        "title": {
+          "en": "Review the draft",
+          "zh": "人工审稿"
+        },
+        "text": {
+          "en": "Resume from the checkpoint. Rejection feeds a constrained rewrite.",
+          "zh": "从检查点恢复。驳回反馈进入重写环节。"
+        }
+      },
+      {
+        "title": {
+          "en": "Deliver approved assets",
+          "zh": "交付获批素材"
+        },
+        "text": {
+          "en": "Submit using a scoped service identity and record the receipt.",
+          "zh": "使用受限服务身份提交并记录回执。"
+        }
+      }
+    ],
+    "decision": {
+      "en": "The selection and editorial gates are separate. Text and image Provider configurations are separate.",
+      "zh": "选题和审稿是两个独立关口，文本和图片 Provider 分别配置。"
+    },
+    "limits": {
+      "en": "The capture verifies the topic gate with an offline text provider.",
+      "zh": "截图验证离线文本 Provider 下的选题关口。"
+    }
+  },
+  {
+    "slug": "03-livestream-clipping",
+    "theme": {
+      "en": "media timeline",
+      "zh": "视频处理时间轴"
+    },
+    "screen": "clip-delivery.png",
+    "caption": {
+      "en": "Historical synthetic media · delivery receipt and SKU",
+      "zh": "历史合成素材 · 交付回执和 SKU"
+    },
+    "figures": [
+      "media-architecture",
+      "asr-clip-analysis",
+      "export-delivery",
+      "sse-progress"
+    ],
+    "stages": [
+      {
+        "title": {
+          "en": "Prepare audio",
+          "zh": "准备音频"
+        },
+        "text": {
+          "en": "The browser prepares audio and submits task input.",
+          "zh": "浏览器准备音频并提交任务输入。"
+        }
+      },
+      {
+        "title": {
+          "en": "Transcribe",
+          "zh": "语音转录"
+        },
+        "text": {
+          "en": "The backend persists task state and translates segment timing into the media timeline.",
+          "zh": "后端保存任务状态，将分段时间映射到素材时间轴。"
+        }
+      },
+      {
+        "title": {
+          "en": "Plan the clips",
+          "zh": "生成切片计划"
+        },
+        "text": {
+          "en": "The configured LLM returns timing proposals. SSE reports progress.",
+          "zh": "配置的 LLM 返回切片时间建议，SSE 报告进度。"
+        }
+      },
+      {
+        "title": {
+          "en": "Export and deliver",
+          "zh": "导出与交付"
+        },
+        "text": {
+          "en": "FFmpeg.wasm exports MP4 in the browser. Delivery links bytes to a SKU.",
+          "zh": "FFmpeg.wasm 在浏览器导出 MP4，交付时关联 SKU。"
+        }
+      }
+    ],
+    "decision": {
+      "en": "Persisted task status is authoritative for terminal refresh. Other modules receive an uploaded asset receipt.",
+      "zh": "终态刷新以任务 API 的持久化状态为准。其他模块接收素材交付回执。"
+    },
+    "limits": {
+      "en": "The public capture shows receipt and SKU binding. Provider and offline validation have separate evidence.",
+      "zh": "公开截图展示回执和 SKU 关联。真实 Provider 与离线验收分别记录。"
+    }
+  },
+  {
+    "slug": "04-knowledge-governance",
+    "theme": {
+      "en": "knowledge lifecycle",
+      "zh": "知识版本生命周期"
+    },
+    "screen": "04-knowledge-publication.png",
+    "caption": {
+      "en": "Historical synthetic records · review and publication states",
+      "zh": "历史合成资料 · 审核和发布状态"
+    },
+    "figures": [
+      "knowledge-er",
+      "intake-and-review",
+      "publication-state",
+      "consumer-sync",
+      "assessment-consumer"
+    ],
+    "stages": [
+      {
+        "title": {
+          "en": "Receive source",
+          "zh": "接收来源"
+        },
+        "text": {
+          "en": "A pending record links source material to product identifiers.",
+          "zh": "将原始材料和商品标识关联为待审资料。"
+        }
+      },
+      {
+        "title": {
+          "en": "Approve usable text",
+          "zh": "审核可用正文"
+        },
+        "text": {
+          "en": "A reviewer checks the text and decides whether to approve.",
+          "zh": "审核员检查对客可用正文并作出结论。"
+        }
+      },
+      {
+        "title": {
+          "en": "Publish a version",
+          "zh": "发布版本"
+        },
+        "text": {
+          "en": "Publish versioned knowledge. Withdrawal changes what consumers can retrieve.",
+          "zh": "发布版本化知识。撤回影响下游可读取的内容。"
+        }
+      },
+      {
+        "title": {
+          "en": "Serve authorized consumers",
+          "zh": "供授权下游使用"
+        },
+        "text": {
+          "en": "01 reads a trusted snapshot. 06 queries the shared data layer.",
+          "zh": "01 查询可信快照，06 查询共享数据层。"
+        }
+      }
+    ],
+    "decision": {
+      "en": "Asset metadata and approved knowledge body have separate publication paths.",
+      "zh": "素材元数据和获批知识正文有各自的发布流程。"
+    },
+    "limits": {
+      "en": "Review evidence uses synthetic records. An 01 snapshot requires an authorized consumer and version check.",
+      "zh": "审核证据来自合成资料。01 快照消费需要授权并复查版本。"
+    }
+  },
+  {
+    "slug": "05-sku-asset-delivery",
+    "theme": {
+      "en": "receipt and replay",
+      "zh": "交付回执与重放"
+    },
+    "screen": "05-clip-asset-review.png",
+    "caption": {
+      "en": "Historical synthetic clip · pending review and checksum",
+      "zh": "历史合成切片 · 待审核和摘要"
+    },
+    "figures": [
+      "delivery-er",
+      "clip-idempotency",
+      "producer-auth",
+      "asset-review"
+    ],
+    "stages": [
+      {
+        "title": {
+          "en": "Authenticate producer",
+          "zh": "校验发起方"
+        },
+        "text": {
+          "en": "02 and 03 use distinct service identities.",
+          "zh": "02 和 03 使用独立服务身份。"
+        }
+      },
+      {
+        "title": {
+          "en": "Check SKU and digest",
+          "zh": "核对 SKU 与摘要"
+        },
+        "text": {
+          "en": "Hash clip bytes and bind the receipt to its SKU.",
+          "zh": "对切片字节计算摘要，并在回执中关联 SKU。"
+        }
+      },
+      {
+        "title": {
+          "en": "Persist or replay",
+          "zh": "保存或返回现有回执"
+        },
+        "text": {
+          "en": "Check repeat delivery and digest conflict. Compensate failed persistence.",
+          "zh": "检查重复交付和摘要冲突，处理持久化失败补偿。"
+        }
+      },
+      {
+        "title": {
+          "en": "Review the asset",
+          "zh": "审核素材"
+        },
+        "text": {
+          "en": "Approved assets may be explicitly submitted to 04.",
+          "zh": "素材获批后，可以显式提交到 04。"
+        }
+      }
+    ],
+    "decision": {
+      "en": "Asset approval and knowledge submission are separate actions. File writes and database persistence have a compensation boundary.",
+      "zh": "素材获批与送知识审核是两个动作。文件写入与数据库持久化之间有失败补偿边界。"
+    },
+    "limits": {
+      "en": "The public capture demonstrates a pending clip receipt, size and checksum.",
+      "zh": "公开截图展示待审核切片回执、文件大小和摘要。"
+    }
+  },
+  {
+    "slug": "06-sales-assessment",
+    "theme": {
+      "en": "reviewer and candidate",
+      "zh": "审核员与考生双视角"
+    },
+    "screen": "06-assessment-draft.png",
+    "caption": {
+      "en": "Offline synthetic quiz · draft pending review",
+      "zh": "离线合成试卷 · 草稿待复核"
+    },
+    "figures": [
+      "grounded-generation",
+      "preview-and-start",
+      "assessment-lifecycle",
+      "grading-evidence"
+    ],
+    "stages": [
+      {
+        "title": {
+          "en": "Select approved sources",
+          "zh": "选取获批来源"
+        },
+        "text": {
+          "en": "Choose published verified knowledge and persist quiz-level source references.",
+          "zh": "使用已发布且已验证的知识，并保存试卷级来源。"
+        }
+      },
+      {
+        "title": {
+          "en": "Review the draft",
+          "zh": "复核试卷草稿"
+        },
+        "text": {
+          "en": "Reviewers have a protected preview with reference answers.",
+          "zh": "审核员有受保护的预览入口，可查看参考答案。"
+        }
+      },
+      {
+        "title": {
+          "en": "Authorize exam start",
+          "zh": "检查开考权限"
+        },
+        "text": {
+          "en": "Candidate start is checked separately and candidate fields are filtered.",
+          "zh": "开考独立鉴权，考生可见字段经过裁剪。"
+        }
+      },
+      {
+        "title": {
+          "en": "Keep review decisions",
+          "zh": "保留评分复核结论"
+        },
+        "text": {
+          "en": "Optional AI grading and human review use separate fields.",
+          "zh": "可选 AI 评分和人工复核使用独立字段。"
+        }
+      }
+    ],
+    "decision": {
+      "en": "Source references are quiz-level. Candidate access is enforced by the detail and start endpoints.",
+      "zh": "来源记录属于试卷级。详情和开考接口分别约束考生权限。"
+    },
+    "limits": {
+      "en": "The capture verifies the review gate in offline mode. Grading accuracy and consistency have no representative benchmark.",
+      "zh": "截图验证离线模式的复核关口。评分准确率和一致性暂无代表性基准。"
+    }
+  },
+  {
+    "slug": "07-mcp-tool-gateway",
+    "theme": {
+      "en": "transport and services",
+      "zh": "传输与服务拓扑"
+    },
+    "screen": "07-mcp-health.png",
+    "caption": {
+      "en": "Runtime health capture · four MCP services",
+      "zh": "运行健康检查 · 四个 MCP 服务"
+    },
+    "figures": [
+      "service-topology",
+      "http-tool-sequence",
+      "auth-and-quota",
+      "stdio-catalog",
+      "service-data-paths"
+    ],
+    "stages": [
+      {
+        "title": {
+          "en": "Bind project identity",
+          "zh": "绑定项目身份"
+        },
+        "text": {
+          "en": "Authenticate protected HTTP requests and check project quota.",
+          "zh": "受保护 HTTP 请求先校验身份，再检查项目配额。"
+        }
+      },
+      {
+        "title": {
+          "en": "Discover or invoke",
+          "zh": "发现或调用工具"
+        },
+        "text": {
+          "en": "The gateway opens a streamable HTTP operation against a configured service.",
+          "zh": "网关通过 Streamable HTTP 对配置的服务执行操作。"
+        }
+      },
+      {
+        "title": {
+          "en": "Offer four services",
+          "zh": "提供四类服务"
+        },
+        "text": {
+          "en": "LLM Gateway, RAG, Memory and Prompt Hub use distinct data and Provider paths.",
+          "zh": "LLM Gateway、RAG、Memory 与 Prompt Hub 各有数据或 Provider 路径。"
+        }
+      },
+      {
+        "title": {
+          "en": "Use independent stdio",
+          "zh": "单独走 stdio"
+        },
+        "text": {
+          "en": "The read-only catalog adapter is a separate FastMCP process.",
+          "zh": "只读商品目录适配器是独立 FastMCP 进程。"
+        }
+      }
+    ],
+    "decision": {
+      "en": "HTTP and the catalog stdio adapter have separate call paths. The quota tracker counts in-process by project and day.",
+      "zh": "HTTP 与商品目录 stdio 是独立调用路径。配额在进程内按项目和日期计量。"
+    },
+    "limits": {
+      "en": "The capture shows health. Tool discovery and memory have separate offline verification.",
+      "zh": "截图展示健康状态。工具发现和记忆读取有独立的离线验证。"
+    }
+  },
+  {
+    "slug": "08-sft-data-and-evaluation",
+    "theme": {
+      "en": "dataset evidence",
+      "zh": "数据工程与评估"
+    },
+    "screen": "08-training-status.png",
+    "caption": {
+      "en": "Offline status screen · pipeline entry",
+      "zh": "离线状态页 · 数据工程入口"
+    },
+    "figures": [
+      "dataset-architecture",
+      "grouped-split",
+      "manifest-verification",
+      "prediction-metrics"
+    ],
+    "stages": [
+      {
+        "title": {
+          "en": "Select reviewed records",
+          "zh": "选取已审核数据"
+        },
+        "text": {
+          "en": "Read only the authorized scope with an explicit session prefix.",
+          "zh": "通过已授权连接读取显式指定前缀的已审核会话。"
+        }
+      },
+      {
+        "title": {
+          "en": "Sanitize and group",
+          "zh": "脱敏与分组"
+        },
+        "text": {
+          "en": "Apply rule-based redaction and normalized hash deduplication. Split by session.",
+          "zh": "规则脱敏、按规范化哈希去重，同一会话归入同组。"
+        }
+      },
+      {
+        "title": {
+          "en": "Verify the export",
+          "zh": "校验导出数据"
+        },
+        "text": {
+          "en": "Write JSONL and a SHA-256 manifest. Check integrity and cross-split overlap.",
+          "zh": "输出 JSONL 和 SHA-256 清单，检查完整性及跨组重叠。"
+        }
+      },
+      {
+        "title": {
+          "en": "Score existing predictions",
+          "zh": "评估已有预测"
+        },
+        "text": {
+          "en": "Run a separate CLI for exact match and character F1.",
+          "zh": "用独立 CLI 计算 EM 和字符 F1。"
+        }
+      }
+    ],
+    "decision": {
+      "en": "A session hash assigns groups deterministically. Export verification and prediction scoring are separate commands.",
+      "zh": "会话哈希决定固定分组。导出校验与预测评分各自是独立命令。"
+    },
+    "limits": {
+      "en": "The fixture checks exact overlaps and manifest integrity. The public capture is an offline status screen. GPU training has not been carried out.",
+      "zh": "夹具检查精确重复及清单完整性。公开截图为离线状态页。未执行 GPU 训练。"
+    }
+  }
+]
