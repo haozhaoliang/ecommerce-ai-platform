@@ -1,0 +1,74 @@
+name: Offline verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CS_ALLOW_PAID_API: "0"
+  CS_ALLOW_LANGSMITH_UPLOAD: "0"
+  OMP_NUM_THREADS: "1"
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.11 --project 01-ai-customer-service/customer-service
+      - name: Agent, retrieval and dataset regression
+        env:
+          PYTHONPATH: 01-ai-customer-service/customer-service
+        run: |
+          01-ai-customer-service/customer-service/.venv/bin/python -m pytest -q tests/test_rag_explicit_scope.py tests/test_close_data_portal.py 01-ai-customer-service/customer-service/tests/enterprise
+          01-ai-customer-service/customer-service/.venv/bin/python scripts/evaluation/retrieval_benchmark.py --output "/tmp/retrieval-offline.json"
+      - run: uv sync --locked --extra demo --extra dev --python 3.11 --project 03-live-clipping-agent/backend
+      - name: Clipping task, ASR adapter and export contracts
+        working-directory: 03-live-clipping-agent/backend
+        run: .venv/bin/python -m pytest -q tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-retrieval-benchmark
+          path: /tmp/retrieval-offline.json
+      - name: Check documentation and source boundaries
+        run: python3 scripts/check_public_docs.py
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [02-content-agent, 03-live-clipping-agent, 04-data-platform, 05-ai-asset-center, 06-sales-assessment]
+    defaults:
+      run:
+        working-directory: ${{ matrix.module }}/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit
+      - run: npm run build
+
+  core-compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the fresh database and documented core profile
+        shell: bash
+        run: |
+          export AI_SALE_JWT_SECRET_KEY="$(openssl rand -hex 32)"
+          docker compose --profile core config --quiet
+          trap 'docker compose --profile core down --volumes' EXIT
+          docker compose --profile core up --build --wait
+          curl --fail --silent --show-error http://127.0.0.1:8004/health
+          result="$(docker compose --profile core exec -T db psql -U ecommerce -d ecommerce_ai -Atc "SELECT (EXISTS (SELECT 1 FROM pg_extension WHERE extname='vector') AND to_regclass('public.knowledge_documents') IS NOT NULL AND to_regclass('public.quizzes') IS NOT NULL)::int")"
+          test "$result" = 1

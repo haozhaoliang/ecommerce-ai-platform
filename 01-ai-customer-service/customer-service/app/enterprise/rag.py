@@ -134,7 +134,13 @@ class RAG:
             if index.ntotal!=len(chunks) or index.d!=1024 or len(chunks)!=m['count']: raise ValueError()
             return m,chunks,docs,index
         except (OSError,ValueError,KeyError,RuntimeError): raise DomainError('index_integrity_failure',503) from None
-    def search(self,query,role,limit=5,enhancement='none',enhance=None,document_id=None,product_id=None):
+    def search(self,query,role,limit=5,enhancement='none',enhance=None,document_id=None,product_id=None,
+               *,sku_code=None,retrieval='hybrid',use_reranker=True):
+        """在原问限定的知识范围内检索，显式 SKU 没有证据时返回空结果。
+
+        retrieval/use_reranker 供离线对照脚本使用，线上 HTTP 与工具入口始终使用默认混合检索。
+        """
+        if retrieval not in {'hybrid','dense','sparse'}: raise ValueError('unknown retrieval mode')
         if enhancement not in {'none','rewrite','multi_query','hyde'}: raise DomainError('invalid_enhancement',422)
         m,chunks,docs,index=self._load(); valid={d['id']:d for d in docs if d.get('status')=='published' and d.get('verified') is True}
         ids=[i for i,c in enumerate(chunks) if c['document_id'] in valid and c['version']==valid[c['document_id']]['version'] and (c['audience']=='public' or role=='employee') and (document_id is None or c['document_id']==document_id) and (product_id is None or c.get('product_id')==product_id)]
@@ -143,32 +149,45 @@ class RAG:
         sku_matches=[
             i for i in ids if any(sku.casefold() in query_codes for sku in chunks[i].get('skus',[]))
         ]
-        if sku_matches:
+        if sku_code is not None:
+            requested=sku_code.strip().casefold()
+            ids=[i for i in (sku_matches or ids) if requested in {sku.casefold() for sku in chunks[i].get('skus',[])}]
+        elif sku_matches:
             ids=sku_matches
         queries=[query]
-        if enhancement!='none':
+        if ids and enhancement!='none':
             if enhance is None: raise DomainError('enhancement_provider_required',503)
             added=enhance(enhancement,query)
             if not isinstance(added,list) or not 1<=len(added)<=3 or any(not isinstance(x,str) or not x or len(x)>1000 for x in added): raise DomainError('enhancement_invalid',503)
             queries+=added
         local_ranking=isinstance(self.embedding,HashEmbedding)
-        trace={'snapshot':m['id'],'dense':True,'sparse':True,'fusion':'rrf','rerank':'test-overlap' if local_ranking else 'qwen3.7-text-rerank','enhancement':enhancement,'query_count':len(queries),'eligible_chunks':len(ids),'parent_child':True,'product_id':product_id,'sku_scoped':bool(sku_matches)}
+        trace={'snapshot':m['id'],'dense':retrieval!='sparse','sparse':retrieval!='dense','fusion':'rrf' if retrieval=='hybrid' else retrieval,'rerank':('test-overlap' if local_ranking else 'qwen3.7-text-rerank') if use_reranker else 'disabled','enhancement':enhancement,'query_count':len(queries),'eligible_chunks':len(ids),'parent_child':True,'product_id':product_id,'sku_scoped':sku_code is not None or bool(sku_matches)}
         if not ids: return {'items':[],'trace':trace}
-        selected=[chunks[i] for i in ids]; dense=faiss.IndexFlatIP(1024); dense.add(np.array([index.reconstruct(i) for i in ids]))
-        bm25=BM25Plus([tokenize(c['text']) or ['empty'] for c in selected]); scores={}
+        selected=[chunks[i] for i in ids]
+        dense=None
+        if retrieval!='sparse':
+            dense=faiss.IndexFlatIP(1024)
+            dense.add(np.array([index.reconstruct(i) for i in ids]))
+        bm25=BM25Plus([tokenize(c['text']) or ['empty'] for c in selected]) if retrieval!='dense' else None
+        scores={}
         for q in queries:
-            _,dense_ids=dense.search(self.embedding.embed([q]),min(20,len(ids))); sparse_ids=np.argsort(-bm25.get_scores(tokenize(q)))[:20]
-            for ranking in [dense_ids[0],sparse_ids]:
+            rankings=[]
+            if dense is not None:
+                _,dense_ids=dense.search(self.embedding.embed([q]),min(20,len(ids)))
+                rankings.append(dense_ids[0])
+            if bm25 is not None:
+                rankings.append(np.argsort(-bm25.get_scores(tokenize(q)))[:20])
+            for ranking in rankings:
                 for rank,i in enumerate(ranking): scores[int(i)]=scores.get(int(i),0)+1/(61+rank)
         candidates=sorted(scores,key=lambda i:-scores[i])[:15]
         candidate_texts=[selected[i]['text'] for i in candidates]
-        ranked=self.reranker.rank(query,candidate_texts)
-        if local_ranking and len(queries)>1 and not any(score>0 for _,score in ranked):
+        ranked=self.reranker.rank(query,candidate_texts) if use_reranker else list(enumerate(scores[i] for i in candidates))
+        if use_reranker and local_ranking and len(queries)>1 and not any(score>0 for _,score in ranked):
             # 原问只有「怎么喝」等简写时，使用已有改写识别词项，沿用同一候选范围。
             ranked=self.reranker.rank(' '.join(queries[1:]),candidate_texts)
         # 本地词项重合分数可比较：无明确范围时剔除远弱于最佳命中的片段。
         # 远程相关性分数不套用同一比例，沿用远程排序，仅排除非正分。
-        floor=max((score for _,score in ranked),default=0)*.25 if local_ranking and not (product_id or document_id or sku_matches) else 0
+        floor=max((score for _,score in ranked),default=0)*.25 if use_reranker and local_ranking and not (product_id or document_id or sku_code is not None or sku_matches) else 0
         result=[]; seen=set()
         for offset,score in ranked:
             if score<=0 or score<floor: continue

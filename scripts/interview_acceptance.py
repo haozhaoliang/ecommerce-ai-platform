@@ -118,7 +118,7 @@ def isolated_postgres(run):
 
     bin_dir = postgres_bin()
     user, password = 'interview_local', secrets.token_urlsafe(28)
-    datadir = run / 'postgres'
+    datadir = run.resolve() / 'postgres'
     password_file = run / 'bootstrap-password'
     password_file.touch(mode=0o600)
     try:

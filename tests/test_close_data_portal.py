@@ -54,3 +54,31 @@ def test_evaluation_reports_actual_samples():
     result = evaluator.evaluate([{'reference': '保修一年', 'prediction': '保修一年'},
                                  {'reference': '零库存', 'prediction': '有货'}])
     assert result['samples'] == 2 and result['exact_match'] == 0.5
+
+
+def test_dataset_verifier_fails_on_tampered_bytes_and_split_leakage(tmp_path):
+    import json
+    import pytest
+
+    prepare=module('08-model-finetuning/prepare_sft.py')
+    verifier=module('08-model-finetuning/verify_dataset.py')
+    rows=[{
+        'id': index,'status':'approved','labeled_by':'reviewer','labeled_at':'test',
+        'session_id':f'generated-{index}',
+        'conversation_json':[{'role':'user','content':f'问{index}'},{'role':'assistant','content':f'答{index}'}],
+    } for index in range(50)]
+    dataset=tmp_path/'dataset'
+    manifest=prepare.build(rows,dataset)
+    assert verifier.verify(dataset)['verified'] is True
+    train=dataset/'train.jsonl'
+    original=train.read_bytes()
+    train.write_bytes(original+b'\n')
+    with pytest.raises(ValueError):
+        verifier.verify(dataset)
+    train.write_bytes(original)
+    first=manifest['sources'][0]
+    other=next(s for s in manifest['sources'] if s['split']!=first['split'])
+    other['source_group_sha256']=first['source_group_sha256']
+    (dataset/'manifest.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError,match='会话跨数据集泄漏'):
+        verifier.verify(dataset)

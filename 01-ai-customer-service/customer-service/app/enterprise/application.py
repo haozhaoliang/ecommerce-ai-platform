@@ -35,7 +35,7 @@ class Application:
             return manifest.get('embedding')!=rag.embedding.model
         except (OSError,ValueError):
             return False
-    def knowledge(self,principal,query,enhancement='none',document_id=None,enhance=None,product_id=None):
+    def knowledge(self,principal,query,enhancement='none',document_id=None,enhance=None,product_id=None,sku_code=None):
         from .external_budget import budget
         from ..budget import request_budget
         with self._rag_lock,budget(),request_budget(self.settings.timeout):
@@ -45,7 +45,7 @@ class Application:
                 if data.get('complete') is not True or not isinstance(data.get('documents'),list): raise DomainError('shared_sync_contract_invalid',503)
                 if not (rag.root/'CURRENT').exists() or self._embedding_changed(rag) or encode(rag._load()[2])!=encode(data['documents']): rag.build(data['documents'])
             elif not (rag.root/'CURRENT').exists() or self._embedding_changed(rag): rag.build(DEFAULT_DOCS)
-            return rag.search(query,'employee' if 'knowledge.internal' in principal.permissions else 'customer',enhancement=enhancement,document_id=document_id,enhance=enhance,product_id=product_id)
+            return rag.search(query,'employee' if 'knowledge.internal' in principal.permissions else 'customer',enhancement=enhancement,document_id=document_id,enhance=enhance,product_id=product_id,sku_code=sku_code)
     def new_task(self,principal,session,message,mode='hybrid_auto',replay_chain=None,deadline_seconds=None):
         principal.require('chat'); self.store.get(session,principal.id,'session')
         if mode not in {'hybrid_auto','reactive','deliberative'}: raise DomainError('invalid_mode',422)

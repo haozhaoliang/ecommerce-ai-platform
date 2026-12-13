@@ -25,6 +25,7 @@ class SaveList(Quote):
     identifier:str|None=None
     version:int|None=None
 class Knowledge(Query):
+    sku_code:str|None=Field(default=None,min_length=1,max_length=100,description='用户明确给出的准确SKU。无法确认时留空，不猜测；指定后只允许引用该SKU的知识。')
     enhancement:Literal['none','rewrite','multi_query','hyde']='none'
     document_id:str|None=None
     product_id:str|None=Field(default=None,description='已由商品工具确认的 product_id。已确认目标商品时填入，限制知识检索范围。')

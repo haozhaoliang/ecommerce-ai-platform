@@ -7,10 +7,10 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ecommerce}
       POSTGRES_DB: ${POSTGRES_DB:-ecommerce_ai}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     volumes:
       - ecommerce_postgres:/var/lib/postgresql/data
-      - ./infrastructure/postgres/migrations:/docker-entrypoint-initdb.d:ro
+      - ./infrastructure/postgres/bootstrap:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -22,17 +22,29 @@ services:
     build:
       context: ./shared/ai-sale-suite/backend
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce}@db:5432/${POSTGRES_DB:-ecommerce_ai}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-ecommerce}:${POSTGRES_PASSWORD:-ecommerce}@db:5432/${POSTGRES_DB:-ecommerce_ai}
       API_HOST: 0.0.0.0
       API_PORT: 8000
       APP_ENV: development
       AI_SALE_DEBUG: "false"
+      COMMERCE_EMBEDDING_PROVIDER: local
+      MATERIAL_STORAGE_PROVIDER: local
+      MATERIAL_LOCAL_ROOT: /var/lib/commerce-media
+      QUIZ_OFFLINE_MODE: "true"
       AI_SALE_JWT_SECRET_KEY: ${AI_SALE_JWT_SECRET_KEY:?set AI_SALE_JWT_SECRET_KEY in .env}
     ports:
-      - "8004:8000"
+      - "127.0.0.1:8004:8000"
+    volumes:
+      - ecommerce_media:/var/lib/commerce-media
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
   ecommerce_postgres:
+  ecommerce_media:
