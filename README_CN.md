@@ -23,50 +23,16 @@
 
 ## 八个独立展示项目
 
-<table>
-<tbody>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="docs/projects/01-grounded-commerce-support/README_CN.md"><img src="docs/design/assets/card-01.svg" alt="01 可信商品客服 Agent / Grounded Commerce Support" width="560"></a><br>
-      <a href="docs/projects/01-grounded-commerce-support/README_CN.md">中文</a> · <a href="docs/projects/01-grounded-commerce-support/README.md">English</a>
-    </td>
-    <td width="50%" valign="top">
-      <a href="docs/projects/02-content-operations-agent/README_CN.md"><img src="docs/design/assets/card-02.svg" alt="02 人机协同内容运营 / Content Operations Agent" width="560"></a><br>
-      <a href="docs/projects/02-content-operations-agent/README_CN.md">中文</a> · <a href="docs/projects/02-content-operations-agent/README.md">English</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="docs/projects/03-livestream-clipping/README_CN.md"><img src="docs/design/assets/card-03.svg" alt="03 直播视频分析与切片 / Livestream Video Intelligence" width="560"></a><br>
-      <a href="docs/projects/03-livestream-clipping/README_CN.md">中文</a> · <a href="docs/projects/03-livestream-clipping/README.md">English</a>
-    </td>
-    <td width="50%" valign="top">
-      <a href="docs/projects/04-knowledge-governance/README_CN.md"><img src="docs/design/assets/card-04.svg" alt="04 商品知识治理 / Product Knowledge Governance" width="560"></a><br>
-      <a href="docs/projects/04-knowledge-governance/README_CN.md">中文</a> · <a href="docs/projects/04-knowledge-governance/README.md">English</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="docs/projects/05-sku-asset-delivery/README_CN.md"><img src="docs/design/assets/card-05.svg" alt="05 数字素材管理与交付 / Digital Asset Delivery" width="560"></a><br>
-      <a href="docs/projects/05-sku-asset-delivery/README_CN.md">中文</a> · <a href="docs/projects/05-sku-asset-delivery/README.md">English</a>
-    </td>
-    <td width="50%" valign="top">
-      <a href="docs/projects/06-sales-assessment/README_CN.md"><img src="docs/design/assets/card-06.svg" alt="06 AI 销售培训与考核 / AI Sales Assessment" width="560"></a><br>
-      <a href="docs/projects/06-sales-assessment/README_CN.md">中文</a> · <a href="docs/projects/06-sales-assessment/README.md">English</a>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <a href="docs/projects/07-mcp-tool-gateway/README_CN.md"><img src="docs/design/assets/card-07.svg" alt="07 MCP 工具与模型网关 / MCP Tool and Model Gateway" width="560"></a><br>
-      <a href="docs/projects/07-mcp-tool-gateway/README_CN.md">中文</a> · <a href="docs/projects/07-mcp-tool-gateway/README.md">English</a>
-    </td>
-    <td width="50%" valign="top">
-      <a href="docs/projects/08-sft-data-and-evaluation/README_CN.md"><img src="docs/design/assets/card-08.svg" alt="08 SFT 数据与离线评估 / SFT Data and Offline Evaluation" width="560"></a><br>
-      <a href="docs/projects/08-sft-data-and-evaluation/README_CN.md">中文</a> · <a href="docs/projects/08-sft-data-and-evaluation/README.md">English</a>
-    </td>
-  </tr>
-</tbody>
-</table>
+<p>
+<a href="docs/projects/01-grounded-commerce-support/README_CN.md"><img src="docs/design/assets/card-01.svg" alt="01 可信商品客服 Agent / Grounded Commerce Support" width="400"></a>
+<a href="docs/projects/02-content-operations-agent/README_CN.md"><img src="docs/design/assets/card-02.svg" alt="02 人机协同内容运营 / Content Operations Agent" width="400"></a>
+<a href="docs/projects/03-livestream-clipping/README_CN.md"><img src="docs/design/assets/card-03.svg" alt="03 直播视频分析与切片 / Livestream Video Intelligence" width="400"></a>
+<a href="docs/projects/04-knowledge-governance/README_CN.md"><img src="docs/design/assets/card-04.svg" alt="04 商品知识治理 / Product Knowledge Governance" width="400"></a>
+<a href="docs/projects/05-sku-asset-delivery/README_CN.md"><img src="docs/design/assets/card-05.svg" alt="05 数字素材管理与交付 / Digital Asset Delivery" width="400"></a>
+<a href="docs/projects/06-sales-assessment/README_CN.md"><img src="docs/design/assets/card-06.svg" alt="06 AI 销售培训与考核 / AI Sales Assessment" width="400"></a>
+<a href="docs/projects/07-mcp-tool-gateway/README_CN.md"><img src="docs/design/assets/card-07.svg" alt="07 MCP 工具与模型网关 / MCP Tool and Model Gateway" width="400"></a>
+<a href="docs/projects/08-sft-data-and-evaluation/README_CN.md"><img src="docs/design/assets/card-08.svg" alt="08 SFT 数据与离线评估 / SFT Data and Offline Evaluation" width="400"></a>
+</p>
 
 <details>
 <summary>Text index and stack / 文本索引与技术栈</summary>

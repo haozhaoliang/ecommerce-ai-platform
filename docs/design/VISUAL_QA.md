@@ -6,6 +6,8 @@ Source relationships and interpretation remain documented in the [v0.2.1 figure 
 
 ![Platform homepage after the visual update](evidence/platform-desktop.png)
 
+[Desktop project cards](evidence/project-cards-desktop.png) · [Single-column phone project cards](evidence/project-cards-mobile.png)
+
 ![Mobile dark-theme project preview](evidence/mcp-mobile-dark.png)
 
 The mobile inline diagrams preserve complete topology. Dense figures provide a direct full-size SVG and accessible text alternatives. No runtime screenshots were changed.

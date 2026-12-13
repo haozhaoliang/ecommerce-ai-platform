@@ -7,7 +7,7 @@ The GitHub project uses a light technical-paper surface, a navy product banner a
 | Element | Visual rule |
 | --- | --- |
 | Product banner | A single brand mark, a product name and the operational focus. Project banners use the same structure with a project-specific line glyph. |
-| Project card | Project number, both names, business value and three or four existing technical terms. The surrounding Markdown links provide text navigation on small screens. |
+| Project card | Project number, both names, business value and three or four existing technical terms. Cards wrap individually at narrow widths. The bilingual text index provides linked names and technology stacks. |
 | Diagram masthead | Project number and diagram family form the eyebrow. The English technical title and Chinese subtitle sit above the drawing. |
 | Canvas | The technical figure preserves its drawn coordinate system. The outer paper surface uses a 42 px minimum horizontal margin allocation and a separate caption/footer. |
 | Type | Arial with installed Chinese system fallbacks. Diagram nodes use Mermaid’s native SVG text. SVG heading 26–29 px, subtitles 17 px, legend 15 px. |
