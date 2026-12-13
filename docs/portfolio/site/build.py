@@ -8,6 +8,7 @@ import re
 import shutil
 from urllib.parse import unquote, urlsplit
 
+from support import FIGURES as SUPPORT_FIGURES, STACK as SUPPORT_STACK
 from artwork import ART, COLORS, ROOT, write_art
 
 HERE = Path(__file__).resolve().parent
@@ -124,6 +125,30 @@ def benchmark(lang):
             +link(gh("docs/evaluation/RETRIEVAL.md"),tr(lang,"Method and limitations","实验方法与边界"))+'</section>')
 
 
+def support_figure(name, lang, prefix):
+    zh, en, _, _, source, _ = SUPPORT_FIGURES[name]
+    slug = "01-grounded-commerce-support"
+    file = f"docs/projects/{slug}/diagrams/{source}.mmd"
+    return figure(f"{prefix}assets/artwork/01-{name}-{lang}.svg",tr(lang,en,zh),lang,
+                  link(gh(file),tr(lang,"Mermaid source","Mermaid 源图")),
+                  mobile=f"{prefix}assets/artwork/01-{name}-mobile-{lang}.svg")
+
+
+def support_stack(lang, markdown_prefix=None):
+    rows=[]
+    label=tr(lang,"What each technology does","技术栈各负责什么")
+    if markdown_prefix is not None:
+        rows=[f"#### {label}", "", f"| {tr(lang,'Technology','技术')} | {tr(lang,'Role in project 01','在 01 中的职责')} |",
+              "| --- | --- |"]
+        for name, zh, en, source in SUPPORT_STACK:
+            rows.append(f"| [{name}]({markdown_prefix}{source}) | {tr(lang,en,zh)} |")
+        return "\n".join(rows)
+    for name, zh, en, source in SUPPORT_STACK:
+        rows.append(f"<article class=\"step\"><h3>{escape(name)}</h3><p>{escape(tr(lang,en,zh))}</p>"
+                    f'{link(gh(source),tr(lang,"Source and implementation","源码与实现"))}</article>')
+    return f'<h3>{label}</h3><div class="grid projects">{"".join(rows)}</div>'
+
+
 def home(lang):
     prefix = "../"
     local_readme = tr(lang,"README.md","README_CN.md")
@@ -160,10 +185,10 @@ def home(lang):
         body += (f'<article class="technical" id="project-{number}"><p class="eyebrow">PROJECT {number}</p>'
                  f'<h3>{escape(title(project,lang))}</h3><p>{escape(project["decision"][lang])}</p>')
         if number == "01":
-            body += figure(f'{prefix}assets/artwork/01-agent-{lang}.svg',tr(lang,"Hybrid Agent runtime","Hybrid Agent 实际编排"),lang,
-                           link(gh("docs/projects/01-grounded-commerce-support/diagrams/hybrid-agent.mmd"),"Mermaid"))
-            body += figure(f'{prefix}assets/artwork/01-rag-{lang}.svg',tr(lang,"Hybrid RAG runtime sequence","Hybrid RAG 实际运行顺序"),lang,
-                           link(gh("docs/projects/01-grounded-commerce-support/diagrams/hybrid-rag.mmd"),"Mermaid"))
+            body += support_figure("overview",lang,prefix)
+            body += support_stack(lang)
+            body += "".join(support_figure(name,lang,prefix) for name in ("agent","rag","facts"))
+            body += f'<p>{link(project["slug"]+"/#runtime",tr(lang,"See the real cited answer","查看实际引用回答"))}</p>'
         else:
             body += figure(f'{prefix}assets/artwork/{number}-overview-{lang}.svg',project["theme"][lang],lang,
                            link(project["slug"]+"/#diagrams",tr(lang,"Architecture and detailed execution","详细架构与执行图")))
@@ -195,7 +220,11 @@ def project_page(project, lang):
     body = hero(f"PROJECT {number}  /  {project['theme'][lang]}",title(project,lang),
                 BRANDS[number][tr(lang,"description","description_cn")],bar,BRANDS[number]["stack"])
     body += f'<section><h2>{tr(lang,"Project overview","项目全景")}</h2>'
-    body += figure(f'{prefix}assets/artwork/{number}-overview-{lang}.svg',project["theme"][lang],lang)
+    if number == "01":
+        body += support_figure("overview",lang,prefix)
+        body += support_stack(lang)
+    else:
+        body += figure(f'{prefix}assets/artwork/{number}-overview-{lang}.svg',project["theme"][lang],lang)
     body += f'<p>{escape(project["decision"][lang])}</p></section>'
     body += f'<section id="workflow"><h2>{tr(lang,"Follow the workflow","沿步骤看业务如何执行")}</h2><div class="grid stages">'
     capture_stage = {"01":4, "02":2, "03":4, "04":3, "05":4, "06":2}.get(number)
@@ -208,15 +237,13 @@ def project_page(project, lang):
         body += '</article>'
     body += "</div></section>"
     body += f'<section id="diagrams"><h2>{tr(lang,"Architecture, execution and mechanisms","架构、执行流程与关键机制")}</h2>'
-    for name in project["figures"]:
-        if number == "01" and name == "hybrid-agent":
-            body += figure(f'{prefix}assets/artwork/01-agent-{lang}.svg',tr(lang,"Hybrid Agent runtime","Hybrid Agent 实际编排"),lang)
-        if number == "01" and name == "hybrid-rag":
-            body += figure(f'{prefix}assets/artwork/01-rag-{lang}.svg',tr(lang,"Hybrid RAG runtime sequence","Hybrid RAG 实际运行顺序"),lang,
-                           link(gh(f"{page_path}/diagrams/hybrid-rag.mmd"),"Mermaid"))
-        body += technique_figure(project,name,lang,prefix)
-    additional = [Path(name).stem for name in FIGURE_META
-                  if f"/{slug}/" in name and Path(name).stem not in project["figures"]]
+    if number == "01":
+        body += "".join(support_figure(name,lang,prefix) for name in ("agent","rag","facts"))
+        additional = [Path(name).stem for name in FIGURE_META if f"/{slug}/" in name]
+    else:
+        body += "".join(technique_figure(project,name,lang,prefix) for name in project["figures"])
+        additional = [Path(name).stem for name in FIGURE_META
+                      if f"/{slug}/" in name and Path(name).stem not in project["figures"]]
     if additional:
         body += f'<details><summary>{tr(lang,"More reviewed diagrams","展开其余已核对技术图")}</summary>'
         body += "".join(technique_figure(project,name,lang,prefix) for name in additional)
@@ -353,8 +380,11 @@ def sync_root(lang):
         number=slug[:2]
         staged.extend((f'### {number} {title(project,lang)}',project["decision"][lang]))
         if number=="01":
-            staged.append(f'![Hybrid Agent · model to execute loop](docs/portfolio/artwork/01-agent-{lang}.svg)')
-            staged.append(f'![Hybrid RAG](docs/portfolio/artwork/01-rag-{lang}.svg)')
+            staged.append(f'![{tr(lang,"Support architecture","可信客服全景")}](docs/portfolio/artwork/01-overview-{lang}.svg)')
+            staged.append(support_stack(lang,""))
+            for kind in ("agent","rag","facts"):
+                zh,en,*_=SUPPORT_FIGURES[kind]
+                staged.append(f'![{tr(lang,en,zh)}](docs/portfolio/artwork/01-{kind}-{lang}.svg)')
         else:
             staged.append(f'![{project["theme"][lang]}](docs/portfolio/artwork/{number}-overview-{lang}.svg)')
         staged.append(f'[{tr(lang,"Source-traced figures","源码与完整图册")}](docs/projects/{slug}/ARCHITECTURE.md)')
@@ -381,7 +411,10 @@ def sync_projects(lang):
             f'{project["decision"][lang]}\n\n'
             f'[{project["caption"][lang]}](../../screenshots/{project["screen"]})')
         if number=="01":
-            block+=f'\n\n![Hybrid RAG](../../portfolio/artwork/01-rag-{lang}.svg)'
+            block+="\n\n"+support_stack(lang,"../../../")
+            for kind in ("agent","rag","facts"):
+                zh,en,*_=SUPPORT_FIGURES[kind]
+                block+=f'\n\n![{tr(lang,en,zh)}](../../portfolio/artwork/01-{kind}-{lang}.svg)'
         write_text(file,header+f"\n\n<!-- portfolio:project -->\n{block}\n<!-- /portfolio -->\n\n"+rest)
 
 

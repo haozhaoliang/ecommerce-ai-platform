@@ -39,9 +39,25 @@
 
 已发布知识和实时库存有不同的时效规则。Integrated 的纯询价和查库存请求使用 product_facts。
 
-![Hybrid Agent · model to execute loop](docs/portfolio/artwork/01-agent-zh.svg)
+![可信客服全景](docs/portfolio/artwork/01-overview-zh.svg)
 
-![Hybrid RAG](docs/portfolio/artwork/01-rag-zh.svg)
+#### 技术栈各负责什么
+
+| 技术 | 在 01 中的职责 |
+| --- | --- |
+| [FastAPI / SQLite](01-ai-customer-service/customer-service/app/enterprise/application.py) | 会话、任务和本地检查点；Integrated 的商品事实来自共享业务 API。 |
+| [LangGraph / Function Calling](01-ai-customer-service/customer-service/app/enterprise/agent.py) | model 选择工具，execute 校验身份、约束和预算；结果回到同一 Agent。 |
+| [SKU / Query Rewrite](01-ai-customer-service/customer-service/app/enterprise/rag.py) | 先取显式 SKU 范围交集，再按配置改写；始终保留原问，范围为空则跳过改写。 |
+| [FAISS / BM25Plus](01-ai-customer-service/customer-service/app/enterprise/rag.py) | 对每个查询先用向量相似度召回语义候选，再用 BM25Plus 查关键词命中。 |
+| [RRF / Rerank](docs/projects/01-grounded-commerce-support/diagrams/rrf-rerank.mmd) | RRF 按候选名次融合；重排按配置选择打分方式并去重，再复核知识版本。 |
+| [Context Budget / Citation Validation](01-ai-customer-service/customer-service/app/enterprise/agent.py) | 在 Token 预算内拼装证据；Finish 只接受已选且授权、有效的引用。 |
+| [product_facts / observed_at](docs/projects/01-grounded-commerce-support/diagrams/trusted-evidence.mmd) | 查询有效售价和分地点库存。库存过期时保留有效售价，明确库存无法确认。 |
+
+![Hybrid Agent · 工具执行循环](docs/portfolio/artwork/01-agent-zh.svg)
+
+![Hybrid RAG · 混合检索与引用](docs/portfolio/artwork/01-rag-zh.svg)
+
+![实时售价与库存 · product_facts](docs/portfolio/artwork/01-facts-zh.svg)
 
 [源码与完整图册](docs/projects/01-grounded-commerce-support/ARCHITECTURE.md)
 

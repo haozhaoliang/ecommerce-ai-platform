@@ -39,9 +39,25 @@ Eight applications turn e-commerce content and replay clips into reviewed, SKU-l
 
 Published knowledge and live inventory have different freshness rules. Direct price or stock questions use product_facts in Integrated mode.
 
-![Hybrid Agent · model to execute loop](docs/portfolio/artwork/01-agent-en.svg)
+![Support architecture](docs/portfolio/artwork/01-overview-en.svg)
 
-![Hybrid RAG](docs/portfolio/artwork/01-rag-en.svg)
+#### What each technology does
+
+| Technology | Role in project 01 |
+| --- | --- |
+| [FastAPI / SQLite](01-ai-customer-service/customer-service/app/enterprise/application.py) | Serve sessions and tasks and persist local checkpoints. Integrated reads commerce facts from the shared API. |
+| [LangGraph / Function Calling](01-ai-customer-service/customer-service/app/enterprise/agent.py) | model selects an allowed tool and execute checks ownership, constraints and budgets before returning its result. |
+| [SKU / Query Rewrite](01-ai-customer-service/customer-service/app/enterprise/rag.py) | Intersect the explicit SKU scope before optional rewrite. Keep the original query and skip rewriting on empty scope. |
+| [FAISS / BM25Plus](01-ai-customer-service/customer-service/app/enterprise/rag.py) | For each query, retrieve dense semantic candidates with FAISS and then lexical candidates with BM25Plus. |
+| [RRF / Rerank](docs/projects/01-grounded-commerce-support/diagrams/rrf-rerank.mmd) | Fuse ranked candidates with RRF, use configured scoring and deduplicate, then recheck the knowledge version. |
+| [Context Budget / Citation Validation](01-ai-customer-service/customer-service/app/enterprise/agent.py) | Assemble evidence within the token budget and validate the selected, authorized citations before finishing. |
+| [product_facts / observed_at](docs/projects/01-grounded-commerce-support/diagrams/trusted-evidence.mmd) | Read current price and location availability. If inventory observations are stale, keep valid price and report the stock gap. |
+
+![Hybrid Agent · tool execution loop](docs/portfolio/artwork/01-agent-en.svg)
+
+![Hybrid RAG · retrieval and citations](docs/portfolio/artwork/01-rag-en.svg)
+
+![Live price and stock · product_facts](docs/portfolio/artwork/01-facts-en.svg)
 
 [Source-traced figures](docs/projects/01-grounded-commerce-support/ARCHITECTURE.md)
 

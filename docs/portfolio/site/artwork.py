@@ -138,71 +138,20 @@ def platform_map(lang):
     return svg(920,676,title,body)
 
 
-def rag_map(lang):
-    cn = lang == "zh"
-    title = "Hybrid RAG · 在线检索与引用" if cn else "Hybrid RAG · online retrieval and citations"
-    body = heading("PROJECT 01  /  RETRIEVAL",title,"按实际运行顺序阅读各编号" if cn else
-                   "Follow the numbered steps in runtime order.", COLORS[0], h=685)
-    steps = [
-        ("限定知识范围","Scope trusted knowledge","授权快照 · 发布状态 · 显式 SKU","Authorized snapshot · Published version · Explicit SKU"),
-        ("查询增强","Enhance the query","保留原问，按配置追加校验过的改写","Keep original input. Optionally append vetted rewrites."),
-        ("稠密检索","Dense retrieval","逐查询执行向量化，再查 FAISS","Embed each query, then search FAISS."),
-        ("稀疏检索","Sparse retrieval","同一查询接着执行 BM25Plus","Run BM25Plus next for the same query."),
-        ("候选融合","Fuse candidates","RRF 融合，按配置重排并去重","Fuse with RRF. Apply configured scoring and deduplication."),
-        ("生成与校验","Generate and validate","预算内组装证据，校验最终引用","Build bounded context and validate final citations."),
-    ]
-    coords=[(32,153),(492,153),(492,315),(32,315),(32,477),(492,477)]
-    for line in [[(427,223),(487,223)],[(689,296),(689,311)],[(492,385),(433,385)],
-                 [(225,458),(225,473)],[(427,547),(487,547)]]:
-        body += path(line)
-    for index, ((x,y),(a,b,c,d)) in enumerate(zip(coords,steps),1):
-        body += card(x,y,395,143,f"{index:02}",a if cn else b,c if cn else d,COLORS[3 if index in (3,4) else 0],cn)
-    body += txt(36,653,"范围为空时跳过增强。知识版本变化时拒绝使用过期证据。" if cn else
-                "An empty scope skips enhancement. A changed knowledge version invalidates stale evidence.",16,MUTED)
-    return svg(920,685,title,body)
-
-
 def write_art(projects, brands):
+    from support import write_support
+
     ART.mkdir(exist_ok=True)
+    write_support()
     for lang in ("en","zh"):
         (ART/f"platform-{lang}.svg").write_text(platform_map(lang), encoding="utf-8")
         (ART/f"platform-mobile-{lang}.svg").write_text(platform_mobile(lang), encoding="utf-8")
-        (ART/f"01-agent-{lang}.svg").write_text(agent_map(lang), encoding="utf-8")
-        (ART/f"01-rag-{lang}.svg").write_text(rag_map(lang), encoding="utf-8")
         for project in projects:
             number=project["slug"][:2]
+            if number == "01":
+                continue
             (ART/f"{number}-overview-{lang}.svg").write_text(
                 project_cover(project,brands[number],lang), encoding="utf-8")
-
-
-def agent_map(lang):
-    cn = lang == "zh"
-    t = "Hybrid Agent · 实际编排" if cn else "Hybrid Agent · runtime orchestration"
-    sub = "会话、LangGraph 循环、工具与证据" if cn else "Session ownership, LangGraph loop, tools and evidence"
-    layer = heading("PROJECT 01  /  ORCHESTRATION",t,sub,COLORS[0], h=715)
-    layer += rect(28,278,864,286,"#e6eefc","#becfeb",18)
-    layer += txt(49,309,"LangGraph · 一个 Agent" if cn else "LangGraph · one Agent",17,COLORS[0],700)
-    layer += path([(461,255),(461,278),(240,278),(240,334)])
-    layer += path([(395,385),(519,385)])
-    layer += path([(519,469),(396,469)])
-    layer += path([(690,510),(690,590)])
-    layer += path([(230,512),(230,589)])
-    layer += txt(420,370,"调用" if cn else "Call",15,MUTED,700)
-    layer += txt(420,450,"结果 / 计划" if cn else "Result / plan",13,MUTED,700)
-    layer += card(231,140,457,114,"SESSION","用户会话与消息" if cn else "Owned session and message",
-                  "绑定任务、限制历史，对继承的证据做清理。" if cn else
-                  "Bind task ownership and bound inherited context.",COLORS[0],cn)
-    layer += card(49,334,346,175,"MODEL","决策与预算" if cn else "Decide and budget",
-                  "基于已授权工具 Schema 决策。Hybrid Auto 默认响应式。" if cn else
-                  "Select from allowed tool schemas. Hybrid Auto starts reactive.",COLORS[0],cn)
-    layer += card(520,334,346,175,"EXECUTE","校验并执行" if cn else "Validate and execute",
-                  "校验身份、期限和工具次数，再运行 RAG、实时事实或记忆工具。" if cn else
-                  "Check owner, deadline and tool ceiling. Run knowledge, facts or memory tools.",COLORS[6],cn)
-    layer += card(49,591,346,101,"BUDGET","未完成" if cn else "Incomplete",
-                  "取消、超时或预算耗尽" if cn else "Cancel, deadline or budget", "#a0444c",cn)
-    layer += card(520,591,346,101,"FINISH","验证并保存" if cn else "Verify and persist",
-                  "通过后保存回答和引用" if cn else "Persist validated answer and citations",COLORS[3],cn)
-    return svg(920,715,t,layer)
 
 
 def platform_mobile(lang):

@@ -9,10 +9,25 @@ Published knowledge and live inventory have different freshness rules. Direct pr
 
 [Offline browser · published synthetic citation](../../screenshots/offline-citation.png)
 
-![Hybrid RAG](../../portfolio/artwork/01-rag-en.svg)
+#### What each technology does
+
+| Technology | Role in project 01 |
+| --- | --- |
+| [FastAPI / SQLite](../../../01-ai-customer-service/customer-service/app/enterprise/application.py) | Serve sessions and tasks and persist local checkpoints. Integrated reads commerce facts from the shared API. |
+| [LangGraph / Function Calling](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py) | model selects an allowed tool and execute checks ownership, constraints and budgets before returning its result. |
+| [SKU / Query Rewrite](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py) | Intersect the explicit SKU scope before optional rewrite. Keep the original query and skip rewriting on empty scope. |
+| [FAISS / BM25Plus](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py) | For each query, retrieve dense semantic candidates with FAISS and then lexical candidates with BM25Plus. |
+| [RRF / Rerank](../../../docs/projects/01-grounded-commerce-support/diagrams/rrf-rerank.mmd) | Fuse ranked candidates with RRF, use configured scoring and deduplicate, then recheck the knowledge version. |
+| [Context Budget / Citation Validation](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py) | Assemble evidence within the token budget and validate the selected, authorized citations before finishing. |
+| [product_facts / observed_at](../../../docs/projects/01-grounded-commerce-support/diagrams/trusted-evidence.mmd) | Read current price and location availability. If inventory observations are stale, keep valid price and report the stock gap. |
+
+![Hybrid Agent · tool execution loop](../../portfolio/artwork/01-agent-en.svg)
+
+![Hybrid RAG · retrieval and citations](../../portfolio/artwork/01-rag-en.svg)
+
+![Live price and stock · product_facts](../../portfolio/artwork/01-facts-en.svg)
 <!-- /portfolio -->
 
-![Grounded Commerce Support](../../design/assets/hero-01-en.svg)
 
 [中文](README_CN.md) · [Architecture](ARCHITECTURE.md) · [Résumé](RESUME.md) · [Interview guide](INTERVIEW.md) · [Module source guide](../../../01-ai-customer-service/customer-service/README.md)
 
@@ -24,7 +39,10 @@ Publish the synthetic thermos description in 04, ask for the exact SKU in 01 and
 
 ![Grounded Commerce Support Agent running example](../../screenshots/offline-citation.png)
 
-## Technical architecture and execution
+## Original figures and source trace
+
+<details>
+<summary>Expand the original source-traced technical figures</summary>
 
 Palette and legend: the SVG uses blue for decisions, green for knowledge, amber for human review, violet for tools, slate for infrastructure and red for exceptions. Follow labeled arrows for execution order. On a narrow screen, open the SVG for full-size labels or expand native Mermaid.
 
@@ -155,6 +173,8 @@ flowchart TB
   classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
   classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
+
+</details>
 
 </details>
 
