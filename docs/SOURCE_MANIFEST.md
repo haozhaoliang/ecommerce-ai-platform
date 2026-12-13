@@ -7,7 +7,7 @@ The project owner's authorization record of 2026-12-03 identifies the course sou
 | Public directory | Recorded origin | Included scope |
 | --- | --- | --- |
 | `01-ai-customer-service/customer-service` | `agent_loop-master/ai-customer-service` | Agent runtime, static customer UI, dependencies and tests |
-| `02-content-agent` | `xiaohongshu_v2-main` | FastAPI, LangGraph, React frontend and dependencies |
+| `02-content-agent` | `xiaohongshu_v2-main` | FastAPI, LangGraph, Vue 3 frontend and dependencies |
 | `03-live-clipping-agent` | `ai-slice-course-main` | FastAPI, React, FFmpeg.wasm integration, tests and migrations |
 | `shared/ai-sale-suite` | `ai-sale-course-main` | Shared backend and combined frontend, tests and deployment configuration |
 | `04-data-platform/frontend`, `05-ai-asset-center/frontend`, `06-sales-assessment/frontend` | Combined ai-sale frontend | Three independent entry points using the shared backend |

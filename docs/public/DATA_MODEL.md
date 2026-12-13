@@ -1,73 +1,52 @@
-# Business data model and contracts
+# Business data model and contracts / 业务数据模型与契约
 
-## Canonical identifiers
-
-- `product_id`: conceptual product family.
-- `sku_id`: canonical sellable variant and required foreign key for price, inventory, promotion scope, assets, generated content, and clip associations.
-- External identifiers live in an `external_refs` table and never replace internal IDs.
-- IDs are UUIDs; human-readable `product_code` and `sku_code` are unique business keys.
+This diagram shows implemented relationships for catalog, delivery and knowledge. A dotted line for traceability represents a stored reference, not a foreign key. IDs in the commerce-flow tables are UUID-style strings, while published knowledge IDs are integers.
 
 ```mermaid
 erDiagram
-  PRODUCT ||--|{ SKU : has
-  SUPPLIER ||--o{ PRODUCT : supplies
-  SKU ||--o{ INVENTORY : stocked_at
-  SKU ||--o{ PRICE : priced_by_period
-  SKU }o--o{ PROMOTION : eligible_for
-  CUSTOMER ||--o{ ORDER : places
-  ORDER ||--|{ ORDER_ITEM : contains
-  SKU ||--o{ ORDER_ITEM : purchased_as
-  SKU ||--o{ MEDIA_ASSET : described_by
-  CONVERSATION ||--|{ MESSAGE : contains
-  CONVERSATION }o--o{ SKU : concerns
-  MEDIA_ASSET ||--o{ KNOWLEDGE_SOURCE : reviewed_into
-  KNOWLEDGE_SOURCE ||--|{ KNOWLEDGE_CHUNK : chunked_into
+    SUPPLIER |o--o{ PRODUCT : supplies
+    PRODUCT ||--o{ SKU : has
+    SKU ||--o{ PRICE : prices_by_period
+    SKU ||--o{ INVENTORY : observes_by_location
+    SKU ||--o{ MEDIA_ASSET : binds
+    PRODUCT ||--o{ KNOWLEDGE_DOCUMENT : documents
+    SKU |o--o{ KNOWLEDGE_DOCUMENT : scopes
+    PRODUCT ||--o{ GENERATED_DELIVERY : relates
+    SKU ||--o{ GENERATED_DELIVERY : targets
+    KNOWLEDGE_DOCUMENT |o--o{ GENERATED_DELIVERY : receives
+    KNOWLEDGE_DOCUMENT }o..o| KNOWLEDGE_ARTICLE : references_after_publish
 ```
 
-## Required entities
+| Record | Fields and boundaries |
+| --- | --- |
+| Product / SKU | Product is the family. SKU is the sellable variant with a unique business code. Keep exact SKU identity for price, inventory and asset delivery. |
+| Price | SKU, currency, amount, channel, effective interval and source. The API resolves the applicable record at request time. |
+| Inventory | SKU and location, on hand, reserved, version and `observed_at`. Availability is the non-negative difference. Consumer freshness is checked independently of price. |
+| Media asset / Delivery receipt | SKU-bound metadata and storage reference. Receipt records task, version, payload digest, asset IDs and optional knowledge document ID. Asset IDs in the receipt are JSON references. |
+| Knowledge document / article | Submitted and cleaned text, source ref, status, version and reviewer. Publication stores a reference to the resulting knowledge article. A published, verified article is eligible for the trusted snapshot. |
+| Conversation / Quiz | Conversation events keep tool calls and knowledge citations for review. Quiz drafts retain source refs, generation mode and review state. These use separate routes and models. |
 
-| Entity | Minimum fields |
-|---|---|
-| Product | id, code, name, brand, category, supplier_id, status, attributes, version |
-| SKU | id, product_id, sku_code, variant attributes, barcode, status |
-| Customer | id, external refs, consent flags, masked profile, created_at |
-| Order / OrderItem | order status, customer, timestamps; SKU, quantity, captured unit price |
-| Inventory | sku_id, location_id, on_hand, reserved, available, version, observed_at |
-| Price | sku_id, currency, amount, channel, valid_from, valid_to, source |
-| Promotion | rules, time range, status; explicit SKU scope |
-| Supplier | code, name, status, public contact metadata |
-| MediaAsset | type, object_key, checksum, SKU links, description, tags, review/publish status, provenance |
-| Conversation / Message | channel, customer, session status, handoff state; role, content reference, usage, tool trace reference |
-| KnowledgeSource / Chunk | source type/id/version, approval record; chunk text, embedding version, citation locator |
+The code includes a Promotion model. The implemented effective-price contract is the source of truth for price behavior. Orders, checkout and shipping are outside this core public ER diagram.
 
-## Governance records
+Product 表示商品主体，SKU 是可售规格。商品知识可关联商品或具体 SKU，售价和库存按准确 SKU 读取。素材收据绑定摘要、素材引用与审核来源。已发布文章的版本和来源可追溯，收据中的 JSON 标识及知识文章引用不应误读为 ORM 外键。价格、库存与知识有不同的生效和审核规则。
 
-`review_task`, `lineage_edge`, `dataset_snapshot`, `agent_run`, `llm_call`, `tool_call`, `prompt_version`, and `model_version` make approvals, sources, cost, retries, and model adoption auditable.
-
-## API contracts
-
-Routes below were verified on 2026-12-10 against the running shared backend OpenAPI (:8004) and the 02/03 router source. There is no platform-wide `/api/v1` namespace; only the 02 content agent uses `/api/v1` internally.
+## Main endpoints / 核心接口
 
 | Contract | Host | Purpose |
-|---|---|---|
-| `GET /api/catalog/skus/{identifier}` | shared :8004 | Stable product/SKU facts; identifier accepts SKU id or `sku_code` |
-| `GET /api/catalog/skus/{identifier}/availability` | shared :8004 | Current inventory, never RAG |
-| `GET /api/catalog/skus/{identifier}/effective-price` | shared :8004 | Current price/promotion, never RAG |
-| `GET /api/catalog/products/search` | shared :8004 | Read-only product search for the 01 Integrated adapter |
-| `POST /api/asset-governance/assets` | shared :8004 | Register asset metadata and SKU links |
-| `POST /api/asset-governance/generated` | shared :8004 | 02 generated-content delivery via service identity `svc-content02` (idempotent) |
-| `POST /api/asset-governance/clips` | shared :8004 | 03 real MP4 clip delivery with SKU binding (idempotent) |
-| `POST /api/materials/upload` | shared :8004 | Material file upload into 05 asset-center storage |
-| `POST /api/asset-governance/generated/{delivery_id}/submit-knowledge` | shared :8004 | Submit an approved delivery into the 04 review queue |
-| `POST /api/asset-governance/assets/{asset_id}/review` | shared :8004 | Asset governance decision: `approved` / `rejected` |
-| `POST /api/commerce-flow/documents/{document_id}/review` | shared :8004 | 04 knowledge document decision: `approved` / `rejected` |
-| `POST /api/commerce-flow/documents/{document_id}/publish` | shared :8004 | Publish only `approved` documents as verified knowledge |
-| `POST /api/commerce-flow/documents/{document_id}/withdraw` | shared :8004 | Withdraw published knowledge (clears the verified flag immediately) |
-| `GET /api/commerce-flow/knowledge/snapshot` | shared :8004 | Trusted knowledge read for 01; only `published` + `is_verified`, deterministic order |
-| `POST /api/commerce-flow/conversations` | shared :8004 | Persist conversation and usage metadata |
-| `POST /api/v1/workflow/start` | 02 :8002 | Start bounded content-generation workflow |
-| `GET /api/v1/workflow/state/{thread_id}` | 02 :8002 | Workflow state and human-in-the-loop resume point |
-| `POST /api/v1/workflow/resume/{thread_id}` | 02 :8002 | Resume an interrupted workflow |
-| `GET /api/tasks/{task_id}/progress` | 03 :8003 | SSE progress for clipping tasks |
+| --- | --- | --- |
+| `GET /api/catalog/skus/{identifier}` | Shared 8004 | Product/SKU facts by ID or SKU code |
+| `GET /api/catalog/skus/{identifier}/availability` | Shared 8004 | Live inventory evidence |
+| `GET /api/catalog/skus/{identifier}/effective-price` | Shared 8004 | Effective price for the SKU |
+| `GET /api/catalog/products/search` | Shared 8004 | Catalog search |
+| `POST /api/asset-governance/generated` | Shared 8004 | 02 text and asset metadata delivery |
+| `POST /api/asset-governance/clips` | Shared 8004 | 03 MP4 delivery with an exact SKU |
+| `POST /api/asset-governance/generated/{delivery_id}/submit-knowledge` | Shared 8004 | Approved asset delivery enters the 04 queue |
+| `POST /api/commerce-flow/documents/{id}/review` | Shared 8004 | Approve or reject incoming knowledge |
+| `POST /api/commerce-flow/documents/{id}/publish` · `/withdraw` | Shared 8004 | Publish approved knowledge or withdraw published knowledge |
+| `GET /api/commerce-flow/knowledge/snapshot` | Shared 8004 | Deterministic trusted snapshot, `complete` and `documents`, with ID/version/source and SKU information |
+| `POST /api/commerce-flow/conversations` | Shared 8004 | Store conversation and model/tool evidence for review |
+| `POST /api/v1/workflow/start` · `POST /api/v1/workflow/resume/{thread_id}` | 02 8002 | Start and resume the checkpointed workflow |
+| `GET /api/tasks/{task_id}` · `GET /api/tasks/{task_id}/progress` | 03 8003 | Task state and SSE progress |
+| `POST /api/quiz/generate` · `GET /api/quiz/{id}` | Shared 8004 | Source-linked draft and permission-aware details |
 
-Cross-app mutating deliveries carry an `Idempotency-Key` and are deduplicated via delivery receipts: the same key with the same payload returns the original result, while the same key with different content is rejected as a conflict. Knowledge reads (`snapshot` and `search`) filter on `published` + `is_verified`; pending, rejected, and withdrawn content is excluded. Published knowledge keeps provenance back to the original asset/delivery record; corrections go through review and produce new records rather than mutating published history.
+02 generated delivery accepts `Idempotency-Key`; the 03 proxy derives a stable key from task, clip and SKU. An identical retry returns the receipt. A collision with a different payload returns conflict. Withdrawn, rejected and pending documents are excluded from the trusted snapshot. See the [catalog model](../../shared/ai-sale-suite/backend/app/models/catalog.py), [commerce-flow model](../../shared/ai-sale-suite/backend/app/models/commerce_flow.py), and [migrations](../../infrastructure/postgres/migrations).

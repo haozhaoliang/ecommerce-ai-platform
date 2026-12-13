@@ -1,252 +1,39 @@
-# AI 内容运营助手 - 后端服务
+# 02 Content Operations Agent / 电商运营 Agent
 
-基于 LangGraph 1.0+ 和 FastAPI 构建的自动化内容生成工作流服务。
+[Local setup](../docs/deployment/LOCAL_DEVELOPMENT.md) · [Delivery and lineage](../docs/public/ARCHITECTURE.md#cross-module-lineage--两条跨模块链路) · [Evidence](../docs/public/VERIFICATION.md)
 
-## 功能特性
+## Use case and stack / 场景与技术栈
 
-- **AI 选题生成**: 根据主题方向自动生成候选选题
-- **AI 文章撰写**: 根据选定选题生成技术文章
-- **Human-in-the-loop**: 支持人工介入的选题和审稿机制
-- **配图生成**: 自动提取视觉要点并生成配图
-- **状态持久化**: 使用 PostgreSQL 持久化工作流状态
+An operator turns a campaign direction into a selected topic, reviewed article and deliverable linked to a SKU. Vue 3, Vue Router and Vite provide the interactive workspace. FastAPI and Pydantic validate workflow requests. LangGraph checkpoints in PostgreSQL preserve thread state across human decisions.
 
-## 技术栈
+运营从内容方向生成候选选题，人工选题及审稿后，向 05 交付绑定 SKU 的素材。Vue 3 承载操作界面，FastAPI 校验请求，LangGraph 通过 PostgreSQL 检查点保存中断状态。
 
-- **Python 3.10+**
-- **FastAPI** - 异步 Web 框架
-- **LangGraph 1.0+** - 工作流编排
-- **PostgreSQL** - 数据持久化
-- **SQLAlchemy** - 异步 ORM
-- **Pydantic** - 数据验证
-
-## 快速开始
-
-### 1. 环境准备
-
-确保本地已安装并运行 PostgreSQL：
-
-```bash
-# Windows - 确认 PostgreSQL 服务运行
-# 可以在服务管理器中查看 postgresql 服务状态
-
-# 创建数据库
-psql -U postgres -c "CREATE DATABASE aicontent;"
+```mermaid
+flowchart LR
+    I["Campaign direction"] --> T["Topic generation subgraph"]
+    T --> H["Interrupt · operator selects topic"]
+    H --> W["Write draft"]
+    W --> R["Interrupt · operator reviews article"]
+    R -->|"Reject with feedback"| W
+    R -->|Approve| V["Extract visual prompts"]
+    V --> P["Image node · configured or offline"]
+    P --> D["Delivery node · SKU and service identity"]
+    D --> E["Return workflow result and receipt when delivered"]
 ```
 
-### 2. 安装依赖
+## Source and contracts / 源码与契约
 
-```bash
-cd backend
-python -m venv venv
+| Entry | Responsibility |
+| --- | --- |
+| [workflow API](app/api/v1/workflow.py) | `POST /api/v1/workflow/start`, `GET /api/v1/workflow/state/{thread_id}`, `POST /api/v1/workflow/resume/{thread_id}` |
+| [AgentState](app/graph/state.py), [graph](app/graph/workflow.py), [topic selection subgraph](app/graph/subgraphs/topic_selection.py) | `build_workflow_graph`, `human_review_node`, `interrupt()`, and `Command` routing |
+| [Delivery node](app/graph/nodes/delivery.py) | `deliver_assets_node` sends content plus SKU, workflow ID and version through the shared generated-delivery API |
+| [Text adapter](app/services/llm_service.py), [image adapter](app/services/image_service.py), [usage ledger](app/services/usage_ledger.py) | Independent provider selection and usage tracking |
 
-# Windows
-.\venv\Scripts\activate
+Start accepts the campaign direction and optional `product_id`, `sku_id` and `delivery_version`. The delivery node returns `not_requested` without identifiers. To exercise delivery, start via the API with both exact IDs, then resume the same thread through the human gates. The returned `thread_id` identifies the persisted state. Resume with `select_topic`, `approve` or `reject` at the relevant interrupt. Draft rejection loops through writing with feedback. Thread ownership is checked. The delivery node uses a least-privilege service identity, with anonymous fallback disabled. Same key and payload replay the original delivery receipt. Image mode is independent of text mode.
 
-# Linux/Mac
-source venv/bin/activate
+## Run and verify / 启动与验收
 
-pip install -r requirements.txt
-```
+From this directory, create a Python 3.11 virtual environment and install `pip install -r requirements.txt -c constraints.txt`. Configure `DATABASE_URL` (async ORM) and `POSTGRES_URI` (checkpoints) for a disposable local PostgreSQL database. Registration and login use the shared auth API. Set `SHARED_AUTH_BASE_URL` to your isolated shared backend’s `/api/auth` and `SSO_JWT_SECRET` to the same local signing secret as that backend. Also set a private `JWT_SECRET_KEY` for the 02 service. Run the backend on 8002 with `.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8002`. In `frontend`, run `npm ci` and `npm run dev` for port 3002. Set `CONTENT_AGENT_PROVIDER=offline` and `IMAGE_PROVIDER=offline` explicitly for the text and image demo. For delivery, configure the shared API and the `ASSET_CENTER_*` service identity described in [.env.example](.env.example) and the [permissions guide](../docs/security/RBAC_PERMISSION_MATRIX.md).
 
-### 3. 配置环境变量
-
-编辑 `.env` 文件，修改数据库连接信息：
-
-```env
-DATABASE_URL=postgresql+asyncpg://postgres:your_password@localhost:5432/aicontent
-POSTGRES_URI=postgresql://postgres:your_password@localhost:5432/aicontent
-```
-
-#### Stage 1：资产中心服务身份（02→05 交付必读）
-
-交付节点不再匿名调用共享后端，而是先用专用服务账号登录换取短期 Token：
-
-- `ASSET_CENTER_BASE_URL`：共享后端地址，平台约定 `http://127.0.0.1:8004`。
-- `ASSET_CENTER_USERNAME` / `ASSET_CENTER_PASSWORD`：服务账号凭据（推荐 `svc-content02`）。
-  账号由 `scripts/provision_service_identity.py` 幂等创建，仅绑定 `service_content02`
-  角色（`asset.deliver` / `asset.register` 权限），不具备任何管理权限。
-- 凭据缺失时交付节点会直接报错（响亮失败），不会静默回退匿名调用。
-- 使用 `scripts/start_02_content_agent.sh` 启动时，若 `.runtime/runtime.env` 含
-  `SERVICE_CONTENT02_PASSWORD`，脚本会自动导出上述服务身份变量。
-
-### 4. 启动服务
-
-```bash
-# 方式 1: 使用 uvicorn
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-
-# 方式 2: 直接运行
-python -m app.main
-```
-
-### 5. 访问 API 文档
-
-打开浏览器访问: http://localhost:8000/docs
-
-## API 接口
-
-### 启动工作流
-
-```bash
-POST /api/v1/workflow/start
-Content-Type: application/json
-
-{
-    "topic_direction": "AI技术"
-}
-```
-
-**响应示例:**
-
-```json
-{
-    "thread_id": "550e8400-e29b-41d4-a716-446655440000",
-    "status": "topics_generated",
-    "generated_topics": [
-        "LangGraph入门：构建你的第一个AI工作流 - AI技术方向",
-        "AI Agent实战：从零搭建智能助手 - AI技术方向",
-        "Python高并发编程：asyncio深度解析 - AI技术方向"
-    ],
-    "message": "工作流已启动，请选择一个选题继续"
-}
-```
-
-### 获取工作流状态
-
-```bash
-GET /api/v1/workflow/state/{thread_id}
-```
-
-### 恢复工作流 - 选择选题
-
-```bash
-POST /api/v1/workflow/resume/{thread_id}
-Content-Type: application/json
-
-{
-    "action": "select_topic",
-    "data": {
-        "selected_topic": "LangGraph入门：构建你的第一个AI工作流"
-    }
-}
-```
-
-### 恢复工作流 - 审核通过
-
-```bash
-POST /api/v1/workflow/resume/{thread_id}
-Content-Type: application/json
-
-{
-    "action": "approve"
-}
-```
-
-### 恢复工作流 - 审核驳回
-
-```bash
-POST /api/v1/workflow/resume/{thread_id}
-Content-Type: application/json
-
-{
-    "action": "reject",
-    "data": {
-        "feedback": "请增加更多实际代码示例"
-    }
-}
-```
-
-## 工作流程图
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         START                                    │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                     plan_topics                                  │
-│                  (AI 生成 3-5 个选题)                            │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│              ⏸️ INTERRUPT: human_select_topic                    │
-│                    (等待人工选题)                                 │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                      write_draft                                 │
-│                  (AI 根据选题写长文)                              │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-                              ▼
-┌─────────────────────────────────────────────────────────────────┐
-│              ⏸️ INTERRUPT: human_review                          │
-│                    (等待人工审稿)                                 │
-└─────────────────────────────────────────────────────────────────┘
-                              │
-              ┌───────────────┴───────────────┐
-              │                               │
-         [approved]                      [rejected]
-              │                               │
-              ▼                               │
-┌─────────────────────────┐                   │
-│    extract_visuals      │                   │
-│    (提炼图片要点)        │                   │
-└─────────────────────────┘                   │
-              │                               │
-              ▼                               │
-┌─────────────────────────┐                   │
-│    generate_images      │                   │
-│    (生成配图)           │                   │
-└─────────────────────────┘                   │
-              │                               │
-              ▼                               │
-┌─────────────────────────┐                   │
-│          END            │◀──────────────────┘
-│       (工作流完成)       │    (回到 write_draft 重写)
-└─────────────────────────┘
-```
-
-## 项目结构
-
-```
-backend/
-├── app/
-│   ├── api/
-│   │   └── v1/
-│   │       └── workflow.py      # 核心 API 接口
-│   ├── core/
-│   │   ├── config.py            # 配置管理
-│   │   └── db.py                # 数据库连接
-│   ├── graph/
-│   │   ├── nodes/               # LangGraph 节点
-│   │   │   ├── planner.py       # 选题规划
-│   │   │   ├── writer.py        # 文章撰写
-│   │   │   ├── visualizer.py    # 视觉内容
-│   │   │   └── human.py         # 人工介入
-│   │   ├── state.py             # 状态定义
-│   │   ├── workflow.py          # 工作流组装
-│   │   └── utils.py             # 工具函数
-│   ├── services/
-│   │   ├── llm_service.py       # LLM 服务 (火山引擎 Doubao)
-│   │   └── image_service.py     # 图片生成服务
-│   └── main.py                  # 应用入口
-├── scripts/
-│   └── init_db.sql              # 数据库初始化脚本
-├── requirements.txt
-├── .env
-└── README.md
-```
-
-## 注意事项
-
-1. **数据库连接**: 确保 PostgreSQL 服务运行且可访问
-2. **LLM 配置**: 在 `.env` 中配置火山引擎 Doubao API Key
-3. **状态持久化**: LangGraph Checkpointer 会自动创建所需表结构
-
-## License
-
-MIT
+Earlier real text completed the human gates and delivered to 05 using offline artwork. The [offline topic-selection screenshot](../docs/screenshots/02-topic-review.png) shows the current UI at its first human interrupt. The public [02 usage regression](../tests/test_stage11_budget_ledger.py) checks the mode distinction. Real image generation and a fully cross-module one-command 02 demo have no current acceptance evidence.

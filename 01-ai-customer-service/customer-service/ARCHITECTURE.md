@@ -10,4 +10,4 @@ app.enterprise.settings控制模式/授权/预算；store负责事务、所有�
 
 SQLite业务事务原子写入副作用和幂等结果；LangGraph SqliteSaver单独文件。任务锁避免同任务并发恢复。所有者由认证依赖提供，禁止客户端自报用户ID。Developer只看指标、Schema、脱敏事件，不查看其他客户私聊或完整检查点。
 
-RAG持久化不可变版本与校验清单，先构建/验证后原子切换CURRENT；检索前过滤权限，返回前检查状态/版本。Integrated同步失败不能继续使用可能撤回的旧知识。远程同步API待授权实现，01仅实现适配端口。
+RAG持久化不可变版本与校验清单，先构建/验证后原子切换CURRENT；检索前过滤权限，返回前检查状态/版本。Integrated同步失败不能继续使用可能撤回的旧知识。Integrated 使用共享后端的已发布知识快照接口。同步失败时不以旧索引继续回答可信知识问题。见[公共架构与知识流](../../docs/public/ARCHITECTURE.md)。
