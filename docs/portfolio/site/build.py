@@ -1,5 +1,6 @@
 """Build the bilingual static portfolio and refresh the Markdown entry points."""
 import argparse
+import hashlib
 from html import escape
 from html.parser import HTMLParser
 import json
@@ -27,6 +28,28 @@ EN_TECH_LABELS = {"ASR / 时间戳":"ASR / timestamps", "LLM / 切片计划":"LL
 PROJECT_BY_NUMBER = {project["slug"][:2]: project for project in PROJECTS}
 
 
+def packaged_images():
+    images = {f"artwork/{path.name}": path for path in ART.glob("*.svg")}
+    for name in FIGURE_META:
+        source = (ROOT/name).with_suffix(".svg")
+        group = source.parts[-3][:2] if "projects" in source.parts else "platform"
+        images[f"{group}/{source.name}"] = source
+    for name in {project["screen"] for project in PROJECTS} | {"portal-module-status.png"}:
+        images[f"runtime/{name}"] = DOCS/"screenshots"/name
+    return images
+
+
+IMAGES = packaged_images()
+IMAGE_VERSIONS = {name: hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+                  for name, path in IMAGES.items()}
+
+
+def versioned_asset(src):
+    prefix, name = src.split("assets/", 1)
+    # A content-addressed path avoids reusing an edge cache entry across deployments.
+    return f"{prefix}assets/figures/{IMAGE_VERSIONS[name]}/{name}"
+
+
 def tr(lang, en, zh):
     return zh if lang == "zh" else en
 
@@ -48,13 +71,13 @@ def local(lang, slug=""):
 
 
 def figure(src, caption, lang, more="", mobile=""):
-    asset = escape(src, quote=True)
+    asset = escape(versioned_asset(src), quote=True)
     alt = escape(caption, quote=True)
     image=f'<img src="{asset}" alt="{alt}">'
     if mobile:
-        image=f'<picture><source media="(max-width: 600px)" srcset="{escape(mobile,quote=True)}">{image}</picture>'
+        image=f'<picture><source media="(max-width: 600px)" srcset="{escape(versioned_asset(mobile),quote=True)}">{image}</picture>'
     return (f'<figure><a href="{asset}" data-zoom="{alt}">{image}</a>'
-            f'<figcaption>{alt}<br>{link(src,tr(lang,"Open original","查看原图"))} {more}</figcaption></figure>')
+            f'<figcaption>{alt}<br>{link(versioned_asset(src),tr(lang,"Open original","查看原图"))} {more}</figcaption></figure>')
 
 
 def shell(lang, prefix, slug, head, body):
@@ -365,20 +388,12 @@ def build(output):
     assets.mkdir(parents=True,exist_ok=True)
     for name in files:
         shutil.copyfile(HERE/name,assets/name)
-    for name in sorted(ART.glob("*.svg")):
-        target = assets/"artwork"/name.name
-        target.parent.mkdir(exist_ok=True)
-        shutil.copyfile(name,target)
-    for name in sorted(FIGURE_META):
-        source = (ROOT/name).with_suffix(".svg")
-        group = source.parts[-3][:2] if "projects" in source.parts else "platform"
-        target = assets/group/source.name
-        target.parent.mkdir(exist_ok=True)
-        shutil.copyfile(source,target)
-    for name in sorted({p["screen"] for p in PROJECTS} | {"portal-module-status.png"}):
-        target = assets/"runtime"/name
-        target.parent.mkdir(exist_ok=True)
-        shutil.copyfile(DOCS/"screenshots"/name,target)
+    for name, source in sorted(IMAGES.items()):
+        data = source.read_bytes()
+        for uri in (f"assets/{name}", versioned_asset(f"assets/{name}")):
+            target = output/uri
+            target.parent.mkdir(parents=True,exist_ok=True)
+            target.write_bytes(data)
     write_text(output/".nojekyll","")
     write_text(output/"index.html",'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

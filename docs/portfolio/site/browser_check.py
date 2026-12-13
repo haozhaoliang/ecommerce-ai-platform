@@ -8,6 +8,7 @@ from pathlib import Path
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
+from build import versioned_asset
 
 HERE = Path(__file__).resolve().parent
 PROJECTS = json.loads((HERE/"projects.json").read_text())
@@ -70,9 +71,16 @@ def inspect_site(browser, base, route, width, scheme, evidence):
                 page.screenshot(path=evidence/f"platform-handoff-{width}.png",animations="disabled")
             platform.locator("summary").click()
         assert page.evaluate("(dark)=>matchMedia('(prefers-color-scheme: dark)').matches===dark",scheme=="dark")
+        # Inspect the same decoded images a reader sees when they expand an appendix.
+        page.locator("main details").evaluate_all("""details=>details.forEach(d=>{
+            if(d.querySelector('img') && !d.open){d.dataset.auditOpened='yes'; d.open=true;}
+        })""")
         gallery_assets=page.locator("main details img").evaluate_all(
             "async images=>Promise.all(images.map(async i=>{await i.decode();return i.naturalWidth;}))")
         assert all(width>0 for width in gallery_assets),(url,gallery_assets)
+        page.locator('main details[data-audit-opened]').evaluate_all("""details=>details.forEach(d=>{
+            d.open=false; delete d.dataset.auditOpened;
+        })""")
         link=page.locator("header a[hreflang]")
         other=page.request.get(link.get_attribute("href") if link.get_attribute("href").startswith("https") else link.evaluate("(a)=>a.href"))
         assert other.ok,(url,other.status)
@@ -98,7 +106,7 @@ def inspect_artwork(browser, base, names):
     results=[]
     try:
         for name in names:
-            response=page.goto(base+"assets/"+name,wait_until="load")
+            response=page.goto(base+versioned_asset("assets/"+name),wait_until="load")
             assert response and response.ok,name
             overflow=page.evaluate("""()=>{
                 const root=document.documentElement, bounds=root.getBoundingClientRect();
