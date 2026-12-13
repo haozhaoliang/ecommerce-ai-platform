@@ -1,0 +1,24 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  A["FAISS top-20 rank list<br/>per query variant"] --> SUM["For each chunk accumulate 1 / (60 + rank)"]
+  B["BM25Plus top-20 rank list<br/>per query variant"] --> SUM
+  SUM --> ORDER["Sort by fused score<br/>retain first 15 chunks"]:::control
+  ORDER --> ROUTE{"Configured ranking strategy"}
+  ROUTE -->|"HashEmbedding offline"| OVER["Token overlap<br/>if all scores zero, retry with added variants when present"]
+  ROUTE -->|"Remote embedding mode"| REM["Reranker.rank → configured model<br/>check score and index coverage"]:::llm
+  ROUTE -->|"Offline ablation only"| BYPASS["Keep fused score"]
+  REM -->|"timeout / invalid result"| FAIL["Return error; no heuristic substitution"]:::error
+  OVER --> PICK["Drop invalid scores · optional local unscoped floor<br/>deduplicate by parent · truncate to limit"]
+  REM --> PICK
+  BYPASS --> PICK
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

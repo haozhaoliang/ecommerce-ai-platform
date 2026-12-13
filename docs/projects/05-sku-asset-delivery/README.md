@@ -16,20 +16,105 @@ Deliver the prepared MP4 from 03, open the pending receipt in 05 and compare dow
 
 ![Digital Asset Management and Delivery running example](../../screenshots/05-clip-asset-review.png)
 
-## Architecture and workflow
+## Technical architecture and execution
+
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+### SKU, media and delivery data model
+
+The generated delivery record points to product and SKU and carries a JSON list of asset IDs. For clips the media asset URI points to a Material preview, whose oss_key identifies the object; neither link is a declared FK.
+
+[Mermaid](diagrams/delivery-er.mmd) · [SVG](diagrams/delivery-er.svg) · [commerce_flow.py L47](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L47) · [commerce_flow.py L84](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L84) · [asset_governance.py L325](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L325)
 
 ```mermaid
-flowchart LR
-    N0["Scoped delivery and SKU"] -->|"request"| N1["Shared asset receiver"]
-    N1["Shared asset receiver"] -->|"validation"| N2["Receipt and digest check"]
-    N2["Receipt and digest check"] -->|"dispatch"| N3["Storage and approval"]
+---
+config:
+  themeCSS: ".edgeLabel text{fill:#162636!important}.edgeLabel rect{fill:#EDF4F8!important;opacity:1}"
+---
+erDiagram
+  PRODUCT ||--o{ SKU : has
+  PRODUCT ||--o{ GENERATED_DELIVERY : receipt_product
+  SKU ||--o{ GENERATED_DELIVERY : receipt_sku
+  SKU ||--o{ MEDIA_ASSET : asset_sku
+  GENERATED_DELIVERY }o..o{ MEDIA_ASSET : asset_ids_json
+  MEDIA_ASSET }o..o| MATERIAL : preview_uri
+  MATERIAL }o..o| STORED_OBJECT : oss_key
+  GENERATED_DELIVERY {
+    string id PK
+    string task_id
+    string sku_id FK
+    string product_id FK
+    string payload_digest
+    int version
+    string document_id FK
+  }
+  MEDIA_ASSET {
+    string id PK
+    string sku_id FK
+    string review_status
+    string publish_status
+  }
 ```
 
+### MP4 receipt, digest and compensation
+
+After validation, the handler compares the byte digest with the stable task/clip/SKU key. Storage write and database transaction are separate. Rollback and object deletion are compensation and do not guarantee exactly-once semantics.
+
+[Mermaid](diagrams/clip-idempotency.mmd) · [SVG](diagrams/clip-idempotency.svg) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [tos_service.py](../../../shared/ai-sale-suite/backend/app/services/tos_service.py) · [test_stage5_clip_delivery.py](../../../tests/test_stage5_clip_delivery.py)
+
 ```mermaid
-flowchart LR
-    N0["源任务 / Source task"] -->|"input"| N1["收据校验 / Receipt gate"]
-    N1["收据校验 / Receipt gate"] -->|"state"| N2["素材审核 / Asset review"]
-    N2["素材审核 / Asset review"] -->|"result"| N3["知识待审 / Knowledge queue"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  IN["Multipart MP4 bound to task, clip, SKU"] --> CHECK{"Identity, SKU, file and storage valid?"}
+  CHECK -->|no| ERR["403 / 404 / 413 / 422 / 503"]:::error
+  CHECK -->|yes| K["key = SHA-256 JSON(live-clip, task, clip, SKU)<br/>digest = SHA-256(file bytes)"]
+  K --> Q{"Existing GeneratedDelivery by key?"}
+  Q -->|"same digest"| REPLAY["Return prior receipt · created=false"]
+  Q -->|"different digest"| CONFLICT["409 conflict"]:::error
+  Q -->|"absent"| STORE["upload_object<br/>local directory or configured TOS"]:::tool
+  STORE -->|write fails| NO["500 · no committed receipt"]:::error
+  STORE -->|"bytes stored"| TX["DB transaction: Material + MediaAsset<br/>GeneratedDelivery + audit"]
+  TX -->|commit| RESULT["Return receipt and file_sha256"]
+  TX -->|failure| CL["Rollback + delete new object"]:::control
+  CL -->|"unique key race"| REREAD{"Re-read winning receipt"}
+  REREAD -->|same digest| REPLAY
+  REREAD -->|different or absent| CONFLICT
+  CL -->|"other error"| FAIL["Propagate error"]:::error
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
+```
+
+### 02 and 03 service identities and intake API
+
+The text path stores content and external image references; it does not copy remote media. The clip path sends actual bytes and checks permissions at the shared receiver. Review is a separate human action.
+
+[Mermaid](diagrams/producer-auth.mmd) · [SVG](diagrams/producer-auth.svg) · [delivery.py](../../../02-content-agent/app/graph/nodes/delivery.py) · [delivery.py L98](../../../03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L36](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L36) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257)
+
+```mermaid
+sequenceDiagram
+  participant B as 02 approved content workflow
+  participant V as 03 completed task proxy
+  participant A as Shared auth
+  participant I as Shared 05 intake
+  participant D as PostgreSQL and file storage
+  B->>A: Login as scoped content service
+  A-->>B: Bearer access token
+  B->>I: POST /api/asset-governance/generated
+  I->>D: Text and image refs, pending assets and receipt
+  V->>A: Login as scoped clipping service
+  A-->>V: Bearer access token
+  V->>I: POST /api/asset-governance/clips
+  I->>D: Validated MP4 bytes and transaction
+  I-->>V: Receipt and digest
 ```
 
 ## Code and contracts

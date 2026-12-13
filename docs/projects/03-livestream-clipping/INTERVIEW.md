@@ -12,7 +12,7 @@
 
 ## 5 分钟技术说明
 
-打开 [业务时序图](ARCHITECTURE.md#interaction-sequence)。以 upload/audio + tasks → task_id；GET task/progress → SSE；POST delivery/clips → task_id、clip_index、sku_code、MP4。 为入口，沿着 [`pipeline.py`](../../../03-live-clipping-agent/backend/app/workers/pipeline.py) · [`transcriber.py`](../../../03-live-clipping-agent/backend/app/services/transcriber.py) · [`analyzer.py`](../../../03-live-clipping-agent/backend/app/services/analyzer.py) · [`tasks.py`](../../../03-live-clipping-agent/backend/app/api/tasks.py) · [`delivery.py`](../../../03-live-clipping-agent/backend/app/api/delivery.py) 说明代码责任、状态门禁及降级。最后交代 短片段可能无有效计划；ASR 失败保持失败状态；任务终态以 API 为准；缺存储返回错误。
+打开 [业务时序图](ARCHITECTURE.md#browser-mp4-export-and-sku-receipt)。以 upload/audio + tasks → task_id；GET task/progress → SSE；POST delivery/clips → task_id、clip_index、sku_code、MP4。 为入口，沿着 [`pipeline.py`](../../../03-live-clipping-agent/backend/app/workers/pipeline.py) · [`transcriber.py`](../../../03-live-clipping-agent/backend/app/services/transcriber.py) · [`analyzer.py`](../../../03-live-clipping-agent/backend/app/services/analyzer.py) · [`tasks.py`](../../../03-live-clipping-agent/backend/app/api/tasks.py) · [`delivery.py`](../../../03-live-clipping-agent/backend/app/api/delivery.py) 说明代码责任、状态门禁及降级。最后交代 短片段可能无有效计划；ASR 失败保持失败状态；任务终态以 API 为准；缺存储返回错误。
 
 ## 20 道实现与验证题
 
@@ -143,3 +143,11 @@ API :8003, UI :3003, explicit database and storage; original media for export; s
 ## 容易受到质疑的内容和补强建议
 
 历史 35.553 秒合成语音真实 ASR 与分析产生单条计划，ZIP 内 MP4 可解码。后来 ASR 返回 Arrearage。当前演示复用夹具。 复习「导出」的对照实验与「长音频已转录但验收脚本误判」的失败路径，现场先定位源码再报证据，避免把技术方向陈述为完整生产能力。
+
+## 读图时必须说明的边界
+
+任务 95% 的 uploading 保存计划，实际 MP4 由浏览器 FFmpeg.wasm 导出。重试由后台扫描 pending 任务。
+
+The 95% uploading state persists plans. FFmpeg.wasm exports the MP4 in the browser, and the runner scans pending retries.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

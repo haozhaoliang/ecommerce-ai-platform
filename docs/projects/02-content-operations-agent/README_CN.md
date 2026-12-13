@@ -16,20 +16,108 @@
 
 ![人机协同式电商内容运营 Agent running example](../../screenshots/02-topic-review.png)
 
-## 架构与业务流程
+## 技术架构与执行机制
+
+流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+
+### 内容运营工作流与运行组件
+
+Vue 经 8002 的 FastAPI 操作工作流，登录使用共享认证，检查点写入 PostgreSQL。05 交付使用独立服务身份，文本和图像提供方分别配置。
+
+[Mermaid](diagrams/system.mmd) · [SVG](diagrams/system.svg) · [workflow.py](../../../02-content-agent/app/api/v1/workflow.py) · [utils.py L24](../../../02-content-agent/app/graph/utils.py#L24) · [llm_service.py](../../../02-content-agent/app/services/llm_service.py) · [image_service.py](../../../02-content-agent/app/services/image_service.py) · [delivery.py](../../../02-content-agent/app/graph/nodes/delivery.py)
 
 ```mermaid
-flowchart LR
-    N0["Operator / scoped session"] -->|"request"| N1["LangGraph and checkpoints"]
-    N1["LangGraph and checkpoints"] -->|"validation"| N2["Human decision"]
-    N2["Human decision"] -->|"dispatch"| N3["Asset API"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  UI["Vue 3 · topics, drafts and review"] --> API["FastAPI /api/v1/workflow<br/>start, state, resume"]
+  API --> AUTH["Shared /api/auth · current user"]
+  API --> GP["LangGraph main graph · AgentState<br/>owner-scoped thread_id"]
+  GP <--> DB[("PostgreSQL · AsyncPostgresSaver")]:::data
+  subgraph Providers["Provider modes"]
+    TXT["Planner + writer → text provider<br/>configured chat or explicit offline"]:::llm
+    IMG["Visual extraction → image node<br/>independent IMAGE_PROVIDER"]:::llm
+  end
+  GP --> TXT & IMG
+  GP --> GATE{"Approved and Product + SKU set?"}
+  GATE -->|not requested| DONE["Complete without delivery"]
+  GATE -->|approved| SV["Scoped 02 service login"]
+  SV --> ASSET["05 /api/asset-governance/generated"]
+  GATE -->|partial IDs| BAD["Reject incomplete delivery identity"]:::error
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+### LangGraph 主图、选题子图与反馈回路
+
+选题子图继承主图的检查点。驳回用 Command 跳回 write_draft 并传递 review_feedback。选题与审稿是人工控制点。
+
+[Mermaid](diagrams/langgraph.mmd) · [SVG](diagrams/langgraph.svg) · [workflow.py L22](../../../02-content-agent/app/graph/workflow.py#L22) · [topic_selection.py L63](../../../02-content-agent/app/graph/subgraphs/topic_selection.py#L63) · [writer.py](../../../02-content-agent/app/graph/nodes/writer.py) · [visualizer.py](../../../02-content-agent/app/graph/nodes/visualizer.py)
+
 ```mermaid
-flowchart LR
-    N0["主题输入 / Topic request"] -->|"input"| N1["人工选题 / Topic selection"]
-    N1["人工选题 / Topic selection"] -->|"state"| N2["编辑与复核 / Draft review"]
-    N2["编辑与复核 / Draft review"] -->|"result"| N3["素材交付 / Asset delivery"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  S(["START"]) --> PLAN
+  subgraph Topics["topic_selection compiled subgraph"]
+    PLAN["plan_topics · structured candidates"]:::llm --> PICK["human_select_topic · interrupt"]:::control
+    PICK -->|"selection resumes"| TS["Subgraph END · selected_topic"]
+  end
+  TS --> W["write_draft · text LLM"]:::llm
+  W --> R["human_review · interrupt"]:::control
+  R -->|"reject + review_feedback"| W
+  R -->|approve| X["extract_visuals"]
+  X --> I["generate_images · real or offline"]
+  I --> D["deliver_assets · SKU and approval check"]
+  D --> E(["END"])
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
+```
+
+### Interrupt、thread_id 与 PostgreSQL 恢复
+
+状态接口与 SSE 从现有图状态或事件读取中断信息。恢复使用同一所有者范围的 thread，并通过 Command(resume=...) 重新进入中断节点。
+
+[Mermaid](diagrams/checkpoint-resume.mmd) · [SVG](diagrams/checkpoint-resume.svg) · [workflow.py L314](../../../02-content-agent/app/api/v1/workflow.py#L314) · [workflow.py L779](../../../02-content-agent/app/api/v1/workflow.py#L779) · [utils.py L24](../../../02-content-agent/app/graph/utils.py#L24)
+
+```mermaid
+sequenceDiagram
+  actor U as Editor
+  participant API as 02 FastAPI
+  participant L as LangGraph
+  participant PG as AsyncPostgresSaver
+  U->>API: Start with topic_direction
+  API->>L: ainvoke with owner-prefixed thread_id
+  L->>PG: Persist graph and interrupt state
+  L-->>API: Topic or draft review interrupt
+  API-->>U: thread_id and interrupt details
+  U->>API: Resume thread and send choice or feedback
+  API->>API: Check thread and supported action
+  API->>PG: Load state for same thread_id
+  alt Valid pending interrupt
+    API->>L: Command with resume value
+    L->>L: Resume selection or route review decision
+    L->>PG: Persist resulting checkpoint
+    L-->>U: Updated state or SSE events
+  else Invalid owner or action
+    API-->>U: Reject resume
+  end
 ```
 
 ## 代码与契约

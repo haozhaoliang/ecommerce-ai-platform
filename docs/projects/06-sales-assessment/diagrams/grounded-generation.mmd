@@ -1,0 +1,24 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  U["Reviewer · POST /api/quiz/generate<br/>category, count, product_code"] --> ACL{"assessment permission and valid product?"}
+  ACL -->|rejected| ERR["401 / 403 / 404 / 422"]:::error
+  ACL -->|valid| Q["Select KnowledgeArticle<br/>published + verified + category/Product scope"]
+  Q --> TRUST{"Any trusted source?"}
+  TRUST -->|no| EMPTY["422 · no ungrounded draft"]:::error
+  TRUST -->|yes| MODE{"quiz_offline_mode"}
+  MODE -->|yes| TEMPLATE["Deterministic template"]
+  MODE -->|no| CHAT["Configured chat provider<br/>reference answer and JSON question array"]:::llm
+  CHAT -->|"invalid or failed"| E["Generation failure"]:::error
+  CHAT --> DB
+  TEMPLATE --> DB[("Quiz, pending_review<br/>questions, source_refs and generation_mode")]:::data
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

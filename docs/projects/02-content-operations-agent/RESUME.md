@@ -59,3 +59,11 @@ The screenshot shows the offline topic gate. A historical real-text run delivere
 - FastAPI workflow start.
 
 Claim review: historical, offline and currently validated results are scoped separately in the [evidence register](../../public/VERIFICATION.md).
+
+## 技术表述核对 / Claim boundaries
+
+补充说明 AsyncPostgresSaver 以 thread_id 保存中断状态，两个 interrupt 由人工决定。文本和图片 Provider 独立。
+
+Explain the two human interrupts and thread-scoped PostgreSQL checkpoints. Text and image provider settings are independent.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

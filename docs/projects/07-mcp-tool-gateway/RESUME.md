@@ -59,3 +59,11 @@ Earlier runs verified service health, scoped authorization and a catalog stdio c
 - HTTP request with key.
 
 Claim review: historical, offline and currently validated results are scoped separately in the [evidence register](../../public/VERIFICATION.md).
+
+## 技术表述核对 / Claim boundaries
+
+检索与记忆工具绑定已认证的项目 ID。QuotaTracker 仅进程内按日期计数，独立目录 stdio 不经过 HTTP 网关。
+
+RAG and memory are bound to the authenticated project. Quota is process-local, and the catalog stdio adapter bypasses the HTTP Gateway.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

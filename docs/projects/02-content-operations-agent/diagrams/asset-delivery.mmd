@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant D as deliver_assets_node
+  participant A as Shared authentication
+  participant R as 05 generated delivery
+  participant P as PostgreSQL receipt and assets
+  D->>D: Confirm approved, matched Product and SKU
+  opt Delivery requested
+    D->>A: POST /api/auth/login · scoped 02 identity
+    A-->>D: Access token or explicit failure
+    D->>R: POST /api/asset-governance/generated
+    Note over D,R: thread_id, SKU, version, draft and image refs
+    R->>P: Lookup hash of task, SKU and version
+    alt First delivery
+      R->>P: Insert receipt and pending/draft assets
+      R-->>D: Report pending review
+    else Same digest
+      R-->>D: Return existing receipt
+    else Different digest
+      R-->>D: 409 conflict
+    end
+  end

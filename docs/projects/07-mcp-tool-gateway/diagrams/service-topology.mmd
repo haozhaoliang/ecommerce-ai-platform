@@ -1,0 +1,30 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  UI["07 examples: customer-service / writing-assistant"] --> HTTP["FastAPI HTTP Gateway :8007<br/>X-API-Key, Logger, Auth, QuotaTracker"]:::control
+  MG["07 management page"] -->|public health| HTTP
+  HTTP --> ROUTE["router.py · tool/list, tool/call, prompt/get"]
+  ROUTE --> MCP["MCPClientManager · config.yaml<br/>Streamable HTTP sessions"]:::tool
+  subgraph Services["Loopback MCP servers"]
+    MCP --> L["LLM Gateway :9001"]
+    MCP --> R["RAG Service :9002"]
+    MCP --> M["Memory Service :9003"]
+    MCP --> P["Prompt Hub :9004"]
+  end
+  L -->|"separate configured Chat and Embedding"| PR["OpenAI-compatible endpoints"]:::llm
+  R --> CH[("Per-project Chroma collections")]:::data
+  M --> SQ[("SQLite keyed by project/session")]:::data
+  P --> J["JSON prompt templates"]
+  CLIENT["Separate MCP stdio client"] --> STD["catalog-stdio subprocess<br/>catalog_lookup(sku_code)"]
+  STD -->|"scoped login + availability"| CAT["Shared read-only catalog API"]
+  STD -. "synthetic result when catalog URL unset" .-> OFF["CATALOG_DATA_JSON"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

@@ -1,0 +1,25 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  subgraph Runtime["Application-level adapters"]
+    A["01 Agent"] --> C["Configured chat and independent retrieval adapters"]
+    B["02 content"] --> D["Text mode + image mode"]
+    W["03 worker"] --> ASR["Groq or native Bailian ASR<br/>configured analysis LLM"]
+    S["Shared backend"] --> Q["Configured quiz / distillation / vision<br/>optional retrieval adapters"]
+  end
+  subgraph Gateway["Separate 07 path"]
+    EX["07 example clients"] --> GW["Project-scoped HTTP Gateway"]
+    GW --> L["MCP LLM Gateway<br/>chat and embedding endpoints"]
+  end
+  C & D & ASR & Q & L -. "explicit module configuration" .-> P["External providers"]:::llm
+  OFF["Isolated demo: mock, local retrieval and prepared clips"]:::control
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

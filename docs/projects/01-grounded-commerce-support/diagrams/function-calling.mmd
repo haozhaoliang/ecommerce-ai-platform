@@ -1,0 +1,32 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  START(["START"]) --> M["model · Agent.call"]:::llm
+  M --> R{"Model result"}
+  R -->|"nonempty tools · at most 8 unique IDs"| E["execute · pending[pending_index]"]:::tool
+  R -->|plain reply requiring evidence| COR["Inject correction if fewer than 2 attempts"]
+  COR --> M
+  R -->|allowed plain reply| END(["END · completed"])
+  R -->|cancel, deadline, exhausted or invalid output| ERR(["END · incomplete"]):::error
+  E --> V{"Registry schema and permission checks"}
+  V -->|"invalid or refused"| TR["Append structured tool error"]
+  V -->|approved tool call| F{"Tool name is finish?"}
+  F -->|no| RES["Execute, reuse, or interrupt for approval"]
+  F -->|yes| CHECK{"Finish evidence and business guards valid?"}
+  CHECK -->|yes| END
+  CHECK -->|"recoverable"| TR
+  CHECK -->|"fatal or exhausted"| ERR
+  TR --> NEXT{"More pending calls?"}
+  RES --> NEXT
+  NEXT -->|yes| E
+  NEXT -->|no| M
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

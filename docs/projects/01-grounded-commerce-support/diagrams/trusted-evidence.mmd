@@ -1,0 +1,31 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  subgraph Live["IntegratedCommerce.facts · live business API"]
+    P["Catalog and effective-price by SKU"] --> PF{"Valid current price?"}
+    PF -->|no| E["No trustworthy price fact"]:::error
+    PF -->|yes| S["Availability + per-location observed_at"]
+    S -->|fresh| FACT["Price + available inventory"]
+    S -->|"missing locations / malformed availability"| E
+    S -->|"stale location timestamp"| PART["Valid price + inventory_error<br/>no confirmed stock"]
+  end
+  subgraph Knowledge["Knowledge evidence"]
+    K["Search items carry ID/version/citation"] --> SNAP["Recheck authorized published snapshot<br/>and active index snapshot"]
+    SNAP -->|"withdrawn or changed"| BAD["Reject selected evidence"]:::error
+  end
+  FACT --> V["Finish evidence_ids → owner, permission, freshness"]:::control
+  PART --> V
+  SNAP -->|current| V
+  V --> C["Citations must occur in selected knowledge evidence<br/>numeric claims need source and subject match"]
+  C -->|passes| OUT["Complete answer or explicit partial gaps"]
+  C -->|fails| FIX["Bounded correction or incomplete outcome"]:::error
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

@@ -10,67 +10,167 @@ React, FastAPI, SQLAlchemy, PostgreSQL, pgvector. UI :3004; shared :8004; Postgr
 
 [`commerce_flow.py`](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py) · [`commerce_flow.py`](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py) · [`rag_distiller.py`](../../../shared/ai-sale-suite/backend/app/services/rag_distiller.py) · [`commerce_embedding.py`](../../../shared/ai-sale-suite/backend/app/services/commerce_embedding.py) · [`commerce_reranker.py`](../../../shared/ai-sale-suite/backend/app/services/commerce_reranker.py)
 
-## Architecture
+## Technical diagrams / 技术图解
+
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+
+### Shared product and knowledge entities
+
+Solid relationships denote modeled foreign keys. asset_ids is JSON and published_knowledge_id is a tracked reference, not a declared foreign key. Files stay in storage; KnowledgeDocument stores reviewed text.
+
+实线表示 ORM 外键关系。asset_ids 是 JSON 标识集合，published_knowledge_id 是关联引用而非声明的外键。素材文件由存储服务管理，KnowledgeDocument 保存治理正文。
+
+[Mermaid](diagrams/knowledge-er.mmd) · [SVG](diagrams/knowledge-er.svg) · [catalog.py](../../../shared/ai-sale-suite/backend/app/models/catalog.py) · [commerce_flow.py L23](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L23) · [chat.py L288](../../../shared/ai-sale-suite/backend/app/models/chat.py#L288)
 
 ```mermaid
-flowchart LR
-    N0["Review request and role"] -->|"request"| N1["Shared governance API"]
-    N1["Shared governance API"] -->|"validation"| N2["Knowledge document"]
-    N2["Knowledge document"] -->|"dispatch"| N3["Verified snapshot"]
+---
+config:
+  themeCSS: ".edgeLabel text{fill:#162636!important}.edgeLabel rect{fill:#EDF4F8!important;opacity:1}"
+---
+erDiagram
+  PRODUCT ||--o{ SKU : has
+  PRODUCT ||--o{ KNOWLEDGE_DOCUMENT : owns
+  SKU |o--o{ KNOWLEDGE_DOCUMENT : optional_scope
+  SKU ||--o{ MEDIA_ASSET : labels
+  SKU ||--o{ GENERATED_DELIVERY : receives
+  KNOWLEDGE_DOCUMENT |o--o{ GENERATED_DELIVERY : linked_document_fk
+  GENERATED_DELIVERY }o..o{ MEDIA_ASSET : asset_ids_json
+  KNOWLEDGE_DOCUMENT |o..o| KNOWLEDGE_ARTICLE : published_id_reference
+  KNOWLEDGE_DOCUMENT {
+    string id PK
+    string product_id FK
+    string sku_id FK
+    string status
+    string dedup_key UK
+    int version
+    int published_knowledge_id
+  }
+  KNOWLEDGE_ARTICLE {
+    int id PK
+    string status
+    boolean is_verified
+    int version
+    string source_ref
+  }
 ```
 
-## Control and data flow
+### Knowledge intake, cleanup and gated approval
+
+Direct document intake can clean text and deduplicate on Idempotency-Key. Delivery submission and model-assisted extraction are distinct paths. A video delivery starts with metadata; review must supply text that is usable independently.
+
+直接导入接口清洗正文，并可用 Idempotency-Key 去重。交付送审与模型辅助提炼是独立入口。视频资料初始只有元数据，审批需要填写可独立使用的知识正文。
+
+[Mermaid](diagrams/intake-and-review.mmd) · [SVG](diagrams/intake-and-review.svg) · [commerce_flow.py L49](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L49) · [asset_governance.py L115](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L115) · [rag_distiller.py](../../../shared/ai-sale-suite/backend/app/services/rag_distiller.py) · [test_stage9_backflow.py](../../../tests/test_stage9_backflow.py)
 
 ```mermaid
-flowchart LR
-    N0["待审资料 / Pending document"] -->|"input"| N1["正文审核 / Text review"]
-    N1["正文审核 / Text review"] -->|"state"| N2["发布与快照 / Publish and snapshot"]
-    N2["发布与快照 / Publish and snapshot"] -->|"result"| N3["撤回 / Withdrawal"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  DOC["Direct document import<br/>Product + optional SKU + raw text"] --> CLEAN["_clean_text; optional dedup lookup"]:::control
+  CLEAN -->|"new key"| ST[("KnowledgeDocument · pending")]:::data
+  CLEAN -->|"same dedup key"| OLD["Return existing record"]
+  DEL["05 submit-knowledge<br/>all referenced assets approved"] --> LINK["Record delivery, source, SKU and version"]
+  LINK --> ST
+  DIST["Separate RagDistiller<br/>configured provider or rule fallback"]:::llm --> DOUT["Distilled output; outside this commerce publish route"]
+  ST --> RV["04 reviewer reviews or adds usable text"]
+  RV --> D{"Decision and usable body"}
+  D -->|"approve, text present"| AP["approved"]
+  D -->|"video metadata only"| FAIL["Approval blocked"]:::error
+  D -->|reject| REJ["rejected"]
+  AP --> PUB["Explicit publish creates verified article"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-## Interaction sequence
+### Publication, withdrawal and consumer freshness
 
-```mermaid
-sequenceDiagram
-    participant C as Review request and role
-    participant K as Shared governance API
-    participant G as Knowledge document
-    participant S as Verified snapshot
-    C->>K: Submit
-    K->>G: Require approved text
-    alt Eligible
-        G-->>K: Validated state
-        K->>S: Publish or withdraw
-        S-->>K: Result or reference
-        K-->>C: Publish version or block
-    else Rejected or unavailable
-        G-->>K: Error or empty evidence
-        K-->>C: Explicit status
-    end
-```
+The snapshot includes published, verified articles with usable content. In Integrated mode 01 validates complete and rebuilds its local index when the data differs, then checks current article version again at Finish.
 
-## Lifecycle and failure handling
+快照只返回已发布、已验证且有可用正文的文章。01 Integrated 读取时检查 complete，数据变化时重建本地索引，并在 Finish 复查文章版本。
+
+[Mermaid](diagrams/publication-state.mmd) · [SVG](diagrams/publication-state.svg) · [commerce_flow.py L161](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L161) · [commerce_flow.py L185](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [commerce_flow.py L233](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L233) · [commerce_flow.py L251](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L251) · [application.py L38](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [agent.py L485](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L485)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Input
-    state "Review request and role" as Input
-    state "Shared governance API" as Check
-    state "Knowledge document" as Work
-    state "Outcome persisted or reported" as Done
-    Input --> Check
-    Check --> Work: allowed
-    Check --> Failed: blocked
-    Work --> Done: completed
-    Work --> Failed: error
-    Work --> Check: Review and resubmit
-    Done --> [*]
-    Failed --> [*]
+  [*] --> Pending: import or approved asset submitted
+  Pending --> Approved: reviewer accepts body
+  Pending --> Rejected: reviewer rejects
+  Rejected --> Approved: reviewer reconsiders with valid body
+  Approved --> Published: POST publish creates verified article
+  Published --> Withdrawn: POST withdraw clears verified
+  state Published {
+    [*] --> SnapshotEligible
+    SnapshotEligible --> SnapshotEligible: knowledge.public reads complete snapshot
+  }
+  state Withdrawn {
+    [*] --> SnapshotExcluded
+    SnapshotExcluded --> SnapshotExcluded: later consumers cannot cite withdrawn version
+  }
 ```
 
-These diagrams describe business or execution states. Diagram aliases are explanatory labels; use the source links above for exact API and persistence names.
+### 01 trusted snapshot synchronization
 
-空正文不能发布；未审批、拒绝和撤回都不进入可信快照；缺迁移要按 SQL 版本升级。
+This sequence represents 01 authorization and synchronization. The 06 generation path is shown separately because both 04 and 06 use the same database and 06 does not consume this HTTP snapshot.
+
+该图展示 01 的授权读取和同步。06 与 04 同库直接查文章，路径见下一图，不经此快照接口。
+
+[Mermaid](diagrams/consumer-sync.mmd) · [SVG](diagrams/consumer-sync.svg) · [commerce_flow.py L250](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L250) · [application.py L38](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [agent.py L485](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L485) · [test_stage9_backflow.py](../../../tests/test_stage9_backflow.py)
+
+```mermaid
+sequenceDiagram
+  participant U as 04 Reviewer
+  participant S as Shared knowledge API
+  participant P as PostgreSQL articles
+  participant A as 01 Integrated Application
+  participant F as Local versioned RAG index
+  U->>S: Approve then POST publish
+  S->>P: Commit published verified article
+  A->>S: GET /api/commerce-flow/knowledge/snapshot
+  S->>P: Filter published, verified and usable
+  S-->>A: complete and documents with versions
+  alt Complete and authorized
+    A->>F: Rebuild when contents or embedding change
+    A->>S: Finish rechecks authoritative snapshot
+  else Missing snapshot or version withdrawn
+    A->>A: Reject stale evidence and stop old citation
+  end
+```
+
+### 04 publication to 06 consumption
+
+06 queries the shared KnowledgeArticle table through its quiz service. It carries published source IDs and versions on the quiz, with no per-question attribution guarantee.
+
+06 的 quiz 服务从共享 KnowledgeArticle 表读取发布知识。试卷保存来源 ID 和版本，未保证逐题绑定来源。
+
+[Mermaid](diagrams/assessment-consumer.mmd) · [SVG](diagrams/assessment-consumer.svg) · [commerce_flow.py L185](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [quiz.py L42](../../../shared/ai-sale-suite/backend/app/services/quiz.py#L42) · [quiz.py L89](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L89) · [test_stage10a_quiz_integration.py](../../../tests/test_stage10a_quiz_integration.py)
+
+```mermaid
+sequenceDiagram
+  participant R as 04 Reviewer
+  participant P as Shared PostgreSQL
+  participant Q as 06 generate_quiz
+  participant K as Quiz knowledge selection
+  R->>P: Publish reviewed article through shared API
+  Q->>K: Product scope and category
+  K->>P: Read published and verified KnowledgeArticle
+  alt Eligible sources
+    P-->>K: IDs, version and reviewed body
+    K-->>Q: Approved knowledge context
+    Q->>P: Store pending_review draft and quiz-level source_refs
+  else No trusted sources
+    Q-->>Q: Reject generation with 422
+  end
+```
 
 ## Architecture comparison / 技术取舍
 

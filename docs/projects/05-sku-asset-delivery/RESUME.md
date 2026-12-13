@@ -59,3 +59,11 @@ Earlier synthetic checks verified download integrity, replay, conflicting-byte r
 - 02 metadata or 03 MP4.
 
 Claim review: historical, offline and currently validated results are scoped separately in the [evidence register](../../public/VERIFICATION.md).
+
+## 技术表述核对 / Claim boundaries
+
+使用稳定交付键、内容摘要与补偿清理。对象存储和数据库之间没有分布式事务。
+
+Use stable delivery identity, content hashing and compensating object cleanup. This does not constitute exactly-once delivery.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

@@ -59,3 +59,11 @@ Synthetic contracts cover export governance, metrics, tampering and split leakag
 - Read authorized labeled rows.
 
 Claim review: historical, offline and currently validated results are scoped separately in the [evidence register](../../public/VERIFICATION.md).
+
+## 技术表述核对 / Claim boundaries
+
+导出、完整性校验和已有预测评估由独立 CLI 执行。结果不证明已训练模型，也不证明消除语义近重复。
+
+Separate CLI paths export, verify, and score existing predictions. Digests and group checks do not establish training success or semantic isolation.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

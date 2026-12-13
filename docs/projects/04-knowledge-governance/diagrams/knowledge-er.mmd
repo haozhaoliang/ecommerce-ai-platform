@@ -1,0 +1,29 @@
+---
+config:
+  themeCSS: ".edgeLabel text{fill:#162636!important}.edgeLabel rect{fill:#EDF4F8!important;opacity:1}"
+---
+erDiagram
+  PRODUCT ||--o{ SKU : has
+  PRODUCT ||--o{ KNOWLEDGE_DOCUMENT : owns
+  SKU |o--o{ KNOWLEDGE_DOCUMENT : optional_scope
+  SKU ||--o{ MEDIA_ASSET : labels
+  SKU ||--o{ GENERATED_DELIVERY : receives
+  KNOWLEDGE_DOCUMENT |o--o{ GENERATED_DELIVERY : linked_document_fk
+  GENERATED_DELIVERY }o..o{ MEDIA_ASSET : asset_ids_json
+  KNOWLEDGE_DOCUMENT |o..o| KNOWLEDGE_ARTICLE : published_id_reference
+  KNOWLEDGE_DOCUMENT {
+    string id PK
+    string product_id FK
+    string sku_id FK
+    string status
+    string dedup_key UK
+    int version
+    int published_knowledge_id
+  }
+  KNOWLEDGE_ARTICLE {
+    int id PK
+    string status
+    boolean is_verified
+    int version
+    string source_ref
+  }

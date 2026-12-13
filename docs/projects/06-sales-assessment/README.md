@@ -16,20 +16,97 @@ Generate one question from published synthetic knowledge; compare the reviewer p
 
 ![AI Sales Training and Assessment running example](../../screenshots/06-assessment-draft.png)
 
-## Architecture and workflow
+## Technical architecture and execution
+
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+### Source-constrained quiz generation
+
+Generation saves quiz-level source_refs from published verified articles, not a reference per question. Offline templates are explicit. The real path parses the model response as JSON and has its own configuration and failure states.
+
+[Mermaid](diagrams/grounded-generation.mmd) · [SVG](diagrams/grounded-generation.svg) · [quiz.py L89](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L89) · [quiz.py L42](../../../shared/ai-sale-suite/backend/app/services/quiz.py#L42) · [quiz.py L118](../../../shared/ai-sale-suite/backend/app/services/quiz.py#L118) · [chat.py L360](../../../shared/ai-sale-suite/backend/app/models/chat.py#L360)
 
 ```mermaid
-flowchart LR
-    N0["Product or assessment request"] -->|"request"| N1["Assessment API"]
-    N1["Assessment API"] -->|"validation"| N2["Source and status checks"]
-    N2["Source and status checks"] -->|"dispatch"| N3["Quiz / attempt records"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  U["Reviewer · POST /api/quiz/generate<br/>category, count, product_code"] --> ACL{"assessment permission and valid product?"}
+  ACL -->|rejected| ERR["401 / 403 / 404 / 422"]:::error
+  ACL -->|valid| Q["Select KnowledgeArticle<br/>published + verified + category/Product scope"]
+  Q --> TRUST{"Any trusted source?"}
+  TRUST -->|no| EMPTY["422 · no ungrounded draft"]:::error
+  TRUST -->|yes| MODE{"quiz_offline_mode"}
+  MODE -->|yes| TEMPLATE["Deterministic template"]
+  MODE -->|no| CHAT["Configured chat provider<br/>reference answer and JSON question array"]:::llm
+  CHAT -->|"invalid or failed"| E["Generation failure"]:::error
+  CHAT --> DB
+  TEMPLATE --> DB[("Quiz, pending_review<br/>questions, source_refs and generation_mode")]:::data
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+### Reviewer preview and candidate start
+
+Server-side gates are checked on detail and start. A candidate receives filtered question fields and cannot start pending or rejected quizzes. Legacy records with null review_status retain compatibility.
+
+[Mermaid](diagrams/preview-and-start.mmd) · [SVG](diagrams/preview-and-start.svg) · [quiz.py L82](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L82) · [quiz.py L227](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L227) · [quiz.py L271](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L271) · [test_quiz_preview_permissions.py](../../../tests/test_quiz_preview_permissions.py)
+
 ```mermaid
-flowchart LR
-    N0["发布知识 / Published sources"] -->|"input"| N1["生成草稿 / Draft generation"]
-    N1["生成草稿 / Draft generation"] -->|"state"| N2["人工复核 / Human review"]
-    N2["人工复核 / Human review"] -->|"result"| N3["考生作答 / Candidate attempt"]
+sequenceDiagram
+  actor R as Reviewer
+  actor S as Candidate
+  participant Q as Quiz API
+  participant D as Shared PostgreSQL
+  R->>Q: GET /api/quiz/{id}
+  Q->>D: Read quiz and check review privilege
+  Q-->>R: Full preview and available source refs
+  R->>Q: POST review with approve or reject
+  Q->>D: Store review outcome and actor
+  S->>Q: GET quiz detail or POST start
+  alt Pending or rejected
+    Q-->>S: 403 preview or 409 start
+  else Candidate can access
+    Q-->>S: Filtered questions, no answer key
+    opt Start
+      Q->>D: Create answering attempt with owner
+    end
+  end
+```
+
+### Quiz review and grading lifecycles
+
+AI scoring is an optional configured call based on reference answers and a prompt rubric. Human review may act on submitted answers directly and writes independent fields. Representative accuracy and consistency have not been measured.
+
+[Mermaid](diagrams/assessment-lifecycle.mmd) · [SVG](diagrams/assessment-lifecycle.svg) · [quiz.py L158](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L158) · [quiz.py L300](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L300) · [quiz.py L330](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L330) · [quiz.py L372](../../../shared/ai-sale-suite/backend/app/routers/quiz.py#L372) · [quiz.py L200](../../../shared/ai-sale-suite/backend/app/services/quiz.py#L200)
+
+```mermaid
+stateDiagram-v2
+  state Quiz {
+    [*] --> pending_review: new quiz
+    pending_review --> approved: review approves
+    pending_review --> rejected: review rejects
+    rejected --> approved: later approval
+  }
+  approved --> answering: authorized candidate starts
+  state Attempt {
+    answering --> submitted: complete nonduplicate answers
+    submitted --> ai_graded: configured LLM grading parses JSON
+    submitted --> human_reviewed: human review without LLM
+    ai_graded --> human_reviewed: store separate human outcome
+    human_reviewed --> human_reviewed: authorized correction
+  }
+  note right of ai_graded
+    LLM errors leave the score unsaved.
+    Attempt access is owner or permitted reviewer.
+  end note
 ```
 
 ## Code and contracts

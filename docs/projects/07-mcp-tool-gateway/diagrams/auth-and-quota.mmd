@@ -1,0 +1,28 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  R["HTTP request"] --> T{"Health or API docs?"}
+  T -->|public| PUB["Health probes / docs; no project budget"]
+  T -->|protected| A{"AuthMiddleware maps X-API-Key"}
+  A -->|invalid| X["401"]:::error
+  A -->|valid| Q{"QuotaTracker daily project usage below limit?"}
+  Q -->|no| TOO["429"]:::error
+  Q -->|yes| ROUTE{"RAG or Memory tool call?"}
+  ROUTE -->|yes| B{"Provided project_id conflicts?"}
+  B -->|conflict| F["403 before forwarding"]:::error
+  B -->|matches or omitted| NS["Bind authenticated project_id"]
+  NS --> MCP["Dispatch to downstream MCP"]
+  ROUTE -->|other protected operation| MCP
+  MCP -->|chat completion usage present| UP["Increment process-local tokens"]
+  MCP -->|other result| OUT["Return response"]
+  UP --> OUT
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

@@ -1,0 +1,21 @@
+sequenceDiagram
+  actor U as Editor
+  participant API as 02 FastAPI
+  participant L as LangGraph
+  participant PG as AsyncPostgresSaver
+  U->>API: Start with topic_direction
+  API->>L: ainvoke with owner-prefixed thread_id
+  L->>PG: Persist graph and interrupt state
+  L-->>API: Topic or draft review interrupt
+  API-->>U: thread_id and interrupt details
+  U->>API: Resume thread and send choice or feedback
+  API->>API: Check thread and supported action
+  API->>PG: Load state for same thread_id
+  alt Valid pending interrupt
+    API->>L: Command with resume value
+    L->>L: Resume selection or route review decision
+    L->>PG: Persist resulting checkpoint
+    L-->>U: Updated state or SSE events
+  else Invalid owner or action
+    API-->>U: Reject resume
+  end

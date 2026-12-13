@@ -1,0 +1,28 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  U["Owned session + message<br/>Application.new_task"] --> CTX["build_context · bounded history<br/>sanitize inherited evidence"]
+  CTX --> M
+  subgraph Runtime["One Agent · LangGraph"]
+    M["model · filtered schemas<br/>context and token preflight"]:::llm --> X["execute · Registry.validate<br/>owner, deadline, tool ceiling"]:::tool
+    X -->|knowledge, facts or memory| T["Bounded tool result<br/>or structured error"]:::tool
+    T --> M
+    X -->|request_plan| PL["Hybrid Auto:<br/>record plan and upgrade route"]
+    PL --> M
+    X -->|finish| V["verify + guard_business"]:::control
+    V -->|valid| END["Persist answer and citations"]
+    V -->|"bounded correction"| M
+  end
+  P["Configured or mock<br/>chat Provider"]:::llm -. "chat" .-> M
+  CTX -. "task ID" .-> S[("SQLite checkpoint")]:::data
+  M -->|"cancel, deadline<br/>or budget"| F["Incomplete"]:::error
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

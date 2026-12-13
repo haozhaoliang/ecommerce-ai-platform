@@ -1,0 +1,21 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  USER["Data engineer CLI invocation"] --> A["prepare_sft.py · required session prefix"]
+  A --> DB[("Authorized reviewed dataset<br/>labeled_conversations")]:::data
+  DB --> AP{"Human approval and usable messages?"}
+  AP -->|"no"| RJ["Reject with reason"]
+  AP -->|"yes"| CLEAN["Redact + dedup + group by session"]
+  CLEAN --> FILES[("train, validation, test JSONL<br/>manifest.json with hashes")]:::data
+  FILES --> VERIFY["verify_dataset.py · read-only integrity checks"]
+  EVAL["Separate CLI + precomputed prediction JSONL"] --> SCORE["Exact match and char-overlap F1"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

@@ -1,0 +1,25 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  DOC["Direct document import<br/>Product + optional SKU + raw text"] --> CLEAN["_clean_text; optional dedup lookup"]:::control
+  CLEAN -->|"new key"| ST[("KnowledgeDocument · pending")]:::data
+  CLEAN -->|"same dedup key"| OLD["Return existing record"]
+  DEL["05 submit-knowledge<br/>all referenced assets approved"] --> LINK["Record delivery, source, SKU and version"]
+  LINK --> ST
+  DIST["Separate RagDistiller<br/>configured provider or rule fallback"]:::llm --> DOUT["Distilled output; outside this commerce publish route"]
+  ST --> RV["04 reviewer reviews or adds usable text"]
+  RV --> D{"Decision and usable body"}
+  D -->|"approve, text present"| AP["approved"]
+  D -->|"video metadata only"| FAIL["Approval blocked"]:::error
+  D -->|reject| REJ["rejected"]
+  AP --> PUB["Explicit publish creates verified article"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

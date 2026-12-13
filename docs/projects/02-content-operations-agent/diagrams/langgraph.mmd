@@ -1,0 +1,25 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  S(["START"]) --> PLAN
+  subgraph Topics["topic_selection compiled subgraph"]
+    PLAN["plan_topics · structured candidates"]:::llm --> PICK["human_select_topic · interrupt"]:::control
+    PICK -->|"selection resumes"| TS["Subgraph END · selected_topic"]
+  end
+  TS --> W["write_draft · text LLM"]:::llm
+  W --> R["human_review · interrupt"]:::control
+  R -->|"reject + review_feedback"| W
+  R -->|approve| X["extract_visuals"]
+  X --> I["generate_images · real or offline"]
+  I --> D["deliver_assets · SKU and approval check"]
+  D --> E(["END"])
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

@@ -12,7 +12,7 @@
 
 ## 5 分钟技术说明
 
-打开 [业务时序图](ARCHITECTURE.md#interaction-sequence)。以 start/state/resume 以 thread_id 定位状态；可选 product_id、sku_id、delivery_version；resume 使用 select_topic、approve、reject。 为入口，沿着 [`workflow.py`](../../../02-content-agent/app/api/v1/workflow.py) · [`workflow.py`](../../../02-content-agent/app/graph/workflow.py) · [`utils.py`](../../../02-content-agent/app/graph/utils.py) · [`delivery.py`](../../../02-content-agent/app/graph/nodes/delivery.py) · [`usage_ledger.py`](../../../02-content-agent/app/services/usage_ledger.py) 说明代码责任、状态门禁及降级。最后交代 驳回回草稿节点；缺 product/SKU 其中一项拒绝；无服务身份不匿名交付；显式离线用量独立记录。
+打开 [业务时序图](ARCHITECTURE.md#interrupt-and-postgresql-resume)。以 start/state/resume 以 thread_id 定位状态；可选 product_id、sku_id、delivery_version；resume 使用 select_topic、approve、reject。 为入口，沿着 [`workflow.py`](../../../02-content-agent/app/api/v1/workflow.py) · [`workflow.py`](../../../02-content-agent/app/graph/workflow.py) · [`utils.py`](../../../02-content-agent/app/graph/utils.py) · [`delivery.py`](../../../02-content-agent/app/graph/nodes/delivery.py) · [`usage_ledger.py`](../../../02-content-agent/app/services/usage_ledger.py) 说明代码责任、状态门禁及降级。最后交代 驳回回草稿节点；缺 product/SKU 其中一项拒绝；无服务身份不匿名交付；显式离线用量独立记录。
 
 ## 20 道实现与验证题
 
@@ -143,3 +143,11 @@ PostgreSQL 保存线程状态，thread_id 标记中断位置。 交付同时需�
 ## 容易受到质疑的内容和补强建议
 
 公开截图显示第一次选题中断。历史真实文本经过选题、草稿和人工环节后交付 05，配图离线。真实配图暂无验收。 复习「线程隔离」的对照实验与「文案审核通过与商品素材入库是不同动作」的失败路径，现场先定位源码再报证据，避免把技术方向陈述为完整生产能力。
+
+## 读图时必须说明的边界
+
+补充说明 AsyncPostgresSaver 以 thread_id 保存中断状态，两个 interrupt 由人工决定。文本和图片 Provider 独立。
+
+Explain the two human interrupts and thread-scoped PostgreSQL checkpoints. Text and image provider settings are independent.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

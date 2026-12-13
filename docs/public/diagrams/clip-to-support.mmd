@@ -1,0 +1,18 @@
+sequenceDiagram
+  participant B as 03 browser
+  participant P as 03 delivery proxy
+  participant A as 05 shared receiver
+  actor R as Asset and knowledge reviewer
+  participant K as 04 knowledge API
+  participant C as 01 consumer
+  B->>B: Use plan and original video to export MP4
+  B->>P: POST /api/delivery/clips
+  P->>P: Match SKU and completed task clip
+  P->>A: Scoped login then forward multipart bytes
+  A-->>P: Receipt, digest and pending asset
+  R->>A: Download, approve and submit knowledge
+  A->>K: Shared database creates pending reference
+  R->>K: Add usable text, approve, then publish
+  C->>K: Fetch verified published snapshot
+  K-->>C: Text and source lineage, ID/version
+  C->>C: Validate citation against active version at Finish

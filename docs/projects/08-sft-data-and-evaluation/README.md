@@ -16,20 +16,105 @@ Inspect the static status page, evaluate supplied synthetic predictions, then ve
 
 ![LLM SFT Data Engineering and Offline Evaluation running example](../../screenshots/08-training-status.png)
 
-## Architecture and workflow
+## Technical architecture and execution
+
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+### Authorized SFT export and verification
+
+The export reads approved rows from an authorized SQLAlchemy connection with a required session prefix. The static page does not start these CLIs. Prediction evaluation is a separate command with no model execution.
+
+[Mermaid](diagrams/dataset-architecture.mmd) · [SVG](diagrams/dataset-architecture.svg) · [prepare_sft.py L19](../../../08-model-finetuning/prepare_sft.py#L19) · [prepare_sft.py L73](../../../08-model-finetuning/prepare_sft.py#L73) · [verify_dataset.py L12](../../../08-model-finetuning/verify_dataset.py#L12) · [evaluate_predictions.py L8](../../../08-model-finetuning/evaluate_predictions.py#L8)
 
 ```mermaid
-flowchart LR
-    N0["Reviewed rows or predictions"] -->|"request"| N1["Export or evaluation CLI"]
-    N1["Export or evaluation CLI"] -->|"validation"| N2["Grouping and format checks"]
-    N2["Grouping and format checks"] -->|"dispatch"| N3["JSONL + manifest"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  USER["Data engineer CLI invocation"] --> A["prepare_sft.py · required session prefix"]
+  A --> DB[("Authorized reviewed dataset<br/>labeled_conversations")]:::data
+  DB --> AP{"Human approval and usable messages?"}
+  AP -->|"no"| RJ["Reject with reason"]
+  AP -->|"yes"| CLEAN["Redact + dedup + group by session"]
+  CLEAN --> FILES[("train, validation, test JSONL<br/>manifest.json with hashes")]:::data
+  FILES --> VERIFY["verify_dataset.py · read-only integrity checks"]
+  EVAL["Separate CLI + precomputed prediction JSONL"] --> SCORE["Exact match and char-overlap F1"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+### Deterministic split and sanitization
+
+The requested 80/10/10 policy partitions SHA-256 buckets, not exact proportions on small datasets. Content hashes cover normalized messages. A missing session_id falls back to record ID; rule masking and digest deduplication do not guarantee semantic anonymization or near-duplicate detection.
+
+[Mermaid](diagrams/grouped-split.mmd) · [SVG](diagrams/grouped-split.svg) · [prepare_sft.py L10](../../../08-model-finetuning/prepare_sft.py#L10) · [prepare_sft.py L19](../../../08-model-finetuning/prepare_sft.py#L19) · [test_close_data_portal.py](../../../tests/test_close_data_portal.py) · [dataset-offline.json](../../evaluation/dataset-offline.json)
+
 ```mermaid
-flowchart LR
-    N0["已审核输入 / Approved input"] -->|"input"| N1["脱敏与去重 / Redact and deduplicate"]
-    N1["脱敏与去重 / Redact and deduplicate"] -->|"state"| N2["会话分组 / Group and split"]
-    N2["会话分组 / Group and split"] -->|"result"| N3["校验与评分 / Verify and evaluate"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  S["Rows in stable id order"] --> HUMAN{"approved and reviewer metadata present?"}
+  HUMAN -->|no| BAD["Record rejection reason; no body"]:::error
+  HUMAN -->|yes| STRUCT{"Parsed user/assistant list with valid turn order?"}
+  STRUCT -->|no| BAD
+  STRUCT -->|yes| PII["Regex redaction and stripped message text"]
+  PII --> H{"SHA-256 of canonical messages already seen?"}
+  H -->|yes| BAD
+  H -->|no| GROUP["Group hash of session_id or record ID"]
+  GROUP --> BUCKET["int(first 8 hex chars, 16) % 100"]
+  BUCKET -->|0 to 79| TR["train.jsonl"]
+  BUCKET -->|80 to 89| VA["validation.jsonl"]
+  BUCKET -->|90 to 99| TE["test.jsonl"]
+  TR --> M["Manifest: file hashes, counts, source groups, version"]
+  VA --> M
+  TE --> M
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
+```
+
+### Offline prediction scoring
+
+The evaluator consumes precomputed predictions. It removes whitespace and compares full strings for EM; character F1 uses multiset overlap, including repeated characters. It measures neither inference quality in production nor factual grounding.
+
+[Mermaid](diagrams/prediction-metrics.mmd) · [SVG](diagrams/prediction-metrics.svg) · [evaluate_predictions.py L8](../../../08-model-finetuning/evaluate_predictions.py#L8) · [dataset_benchmark.py](../../../scripts/evaluation/dataset_benchmark.py)
+
+```mermaid
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  P["JSONL with reference and prediction"] --> E{"At least one row?"}
+  E -->|no| R["Raise ValueError"]:::error
+  E -->|yes| W["Remove whitespace from both strings"]
+  W --> EM["Exact match · whole string comparison"]
+  W --> C["Multiset overlap · Counter(ref) ∩ Counter(pred)"]
+  C --> F["F1 = 2 × overlap / (len(ref) + len(pred))<br/>both empty → 1"]
+  EM --> AVG["Average each metric across actual rows"]
+  F --> AVG
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
 ## Code and contracts

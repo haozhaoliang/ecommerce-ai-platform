@@ -59,3 +59,11 @@ Synthetic browser and contract checks cover publication, withdrawal and downstre
 - Source and SKU are linked.
 
 Claim review: historical, offline and currently validated results are scoped separately in the [evidence register](../../public/VERIFICATION.md).
+
+## 技术表述核对 / Claim boundaries
+
+素材批准、知识正文审批、版本发布为独立动作。01 读授权快照，06 在共享后端直接读已发布知识。
+
+Asset review and knowledge publication are separate. 01 fetches a snapshot; 06 reads verified articles within the shared backend.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

@@ -1,0 +1,19 @@
+sequenceDiagram
+  actor R as Reviewer
+  actor S as Candidate
+  participant Q as Quiz API
+  participant D as Shared PostgreSQL
+  R->>Q: GET /api/quiz/{id}
+  Q->>D: Read quiz and check review privilege
+  Q-->>R: Full preview and available source refs
+  R->>Q: POST review with approve or reject
+  Q->>D: Store review outcome and actor
+  S->>Q: GET quiz detail or POST start
+  alt Pending or rejected
+    Q-->>S: 403 preview or 409 start
+  else Candidate can access
+    Q-->>S: Filtered questions, no answer key
+    opt Start
+      Q->>D: Create answering attempt with owner
+    end
+  end

@@ -19,49 +19,125 @@
 
 ## 系统分层与业务链
 
+流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+
+### 平台运行拓扑与集成边界
+
+门户负责状态与入口，不代理所有业务请求。04–06 保留独立前端、共用后端。实线为已有调用或入口，虚线表示可选模式、健康探测或依赖配置的接入。08 是静态入口和离线 CLI，07 有独立示例客户端。各模块的 Provider 边界见配套图。
+
+[Mermaid](docs/public/diagrams/runtime-topology.mmd) · [SVG](docs/public/diagrams/runtime-topology.svg) · [server.py](portal/server.py) · [app.js](portal/app.js) · [main.py](shared/ai-sale-suite/backend/app/main.py) · [application.py L38](01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [config.yaml](07-mcp-agent-platform/gateway/config.yaml) · [prepare_sft.py L73](08-model-finetuning/prepare_sft.py#L73)
+
 ```mermaid
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
 flowchart TB
-    U["运营、审核员、销售或客户"] --> P["统一门户与状态"]
-    P --> A["01 客服工作台"]
-    P --> B["02 Vue 内容运营和 03 React 切片"]
-    P --> C["04 审核、05 素材与 06 考核"]
-    P --> D["07 管理与 08 静态工具页"]
-    A --> AE["01 Agent、目录适配与本地索引"]
-    B --> G["02 LangGraph 与 03 任务 API"]
-    C --> S["共享 FastAPI · 目录、权限、治理、考核"]
-    G -->|"授权交付"| S
-    AE -->|"目录与可信快照"| S
-    G --> W["02 PostgreSQL 检查点及 03 任务库"]
-    S --> DB["PostgreSQL + pgvector"]
-    S --> OBJ["本地素材或已配置对象存储"]
-    D -->|"07 管理页健康检查"| M["07 项目 HTTP 网关"]
-    G -.->|"配置的文本或 ASR 适配器"| X["外部 Provider"]
-    AE -.->|"配置的 Chat、Embedding 或 Rerank"| X
+  PORT["Portal :3000 · navigation, status<br/>local SSO via shared identity"]:::control
+  PORT --> UI["01 Customer workspace"]
+  PORT --> FLOW["02 Vue content · 03 React clipping"]
+  PORT --> OPS["04 Knowledge · 05 Assets<br/>06 Assessment"]
+  PORT --> TOOLS["07 management and 08 static status"]
+  UI --> AG["01 Agent + local FAISS/BM25Plus<br/>configured chat / embed / rerank"]
+  FLOW --> WORK["02 LangGraph API · PostgreSQL checkpoints<br/>03 Task API · ASR + plan store"]
+  AG -->|"catalog + authorized snapshot"| SH["Shared API :8004<br/>identity, catalog, assets, knowledge, quiz"]:::control
+  WORK -->|"separate 02/03 service identities"| SH
+  OPS --> SH
+  SH --> PG[("PostgreSQL + pgvector")]:::data
+  SH --> OBJ["Local files or configured TOS"]:::data
+  TOOLS -. "07 health only" .-> GW["07 HTTP Gateway :8007<br/>9001 LLM · 9002 RAG<br/>9003 Memory · 9004 Prompt"]
+  CLI["08 offline export + evaluation CLI"] -. "authorized export reads" .-> PG
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-统一门户提供独立模块入口，展示 HTTP 和已配置的业务就绪检查。04、05、06 共用业务 API。06 从共享后端消费 04 已发布的知识。01 独立读取共享目录和授权知识快照。07 是独立 MCP/HTTP 服务与示例客户端，08 提供静态状态页和本地工具。
+### 02 → 05 → 04 → 01 · 运营文案闭环
 
-### 02 → 05 → 04 → 01
+生成内容进入待审核。交付引用的全部素材需通过审核，才能创建待审知识资料；知识发布另行执行。
+
+[Mermaid](docs/public/diagrams/content-to-support.mmd) · [SVG](docs/public/diagrams/content-to-support.svg) · [delivery.py](02-content-agent/app/graph/nodes/delivery.py) · [asset_governance.py L36](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L36) · [asset_governance.py L115](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L115) · [commerce_flow.py L185](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [application.py L38](01-ai-customer-service/customer-service/app/enterprise/application.py#L38)
 
 ```mermaid
-flowchart LR
-    C["02 已审核文案、可选配图与 SKU"] -->|"交付生成素材"| A["05 收据与素材审核"]
-    A -->|"提交已批准素材"| K["04 审核知识正文"]
-    K -->|"发布版本"| S["可信知识快照"]
-    S --> O["01 客服证据引用"]
+sequenceDiagram
+  actor O as 02 Operator
+  participant W as LangGraph workflow
+  participant A as Shared 05 asset API
+  actor R as Reviewer
+  participant K as 04 shared knowledge API
+  participant C as 01 Integrated runtime
+  O->>W: Select topic and approve draft
+  W->>A: Scoped login then POST /api/asset-governance/generated
+  Note over W,A: task ID, Product, SKU, version, text and image refs
+  A-->>W: Pending asset receipt
+  R->>A: Review each referenced asset
+  R->>A: POST /generated/{id}/submit-knowledge
+  A->>K: Shared database creates KnowledgeDocument pending
+  R->>K: Review text then publish version
+  C->>K: Authorized GET /api/commerce-flow/knowledge/snapshot
+  K-->>C: Complete verified documents with ID/version
+  C->>C: Index eligible knowledge and validate selected citations
 ```
 
-### 03 → 05 → 04 → 01
+### 03 → 05 → 04 → 01 · 视频交付闭环
+
+文件及其回执属于素材。人工补写并批准可对客使用的正文后，该内容才能进入可信知识快照。
+
+[Mermaid](docs/public/diagrams/clip-to-support.mmd) · [SVG](docs/public/diagrams/clip-to-support.svg) · [delivery.py L98](03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L257](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [commerce_flow.py L49](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L49) · [agent.py L485](01-ai-customer-service/customer-service/app/enterprise/agent.py#L485)
 
 ```mermaid
-flowchart LR
-    C["03 导出 MP4 与准确 SKU"] -->|"切片字节与收据"| A["05 素材审核与下载"]
-    A -->|"提交已批准素材"| K["04 补写并审核可对客正文"]
-    K -->|"发布版本"| S["可信知识快照"]
-    S --> O["01 客服证据引用"]
+sequenceDiagram
+  participant B as 03 browser
+  participant P as 03 delivery proxy
+  participant A as 05 shared receiver
+  actor R as Asset and knowledge reviewer
+  participant K as 04 knowledge API
+  participant C as 01 consumer
+  B->>B: Use plan and original video to export MP4
+  B->>P: POST /api/delivery/clips
+  P->>P: Match SKU and completed task clip
+  P->>A: Scoped login then forward multipart bytes
+  A-->>P: Receipt, digest and pending asset
+  R->>A: Download, approve and submit knowledge
+  A->>K: Shared database creates pending reference
+  R->>K: Add usable text, approve, then publish
+  C->>K: Fetch verified published snapshot
+  K-->>C: Text and source lineage, ID/version
+  C->>C: Validate citation against active version at Finish
 ```
 
-[详细架构与取舍](docs/public/ARCHITECTURE.md) · [ER 模型与接口契约](docs/public/DATA_MODEL.md) · [身份、服务权限与人工复核](docs/security/RBAC_PERMISSION_MATRIX.md)
+### 04 → 06 · 共享知识消费及权限
+
+06 经共享数据层查询发布知识，无独立的 04 网络服务调用，也不读取供 01 使用的快照接口。
+
+[Mermaid](docs/public/diagrams/knowledge-to-assessment.mmd) · [SVG](docs/public/diagrams/knowledge-to-assessment.svg) · [commerce_flow.py L185](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [quiz.py L89](shared/ai-sale-suite/backend/app/routers/quiz.py#L89) · [quiz.py L42](shared/ai-sale-suite/backend/app/services/quiz.py#L42) · [quiz.py L227](shared/ai-sale-suite/backend/app/routers/quiz.py#L227) · [quiz.py L271](shared/ai-sale-suite/backend/app/routers/quiz.py#L271)
+
+```mermaid
+sequenceDiagram
+  actor R as 04 knowledge reviewer
+  participant S as Shared API and PostgreSQL
+  actor T as 06 trainer or reviewer
+  actor C as Candidate
+  R->>S: POST review then publish
+  S->>S: Persist verified KnowledgeArticle
+  T->>S: POST /api/quiz/generate with product and count
+  S->>S: Select published verified article rows
+  alt Knowledge available
+    S-->>T: pending_review quiz with quiz-level source_refs
+    T->>S: Inspect protected preview, then approve
+    C->>S: POST quiz start
+    S-->>C: Owned attempt and questions without answers
+  else No eligible knowledge
+    S-->>T: 422, no draft
+  end
+```
+
+[逐图验收](docs/public/DIAGRAM_REVIEW.md) · [数据模型](docs/public/DATA_MODEL.md) · [服务身份与权限](docs/security/RBAC_PERMISSION_MATRIX.md)
 
 ## 八个独立展示项目
 

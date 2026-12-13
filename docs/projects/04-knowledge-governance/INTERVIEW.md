@@ -12,7 +12,7 @@
 
 ## 5 分钟技术说明
 
-打开 [业务时序图](ARCHITECTURE.md#interaction-sequence)。以 documents/review、publish、withdraw；GET /api/commerce-flow/knowledge/snapshot 返回 complete 与 documents。 为入口，沿着 [`commerce_flow.py`](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py) · [`commerce_flow.py`](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py) · [`rag_distiller.py`](../../../shared/ai-sale-suite/backend/app/services/rag_distiller.py) · [`commerce_embedding.py`](../../../shared/ai-sale-suite/backend/app/services/commerce_embedding.py) · [`commerce_reranker.py`](../../../shared/ai-sale-suite/backend/app/services/commerce_reranker.py) 说明代码责任、状态门禁及降级。最后交代 空正文不能发布；未审批、拒绝和撤回都不进入可信快照；缺迁移要按 SQL 版本升级。
+打开 [业务时序图](ARCHITECTURE.md#01-trusted-snapshot-synchronization)。以 documents/review、publish、withdraw；GET /api/commerce-flow/knowledge/snapshot 返回 complete 与 documents。 为入口，沿着 [`commerce_flow.py`](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py) · [`commerce_flow.py`](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py) · [`rag_distiller.py`](../../../shared/ai-sale-suite/backend/app/services/rag_distiller.py) · [`commerce_embedding.py`](../../../shared/ai-sale-suite/backend/app/services/commerce_embedding.py) · [`commerce_reranker.py`](../../../shared/ai-sale-suite/backend/app/services/commerce_reranker.py) 说明代码责任、状态门禁及降级。最后交代 空正文不能发布；未审批、拒绝和撤回都不进入可信快照；缺迁移要按 SQL 版本升级。
 
 ## 20 道实现与验证题
 
@@ -143,3 +143,11 @@ UI :3004; shared :8004; PostgreSQL/pgvector; reviewed identity and migrations. �
 ## 容易受到质疑的内容和补强建议
 
 已有合成浏览器发布、撤回和 01 消费验证。历史 VLM 名单识别与知识提炼是各自独立样本。 复习「完整快照」的对照实验与「撤回后客服可能沿用历史快照」的失败路径，现场先定位源码再报证据，避免把技术方向陈述为完整生产能力。
+
+## 读图时必须说明的边界
+
+素材批准、知识正文审批、版本发布为独立动作。01 读授权快照，06 在共享后端直接读已发布知识。
+
+Asset review and knowledge publication are separate. 01 fetches a snapshot; 06 reads verified articles within the shared backend.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

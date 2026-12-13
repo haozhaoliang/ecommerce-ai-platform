@@ -1,0 +1,23 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  Q["Authorized MCP operator"] --> TYPE{"Service and method"}
+  TYPE -->|ingest_document| CHUNK["chunk_document: text, heading and offsets"]
+  CHUNK --> INS["Chroma collection upsert<br/>built-in embedding"]:::data
+  TYPE -->|search_knowledge| RET["Open project collection<br/>empty collection returns no hits"]
+  RET -->|"nonempty"| MATCH["Chroma query_texts → top_k<br/>document and score"]
+  TYPE -->|"save / recall memory"| SQLITE["SQLite query or write<br/>project_id + session_id or user_id"]:::data
+  TYPE -->|"get_prompt"| TMP["Select template<br/>format given arguments"]
+  MATCH --> OUT["Structured tool result or rendered prompt"]
+  SQLITE --> OUT
+  TMP --> OUT
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

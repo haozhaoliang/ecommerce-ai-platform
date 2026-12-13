@@ -12,7 +12,7 @@
 
 ## 5 分钟技术说明
 
-打开 [业务时序图](ARCHITECTURE.md#interaction-sequence)。以 POST /api/quiz/generate、GET /api/quiz/{id}、review、start、attempt submit/ai-grade/human-review。 为入口，沿着 [`quiz.py`](../../../shared/ai-sale-suite/backend/app/routers/quiz.py) · [`quiz.py`](../../../shared/ai-sale-suite/backend/app/services/quiz.py) · [`QuizPreview.tsx`](../../../06-sales-assessment/frontend/src/components/QuizPreview.tsx) · [`0008_stage10_quiz_source_review.sql`](../../../infrastructure/postgres/migrations/0008_stage10_quiz_source_review.sql) · [`test_quiz_preview_permissions.py`](../../../tests/test_quiz_preview_permissions.py) 说明代码责任、状态门禁及降级。最后交代 历史来源字段缺失如实显示；考生无复核预览，待复核记录不可提前开考；AI 分数和人工结论分开。
+打开 [业务时序图](ARCHITECTURE.md#reviewer-preview-and-candidate-start)。以 POST /api/quiz/generate、GET /api/quiz/{id}、review、start、attempt submit/ai-grade/human-review。 为入口，沿着 [`quiz.py`](../../../shared/ai-sale-suite/backend/app/routers/quiz.py) · [`quiz.py`](../../../shared/ai-sale-suite/backend/app/services/quiz.py) · [`QuizPreview.tsx`](../../../06-sales-assessment/frontend/src/components/QuizPreview.tsx) · [`0008_stage10_quiz_source_review.sql`](../../../infrastructure/postgres/migrations/0008_stage10_quiz_source_review.sql) · [`test_quiz_preview_permissions.py`](../../../tests/test_quiz_preview_permissions.py) 说明代码责任、状态门禁及降级。最后交代 历史来源字段缺失如实显示；考生无复核预览，待复核记录不可提前开考；AI 分数和人工结论分开。
 
 ## 20 道实现与验证题
 
@@ -143,3 +143,11 @@ UI :3006; shared backend :8004; schema migrations; approved synthetic knowledge 
 ## 容易受到质疑的内容和补强建议
 
 离线浏览器验证草稿与考生排除，历史真实单题保存含来源。另有历史 AI 评分和人工复核样本。 复习「作答归属」的对照实验与「需要按审核知识生成试卷」的失败路径，现场先定位源码再报证据，避免把技术方向陈述为完整生产能力。
+
+## 读图时必须说明的边界
+
+来源保存在试卷级别。服务端分别保护复核预览和开考，尚未验证代表性评分准确率。
+
+Provenance is quiz-level. Protected review and start paths are separate; representative grading accuracy remains unevaluated.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

@@ -1,0 +1,662 @@
+{
+  "docs/projects/01-grounded-commerce-support/diagrams/hybrid-agent.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      1076.931640625,
+      714.858642578125
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      1076.931640625,
+      714.858642578125
+    ]
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/hybrid-rag.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      694.802734375,
+      1834.7484130859375
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      694.802734375,
+      1834.7484130859375
+    ]
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/query-rewrite.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      958.62109375,
+      1778.9359130859375
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      958.62109375,
+      1778.9359130859375
+    ]
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/tool-routing.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      1197.6031494140625,
+      1022.301513671875
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      1197.6031494140625,
+      1022.301513671875
+    ]
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/rrf-rerank.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      912.21484375,
+      845.3546752929688
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      912.21484375,
+      845.3546752929688
+    ]
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/function-calling.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      -2.0,
+      12.0,
+      1345.485595703125,
+      1695.4593505859375
+    ],
+    "dark_viewbox": [
+      -2.0,
+      12.0,
+      1345.485595703125,
+      1695.4593505859375
+    ]
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/trusted-evidence.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      -12.0,
+      1267.357421875,
+      1032.65625
+    ],
+    "dark_viewbox": [
+      0.0,
+      -12.0,
+      1267.357421875,
+      1032.65625
+    ]
+  },
+  "docs/projects/01-grounded-commerce-support/diagrams/memory-checkpoint.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      823.0,
+      1392.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      823.0,
+      1392.0
+    ]
+  },
+  "docs/projects/02-content-operations-agent/diagrams/system.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      1368.6734619140625,
+      833.9749755859375
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      1368.6734619140625,
+      833.9749755859375
+    ]
+  },
+  "docs/projects/02-content-operations-agent/diagrams/langgraph.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      344.125,
+      887.2000122070312
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      344.125,
+      887.2000122070312
+    ]
+  },
+  "docs/projects/02-content-operations-agent/diagrams/checkpoint-resume.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      669.0,
+      1341.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      669.0,
+      1341.0
+    ]
+  },
+  "docs/projects/02-content-operations-agent/diagrams/asset-delivery.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.5,
+      -10.0,
+      664.5,
+      1134.0
+    ],
+    "dark_viewbox": [
+      -20.5,
+      -10.0,
+      664.5,
+      1134.0
+    ]
+  },
+  "docs/projects/03-livestream-clipping/diagrams/media-architecture.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      -12.0,
+      1067.150390625,
+      952.4403076171875
+    ],
+    "dark_viewbox": [
+      0.0,
+      -12.0,
+      1067.150390625,
+      952.4403076171875
+    ]
+  },
+  "docs/projects/03-livestream-clipping/diagrams/asr-clip-analysis.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      820.556640625,
+      1595.512451171875
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      820.556640625,
+      1595.512451171875
+    ]
+  },
+  "docs/projects/03-livestream-clipping/diagrams/sse-retry.mmd": {
+    "type": "stateDiagram",
+    "neutral_viewbox": [
+      -2.0,
+      0.0,
+      877.15625,
+      661.2000122070312
+    ],
+    "dark_viewbox": [
+      -2.0,
+      0.0,
+      877.15625,
+      661.2000122070312
+    ]
+  },
+  "docs/projects/03-livestream-clipping/diagrams/export-delivery.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      845.0,
+      1102.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      845.0,
+      1102.0
+    ]
+  },
+  "docs/projects/03-livestream-clipping/diagrams/sse-progress.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      852.0,
+      1289.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      852.0,
+      1289.0
+    ]
+  },
+  "docs/projects/04-knowledge-governance/diagrams/knowledge-er.mmd": {
+    "type": "er",
+    "neutral_viewbox": [
+      -2.0,
+      0.0,
+      762.6015625,
+      1172.5
+    ],
+    "dark_viewbox": [
+      -2.0,
+      0.0,
+      762.6015625,
+      1172.5
+    ]
+  },
+  "docs/projects/04-knowledge-governance/diagrams/intake-and-review.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      931.548828125,
+      893.42626953125
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      931.548828125,
+      893.42626953125
+    ]
+  },
+  "docs/projects/04-knowledge-governance/diagrams/publication-state.mmd": {
+    "type": "stateDiagram",
+    "neutral_viewbox": [
+      -2.0,
+      0.0,
+      333.015625,
+      1104.5
+    ],
+    "dark_viewbox": [
+      -2.0,
+      0.0,
+      333.015625,
+      1104.5
+    ]
+  },
+  "docs/projects/04-knowledge-governance/diagrams/consumer-sync.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      818.0,
+      977.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      818.0,
+      977.0
+    ]
+  },
+  "docs/projects/04-knowledge-governance/diagrams/assessment-consumer.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      670.0,
+      898.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      670.0,
+      898.0
+    ]
+  },
+  "docs/projects/05-sku-asset-delivery/diagrams/delivery-er.mmd": {
+    "type": "er",
+    "neutral_viewbox": [
+      0.0,
+      0.0,
+      444.869140625,
+      1315.75
+    ],
+    "dark_viewbox": [
+      0.0,
+      0.0,
+      444.869140625,
+      1315.75
+    ]
+  },
+  "docs/projects/05-sku-asset-delivery/diagrams/clip-idempotency.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      1146.443359375,
+      1589.07177734375
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      1146.443359375,
+      1589.07177734375
+    ]
+  },
+  "docs/projects/05-sku-asset-delivery/diagrams/producer-auth.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      822.0,
+      775.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      822.0,
+      775.0
+    ]
+  },
+  "docs/projects/05-sku-asset-delivery/diagrams/asset-review.mmd": {
+    "type": "stateDiagram",
+    "neutral_viewbox": [
+      -2.0,
+      0.0,
+      459.24139404296875,
+      712.1499633789062
+    ],
+    "dark_viewbox": [
+      -2.0,
+      0.0,
+      459.24139404296875,
+      712.1499633789062
+    ]
+  },
+  "docs/projects/06-sales-assessment/diagrams/grounded-generation.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      743.685546875,
+      1329.723876953125
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      743.685546875,
+      1329.723876953125
+    ]
+  },
+  "docs/projects/06-sales-assessment/diagrams/preview-and-start.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      655.0,
+      1023.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      655.0,
+      1023.0
+    ]
+  },
+  "docs/projects/06-sales-assessment/diagrams/assessment-lifecycle.mmd": {
+    "type": "stateDiagram",
+    "neutral_viewbox": [
+      0.0,
+      -0.5,
+      713.603515625,
+      948.2999877929688
+    ],
+    "dark_viewbox": [
+      0.0,
+      -0.5,
+      713.603515625,
+      948.2999877929688
+    ]
+  },
+  "docs/projects/06-sales-assessment/diagrams/grading-evidence.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      688.0269775390625,
+      1298.6142578125
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      688.0269775390625,
+      1298.6142578125
+    ]
+  },
+  "docs/projects/07-mcp-tool-gateway/diagrams/service-topology.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      1299.921875,
+      719.7633666992188
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      1299.921875,
+      719.7633666992188
+    ]
+  },
+  "docs/projects/07-mcp-tool-gateway/diagrams/http-tool-sequence.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      654.0,
+      1398.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      654.0,
+      1398.0
+    ]
+  },
+  "docs/projects/07-mcp-tool-gateway/diagrams/auth-and-quota.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      1044.5289306640625,
+      1956.418701171875
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      1044.5289306640625,
+      1956.418701171875
+    ]
+  },
+  "docs/projects/07-mcp-tool-gateway/diagrams/service-data-paths.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      1171.578125,
+      623.1046752929688
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      1171.578125,
+      623.1046752929688
+    ]
+  },
+  "docs/projects/07-mcp-tool-gateway/diagrams/stdio-catalog.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      681.0,
+      923.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      681.0,
+      923.0
+    ]
+  },
+  "docs/projects/08-sft-data-and-evaluation/diagrams/dataset-architecture.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      701.806640625,
+      954.2031860351562
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      701.806640625,
+      954.2031860351562
+    ]
+  },
+  "docs/projects/08-sft-data-and-evaluation/diagrams/grouped-split.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      648.6417846679688,
+      1596.3968505859375
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      648.6417846679688,
+      1596.3968505859375
+    ]
+  },
+  "docs/projects/08-sft-data-and-evaluation/diagrams/manifest-verification.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      734.615234375,
+      1077.456298828125
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      734.615234375,
+      1077.456298828125
+    ]
+  },
+  "docs/projects/08-sft-data-and-evaluation/diagrams/prediction-metrics.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      641.958984375,
+      715.2484130859375
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      641.958984375,
+      715.2484130859375
+    ]
+  },
+  "docs/public/diagrams/runtime-topology.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      12.0,
+      1204.560546875,
+      602.6010131835938
+    ],
+    "dark_viewbox": [
+      0.0,
+      12.0,
+      1204.560546875,
+      602.6010131835938
+    ]
+  },
+  "docs/public/diagrams/content-to-support.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      1027.0,
+      1198.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      1027.0,
+      1198.0
+    ]
+  },
+  "docs/public/diagrams/clip-to-support.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      997.0,
+      1161.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      997.0,
+      1161.0
+    ]
+  },
+  "docs/public/diagrams/knowledge-to-assessment.mmd": {
+    "type": "sequence",
+    "neutral_viewbox": [
+      -20.0,
+      -10.0,
+      671.0,
+      1010.0
+    ],
+    "dark_viewbox": [
+      -20.0,
+      -10.0,
+      671.0,
+      1010.0
+    ]
+  },
+  "docs/public/diagrams/provider-boundaries.mmd": {
+    "type": "flowchart-v2",
+    "neutral_viewbox": [
+      0.0,
+      -12.0,
+      1802.828125,
+      468.3999938964844
+    ],
+    "dark_viewbox": [
+      0.0,
+      -12.0,
+      1802.828125,
+      468.3999938964844
+    ]
+  }
+}

@@ -16,20 +16,117 @@ Publish the synthetic thermos description in 04, ask for the exact SKU in 01 and
 
 ![Grounded Commerce Support Agent running example](../../screenshots/offline-citation.png)
 
-## Architecture and workflow
+## Technical architecture and execution
+
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+### Hybrid Agent and service boundary
+
+Hybrid Auto starts reactive and can upgrade through request_plan. The direct-facts gate removes purchase tools in Integrated mode, while the model still chooses among registered tools.
+
+[Mermaid](diagrams/hybrid-agent.mmd) · [SVG](diagrams/hybrid-agent.svg) · [agent.py L108](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L108) · [agent.py L158](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L158) · [tools.py L115](../../../01-ai-customer-service/customer-service/app/enterprise/tools.py#L115) · [application.py L49](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L49) · [context.py L7](../../../01-ai-customer-service/customer-service/app/context.py#L7)
 
 ```mermaid
-flowchart LR
-    N0["Request within caller identity"] -->|"request"| N1["Runtime and Agent"]
-    N1["Runtime and Agent"] -->|"validation"| N2["Registry"]
-    N2["Registry"] -->|"dispatch"| N3["Indexed knowledge or catalog"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  U["Owned session + message<br/>Application.new_task"] --> CTX["build_context · bounded history<br/>sanitize inherited evidence"]
+  CTX --> M
+  subgraph Runtime["One Agent · LangGraph"]
+    M["model · filtered schemas<br/>context and token preflight"]:::llm --> X["execute · Registry.validate<br/>owner, deadline, tool ceiling"]:::tool
+    X -->|knowledge, facts or memory| T["Bounded tool result<br/>or structured error"]:::tool
+    T --> M
+    X -->|request_plan| PL["Hybrid Auto:<br/>record plan and upgrade route"]
+    PL --> M
+    X -->|finish| V["verify + guard_business"]:::control
+    V -->|valid| END["Persist answer and citations"]
+    V -->|"bounded correction"| M
+  end
+  P["Configured or mock<br/>chat Provider"]:::llm -. "chat" .-> M
+  CTX -. "task ID" .-> S[("SQLite checkpoint")]:::data
+  M -->|"cancel, deadline<br/>or budget"| F["Incomplete"]:::error
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+### Hybrid retrieval and grounded answer
+
+The Integrated consumer fetches complete authorized knowledge before retrieval. FAISS and BM25Plus run one after the other in the per-query loop. Only validated final citations are returned as answer evidence.
+
+[Mermaid](diagrams/hybrid-rag.mmd) · [SVG](diagrams/hybrid-rag.svg) · [application.py L38](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [rag.py L137](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py#L137) · [agent.py L527](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L527) · [test_rag_explicit_scope.py](../../../tests/test_rag_explicit_scope.py)
+
 ```mermaid
-flowchart LR
-    N0["业务判定 / Business gate"] -->|"input"| N1["工具与权限 / Tools and RBAC"]
-    N1["工具与权限 / Tools and RBAC"] -->|"state"| N2["可信检索 / Trusted retrieval"]
-    N2["可信检索 / Trusted retrieval"] -->|"result"| N3["引用核验 / Citation guard"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  Q["Original query and optional exact sku_code"] --> SNAP["Integrated: validate complete snapshot<br/>Standalone: local verified index"]
+  SNAP --> ACL["Filter published + verified document version<br/>audience, optional document_id and product_id"]:::control
+  ACL --> SKU{"Known SKU in original query?<br/>Explicit SKU intersects matched scope"}
+  SKU -->|empty| EMPTY["Return no items; skip enhancement"]:::error
+  SKU -->|eligible| EXP["Keep original query<br/>optionally append 1–3 validated variants"]
+  EXP --> D["For each query: embed → FAISS IndexFlatIP<br/>top 20 eligible chunks"]:::data
+  D --> S["Same query: BM25Plus over eligible chunks<br/>top 20 lexical ranks"]:::data
+  D --> R["RRF sum; take first 15 candidates"]
+  S --> R
+  R --> RR["Configured remote scorer or offline overlap<br/>filter scores; deduplicate parent_id"]
+  RR --> CUR{"CURRENT still matches snapshot?"}
+  CUR -->|no| STALE["409 knowledge_version_changed"]:::error
+  CUR -->|yes| CTX["Parent text and citation enter bounded tool context"]
+  CTX --> LL["Chat model selects Finish evidence"]:::llm
+  LL --> V["Revalidate evidence and citations"]:::control
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
+```
+
+### Scope-first query enhancement
+
+The optional Agent enhancement callback sends the current tool query and mode prompt, without adding the full dialogue as rewrite input. Standalone diagnostics without an enhancement callback cannot request this path. General conversation reference resolution remains unverified.
+
+[Mermaid](diagrams/query-rewrite.mmd) · [SVG](diagrams/query-rewrite.svg) · [agent.py L268](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L268) · [rag.py L137](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py#L137) · [tools.py L27](../../../01-ai-customer-service/customer-service/app/enterprise/tools.py#L27) · [test_rag_explicit_scope.py](../../../tests/test_rag_explicit_scope.py)
+
+```mermaid
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  IN["Knowledge(query, enhancement, sku_code)"] --> FILTER["Scope original query before any model call"]:::control
+  FILTER --> F{"Role/version/scope intersection empty?"}
+  F -->|yes| NONE["No hits · no rewrite request"]:::error
+  F -->|no| MODE{"Enhancement mode"}
+  MODE -->|none default| ORIGINAL["Queries = original only"]
+  MODE -->|"rewrite / multi_query / hyde"| READY{"Enhancement callback available?"}
+  READY -->|no| E["enhancement_provider_required"]:::error
+  READY -->|yes| L["Agent.call: mode prompt + original tool query<br/>shares deadline and LLM call budget"]:::llm
+  L --> CHECK{"JSON list of 1–3 nonempty strings<br/>each at most 1000 chars"}
+  CHECK -->|"invalid output or provider failure"| BAD["Tool error · no silent substitution"]:::error
+  CHECK -->|valid| KEEP["Queries = original + validated variants"]
+  ORIGINAL --> SEARCH["Search only original eligible chunks"]
+  KEEP --> SEARCH
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
 ## Code and contracts

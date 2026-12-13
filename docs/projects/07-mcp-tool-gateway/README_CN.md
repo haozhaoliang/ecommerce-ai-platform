@@ -16,20 +16,115 @@
 
 ![企业 MCP 工具与模型服务网关 running example](../../screenshots/07-mcp-health.png)
 
-## 架构与业务流程
+## 技术架构与执行机制
+
+流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+
+### 网关与四个 MCP 服务
+
+两个示例客户端使用 HTTP 网关，管理页读取健康检查。01 有自己的 MCP 工具桥。只读商品 stdio 工具是独立接入，未注册进 HTTP 网关的四个下游。
+
+[Mermaid](diagrams/service-topology.mmd) · [SVG](diagrams/service-topology.svg) · [main.py](../../../07-mcp-agent-platform/gateway/main.py) · [config.yaml](../../../07-mcp-agent-platform/gateway/config.yaml) · [mcp_client_manager.py](../../../07-mcp-agent-platform/gateway/mcp_client_manager.py) · [stdio_catalog_server.py](../../../07-mcp-agent-platform/scripts/stdio_catalog_server.py) · [mcp_bridge.py](../../../01-ai-customer-service/customer-service/app/enterprise/mcp_bridge.py)
 
 ```mermaid
-flowchart LR
-    N0["Project request and API key"] -->|"request"| N1["HTTP gateway"]
-    N1["HTTP gateway"] -->|"validation"| N2["Auth and quota"]
-    N2["Auth and quota"] -->|"dispatch"| N3["MCP service"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  UI["07 examples: customer-service / writing-assistant"] --> HTTP["FastAPI HTTP Gateway :8007<br/>X-API-Key, Logger, Auth, QuotaTracker"]:::control
+  MG["07 management page"] -->|public health| HTTP
+  HTTP --> ROUTE["router.py · tool/list, tool/call, prompt/get"]
+  ROUTE --> MCP["MCPClientManager · config.yaml<br/>Streamable HTTP sessions"]:::tool
+  subgraph Services["Loopback MCP servers"]
+    MCP --> L["LLM Gateway :9001"]
+    MCP --> R["RAG Service :9002"]
+    MCP --> M["Memory Service :9003"]
+    MCP --> P["Prompt Hub :9004"]
+  end
+  L -->|"separate configured Chat and Embedding"| PR["OpenAI-compatible endpoints"]:::llm
+  R --> CH[("Per-project Chroma collections")]:::data
+  M --> SQ[("SQLite keyed by project/session")]:::data
+  P --> J["JSON prompt templates"]
+  CLIENT["Separate MCP stdio client"] --> STD["catalog-stdio subprocess<br/>catalog_lookup(sku_code)"]
+  STD -->|"scoped login + availability"| CAT["Shared read-only catalog API"]
+  STD -. "synthetic result when catalog URL unset" .-> OFF["CATALOG_DATA_JSON"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+### HTTP 工具发现与调用时序
+
+HTTP 每次操作使用短生命周期的 Streamable 会话。Prompt 获取与列表也经同一管理器调用 MCP Prompt 方法。下游调用异常返回 502，健康检查按服务显示 degraded。
+
+[Mermaid](diagrams/http-tool-sequence.mmd) · [SVG](diagrams/http-tool-sequence.svg) · [mcp_client_manager.py](../../../07-mcp-agent-platform/gateway/mcp_client_manager.py) · [router.py L44](../../../07-mcp-agent-platform/gateway/router.py#L44) · [router.py L99](../../../07-mcp-agent-platform/gateway/router.py#L99) · [router.py L144](../../../07-mcp-agent-platform/gateway/router.py#L144)
+
 ```mermaid
-flowchart LR
-    N0["项目客户 / Project client"] -->|"input"| N1["授权与配额 / Auth and quota"]
-    N1["授权与配额 / Auth and quota"] -->|"state"| N2["MCP 会话 / MCP sessions"]
-    N2["MCP 会话 / MCP sessions"] -->|"result"| N3["下游服务 / Downstream result"]
+sequenceDiagram
+  participant A as Authenticated example client
+  participant G as 07 HTTP Gateway
+  participant M as MCPClientManager
+  participant S as Configured FastMCP service
+  A->>G: POST /api/tool/list with service
+  G->>M: Resolve service endpoint from config
+  M->>S: Open streamable HTTP and initialize session
+  M->>S: list_tools
+  S-->>A: Discovered names via Gateway
+  A->>G: POST /api/tool/call with arguments
+  G->>G: Validate project namespace where required
+  G->>M: call_tool on selected service
+  M->>S: New session, call tool with schema
+  alt Tool/transport returns successfully
+    S-->>M: Tool result
+    M-->>G: Parsed payload
+    G-->>A: HTTP response with result
+  else Downstream call fails
+    M-->>G: MCPCallError or transport failure
+    G-->>A: 502 with trace_id
+  end
+```
+
+### 项目命名空间与配额边界
+
+两个有状态服务用已认证项目作为命名空间。网关在受保护请求前检查配额，只有返回 Chat 使用量后才累加，按进程、项目和日期计数。它不是分布式硬预算或预留配额，健康检查和 API 文档走豁免路径。
+
+[Mermaid](diagrams/auth-and-quota.mmd) · [SVG](diagrams/auth-and-quota.svg) · [auth.py](../../../07-mcp-agent-platform/gateway/auth.py) · [quota.py](../../../07-mcp-agent-platform/gateway/quota.py) · [router.py L46](../../../07-mcp-agent-platform/gateway/router.py#L46) · [test_mcp_project_scope.py](../../../tests/test_mcp_project_scope.py)
+
+```mermaid
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  R["HTTP request"] --> T{"Health or API docs?"}
+  T -->|public| PUB["Health probes / docs; no project budget"]
+  T -->|protected| A{"AuthMiddleware maps X-API-Key"}
+  A -->|invalid| X["401"]:::error
+  A -->|valid| Q{"QuotaTracker daily project usage below limit?"}
+  Q -->|no| TOO["429"]:::error
+  Q -->|yes| ROUTE{"RAG or Memory tool call?"}
+  ROUTE -->|yes| B{"Provided project_id conflicts?"}
+  B -->|conflict| F["403 before forwarding"]:::error
+  B -->|matches or omitted| NS["Bind authenticated project_id"]
+  NS --> MCP["Dispatch to downstream MCP"]
+  ROUTE -->|other protected operation| MCP
+  MCP -->|chat completion usage present| UP["Increment process-local tokens"]
+  MCP -->|other result| OUT["Return response"]
+  UP --> OUT
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
 ## 代码与契约

@@ -19,49 +19,125 @@ In a typical e-commerce team, campaign drafts, live clips, product manuals and c
 
 ## Layered architecture and business flows
 
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+### Platform runtime and integration boundaries
+
+The portal is a status and entry point, not the traffic proxy for every backend. 04–06 have separate UIs and one shared backend. Solid lines are implemented calls or local links; dotted links indicate optional mode, health, or configured integration. 08 is a static entry and offline CLI. 07 has separate example clients. The additional provider diagram details the independent network boundaries.
+
+[Mermaid](docs/public/diagrams/runtime-topology.mmd) · [SVG](docs/public/diagrams/runtime-topology.svg) · [server.py](portal/server.py) · [app.js](portal/app.js) · [main.py](shared/ai-sale-suite/backend/app/main.py) · [application.py L38](01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [config.yaml](07-mcp-agent-platform/gateway/config.yaml) · [prepare_sft.py L73](08-model-finetuning/prepare_sft.py#L73)
+
 ```mermaid
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
 flowchart TB
-    U["Operator, reviewer, sales user or customer"] --> P["Portal · entry links and status"]
-    P --> A["01 customer workspace"]
-    P --> B["02 Vue content and 03 React clipping"]
-    P --> C["04 review, 05 assets and 06 assessment"]
-    P --> D["07 management and 08 static tools page"]
-    A --> AE["01 Agent, catalog adapter and local index"]
-    B --> G["02 LangGraph and 03 task API"]
-    C --> S["Shared FastAPI · catalog, RBAC, governance and quiz"]
-    G -->|"Authenticated asset delivery"| S
-    AE -->|"Catalog + trusted snapshot"| S
-    G --> W["02 PostgreSQL checkpoints · 03 task store"]
-    S --> DB["PostgreSQL + pgvector"]
-    S --> OBJ["Local media or configured object storage"]
-    D -->|"07 management health only"| M["07 project HTTP gateway"]
-    G -.->|"Configured text or ASR adapters"| X["External providers"]
-    AE -.->|"Configured chat, embedding or rerank"| X
+  PORT["Portal :3000 · navigation, status<br/>local SSO via shared identity"]:::control
+  PORT --> UI["01 Customer workspace"]
+  PORT --> FLOW["02 Vue content · 03 React clipping"]
+  PORT --> OPS["04 Knowledge · 05 Assets<br/>06 Assessment"]
+  PORT --> TOOLS["07 management and 08 static status"]
+  UI --> AG["01 Agent + local FAISS/BM25Plus<br/>configured chat / embed / rerank"]
+  FLOW --> WORK["02 LangGraph API · PostgreSQL checkpoints<br/>03 Task API · ASR + plan store"]
+  AG -->|"catalog + authorized snapshot"| SH["Shared API :8004<br/>identity, catalog, assets, knowledge, quiz"]:::control
+  WORK -->|"separate 02/03 service identities"| SH
+  OPS --> SH
+  SH --> PG[("PostgreSQL + pgvector")]:::data
+  SH --> OBJ["Local files or configured TOS"]:::data
+  TOOLS -. "07 health only" .-> GW["07 HTTP Gateway :8007<br/>9001 LLM · 9002 RAG<br/>9003 Memory · 9004 Prompt"]
+  CLI["08 offline export + evaluation CLI"] -. "authorized export reads" .-> PG
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-The portal links independent UIs and shows HTTP or business readiness where available. 06 consumes published knowledge from the same shared backend as 04. 04, 05 and 06 share one business API. 01 consumes the shared catalog and authorized knowledge snapshot. 07 is a separate MCP/HTTP platform with its own example clients. 08 has a static page and local tools.
+### 02 → 05 → 04 → 01 · generated content
 
-### 02 → 05 → 04 → 01
+Generated receipt and assets enter pending review. Every referenced asset must be approved before creating a pending knowledge document. Publishing the reviewed text is separate.
+
+[Mermaid](docs/public/diagrams/content-to-support.mmd) · [SVG](docs/public/diagrams/content-to-support.svg) · [delivery.py](02-content-agent/app/graph/nodes/delivery.py) · [asset_governance.py L36](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L36) · [asset_governance.py L115](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L115) · [commerce_flow.py L185](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [application.py L38](01-ai-customer-service/customer-service/app/enterprise/application.py#L38)
 
 ```mermaid
-flowchart LR
-    C["02 Approved draft, optional artwork and SKU"] -->|"Generated delivery"| A["05 Receipt and asset review"]
-    A -->|"Submit approved delivery"| K["04 Review knowledge text"]
-    K -->|"Publish version"| S["Trusted snapshot"]
-    S --> O["01 Customer-service citation"]
+sequenceDiagram
+  actor O as 02 Operator
+  participant W as LangGraph workflow
+  participant A as Shared 05 asset API
+  actor R as Reviewer
+  participant K as 04 shared knowledge API
+  participant C as 01 Integrated runtime
+  O->>W: Select topic and approve draft
+  W->>A: Scoped login then POST /api/asset-governance/generated
+  Note over W,A: task ID, Product, SKU, version, text and image refs
+  A-->>W: Pending asset receipt
+  R->>A: Review each referenced asset
+  R->>A: POST /generated/{id}/submit-knowledge
+  A->>K: Shared database creates KnowledgeDocument pending
+  R->>K: Review text then publish version
+  C->>K: Authorized GET /api/commerce-flow/knowledge/snapshot
+  K-->>C: Complete verified documents with ID/version
+  C->>C: Index eligible knowledge and validate selected citations
 ```
 
-### 03 → 05 → 04 → 01
+### 03 → 05 → 04 → 01 · browser-exported media
+
+The clip bytes and their receipt remain assets. Customer-facing facts enter the knowledge snapshot only after a human supplies and approves usable text.
+
+[Mermaid](docs/public/diagrams/clip-to-support.mmd) · [SVG](docs/public/diagrams/clip-to-support.svg) · [delivery.py L98](03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L257](shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [commerce_flow.py L49](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L49) · [agent.py L485](01-ai-customer-service/customer-service/app/enterprise/agent.py#L485)
 
 ```mermaid
-flowchart LR
-    C["03 Exported MP4 and exact SKU"] -->|"Clip bytes and receipt"| A["05 Media review and download"]
-    A -->|"Submit approved delivery"| K["04 Add and approve customer-facing text"]
-    K -->|"Publish version"| S["Trusted snapshot"]
-    S --> O["01 Customer-service citation"]
+sequenceDiagram
+  participant B as 03 browser
+  participant P as 03 delivery proxy
+  participant A as 05 shared receiver
+  actor R as Asset and knowledge reviewer
+  participant K as 04 knowledge API
+  participant C as 01 consumer
+  B->>B: Use plan and original video to export MP4
+  B->>P: POST /api/delivery/clips
+  P->>P: Match SKU and completed task clip
+  P->>A: Scoped login then forward multipart bytes
+  A-->>P: Receipt, digest and pending asset
+  R->>A: Download, approve and submit knowledge
+  A->>K: Shared database creates pending reference
+  R->>K: Add usable text, approve, then publish
+  C->>K: Fetch verified published snapshot
+  K-->>C: Text and source lineage, ID/version
+  C->>C: Validate citation against active version at Finish
 ```
 
-[Architecture diagrams and decisions](docs/public/ARCHITECTURE.md) · [ER model and API contracts](docs/public/DATA_MODEL.md) · [Identity, service accounts and review boundaries](docs/security/RBAC_PERMISSION_MATRIX.md)
+### 04 → 06 · shared source and access rules
+
+06 reads published knowledge through the shared data layer, without calling an independent 04 service or the 01 snapshot endpoint.
+
+[Mermaid](docs/public/diagrams/knowledge-to-assessment.mmd) · [SVG](docs/public/diagrams/knowledge-to-assessment.svg) · [commerce_flow.py L185](shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [quiz.py L89](shared/ai-sale-suite/backend/app/routers/quiz.py#L89) · [quiz.py L42](shared/ai-sale-suite/backend/app/services/quiz.py#L42) · [quiz.py L227](shared/ai-sale-suite/backend/app/routers/quiz.py#L227) · [quiz.py L271](shared/ai-sale-suite/backend/app/routers/quiz.py#L271)
+
+```mermaid
+sequenceDiagram
+  actor R as 04 knowledge reviewer
+  participant S as Shared API and PostgreSQL
+  actor T as 06 trainer or reviewer
+  actor C as Candidate
+  R->>S: POST review then publish
+  S->>S: Persist verified KnowledgeArticle
+  T->>S: POST /api/quiz/generate with product and count
+  S->>S: Select published verified article rows
+  alt Knowledge available
+    S-->>T: pending_review quiz with quiz-level source_refs
+    T->>S: Inspect protected preview, then approve
+    C->>S: POST quiz start
+    S-->>C: Owned attempt and questions without answers
+  else No eligible knowledge
+    S-->>T: 422, no draft
+  end
+```
+
+[Figure review](docs/public/DIAGRAM_REVIEW.md) · [Data model](docs/public/DATA_MODEL.md) · [Service identities](docs/security/RBAC_PERMISSION_MATRIX.md)
 
 ## Eight projects
 

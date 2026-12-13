@@ -10,67 +10,139 @@ React, FastAPI, SQLAlchemy, PostgreSQL, SHA-256, local or object storage. UI :30
 
 [`asset_governance.py`](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py) · [`materials.py`](../../../shared/ai-sale-suite/backend/app/routers/materials.py) · [`commerce_flow.py`](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py) · [`tos_service.py`](../../../shared/ai-sale-suite/backend/app/services/tos_service.py) · [`__init__.py`](../../../shared/ai-sale-suite/backend/app/deps/__init__.py)
 
-## Architecture
+## Technical diagrams / 技术图解
+
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+
+### SKU, media and delivery data model
+
+The generated delivery record points to product and SKU and carries a JSON list of asset IDs. For clips the media asset URI points to a Material preview, whose oss_key identifies the object; neither link is a declared FK.
+
+GeneratedDelivery 持有商品和 SKU 外键，素材 ID 保存在 JSON 集合。视频 MediaAsset 的 URI 指向 Material 预览，后者用 oss_key 定位文件；这些关联不是声明的外键。
+
+[Mermaid](diagrams/delivery-er.mmd) · [SVG](diagrams/delivery-er.svg) · [commerce_flow.py L47](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L47) · [commerce_flow.py L84](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L84) · [asset_governance.py L325](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L325)
 
 ```mermaid
-flowchart LR
-    N0["Scoped delivery and SKU"] -->|"request"| N1["Shared asset receiver"]
-    N1["Shared asset receiver"] -->|"validation"| N2["Receipt and digest check"]
-    N2["Receipt and digest check"] -->|"dispatch"| N3["Storage and approval"]
+---
+config:
+  themeCSS: ".edgeLabel text{fill:#162636!important}.edgeLabel rect{fill:#EDF4F8!important;opacity:1}"
+---
+erDiagram
+  PRODUCT ||--o{ SKU : has
+  PRODUCT ||--o{ GENERATED_DELIVERY : receipt_product
+  SKU ||--o{ GENERATED_DELIVERY : receipt_sku
+  SKU ||--o{ MEDIA_ASSET : asset_sku
+  GENERATED_DELIVERY }o..o{ MEDIA_ASSET : asset_ids_json
+  MEDIA_ASSET }o..o| MATERIAL : preview_uri
+  MATERIAL }o..o| STORED_OBJECT : oss_key
+  GENERATED_DELIVERY {
+    string id PK
+    string task_id
+    string sku_id FK
+    string product_id FK
+    string payload_digest
+    int version
+    string document_id FK
+  }
+  MEDIA_ASSET {
+    string id PK
+    string sku_id FK
+    string review_status
+    string publish_status
+  }
 ```
 
-## Control and data flow
+### MP4 receipt, digest and compensation
+
+After validation, the handler compares the byte digest with the stable task/clip/SKU key. Storage write and database transaction are separate. Rollback and object deletion are compensation and do not guarantee exactly-once semantics.
+
+校验完成后，接口用任务、切片和 SKU 组成稳定键，再比较文件字节摘要。写文件与数据库提交是两个边界，失败时补偿删除；不具备分布式事务或 Exactly-Once 保证。
+
+[Mermaid](diagrams/clip-idempotency.mmd) · [SVG](diagrams/clip-idempotency.svg) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [tos_service.py](../../../shared/ai-sale-suite/backend/app/services/tos_service.py) · [test_stage5_clip_delivery.py](../../../tests/test_stage5_clip_delivery.py)
 
 ```mermaid
-flowchart LR
-    N0["源任务 / Source task"] -->|"input"| N1["收据校验 / Receipt gate"]
-    N1["收据校验 / Receipt gate"] -->|"state"| N2["素材审核 / Asset review"]
-    N2["素材审核 / Asset review"] -->|"result"| N3["知识待审 / Knowledge queue"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  IN["Multipart MP4 bound to task, clip, SKU"] --> CHECK{"Identity, SKU, file and storage valid?"}
+  CHECK -->|no| ERR["403 / 404 / 413 / 422 / 503"]:::error
+  CHECK -->|yes| K["key = SHA-256 JSON(live-clip, task, clip, SKU)<br/>digest = SHA-256(file bytes)"]
+  K --> Q{"Existing GeneratedDelivery by key?"}
+  Q -->|"same digest"| REPLAY["Return prior receipt · created=false"]
+  Q -->|"different digest"| CONFLICT["409 conflict"]:::error
+  Q -->|"absent"| STORE["upload_object<br/>local directory or configured TOS"]:::tool
+  STORE -->|write fails| NO["500 · no committed receipt"]:::error
+  STORE -->|"bytes stored"| TX["DB transaction: Material + MediaAsset<br/>GeneratedDelivery + audit"]
+  TX -->|commit| RESULT["Return receipt and file_sha256"]
+  TX -->|failure| CL["Rollback + delete new object"]:::control
+  CL -->|"unique key race"| REREAD{"Re-read winning receipt"}
+  REREAD -->|same digest| REPLAY
+  REREAD -->|different or absent| CONFLICT
+  CL -->|"other error"| FAIL["Propagate error"]:::error
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-## Interaction sequence
+### 02 and 03 service identities and intake API
+
+The text path stores content and external image references; it does not copy remote media. The clip path sends actual bytes and checks permissions at the shared receiver. Review is a separate human action.
+
+文案路径保存文本和配图引用，不抓取外部文件。视频路径上传真实字节，在共享接收端校验权限。素材审核另由人工发起。
+
+[Mermaid](diagrams/producer-auth.mmd) · [SVG](diagrams/producer-auth.svg) · [delivery.py](../../../02-content-agent/app/graph/nodes/delivery.py) · [delivery.py L98](../../../03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L36](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L36) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257)
 
 ```mermaid
 sequenceDiagram
-    participant C as Scoped delivery and SKU
-    participant K as Shared asset receiver
-    participant G as Receipt and digest check
-    participant S as Storage and approval
-    C->>K: Submit
-    K->>G: Check stable key and SHA-256
-    alt Eligible
-        G-->>K: Validated state
-        K->>S: Store bytes and status
-        S-->>K: Result or reference
-        K-->>C: Receipt or specific rejection
-    else Rejected or unavailable
-        G-->>K: Error or empty evidence
-        K-->>C: Explicit status
-    end
+  participant B as 02 approved content workflow
+  participant V as 03 completed task proxy
+  participant A as Shared auth
+  participant I as Shared 05 intake
+  participant D as PostgreSQL and file storage
+  B->>A: Login as scoped content service
+  A-->>B: Bearer access token
+  B->>I: POST /api/asset-governance/generated
+  I->>D: Text and image refs, pending assets and receipt
+  V->>A: Login as scoped clipping service
+  A-->>V: Bearer access token
+  V->>I: POST /api/asset-governance/clips
+  I->>D: Validated MP4 bytes and transaction
+  I-->>V: Receipt and digest
 ```
 
-## Lifecycle and failure handling
+### Review state and separate knowledge handoff
+
+The asset review and publication fields are independent. submit-knowledge locks the delivery, requires all referenced assets approved, and creates a pending 04 document with provenance. Asset publication itself does not publish knowledge.
+
+素材 review_status 和 publish_status 独立。submit-knowledge 锁定交付记录，要求关联素材全部获批，再生成带来源的 04 待审资料。素材发布不会直接发布知识。
+
+[Mermaid](diagrams/asset-review.mmd) · [SVG](diagrams/asset-review.svg) · [asset_governance.py L115](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L115) · [asset_governance.py L186](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L186) · [asset_governance.py L199](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L199) · [asset_governance.py L212](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L212)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Input
-    state "Scoped delivery and SKU" as Input
-    state "Shared asset receiver" as Check
-    state "Receipt and digest check" as Work
-    state "Outcome persisted or reported" as Done
-    Input --> Check
-    Check --> Work: allowed
-    Check --> Failed: blocked
-    Work --> Done: completed
-    Work --> Failed: error
-    Work --> Check: Idempotent replay
-    Done --> [*]
-    Failed --> [*]
+  [*] --> Pending: received, publication draft
+  Pending --> Approved: review approved
+  Pending --> Rejected: review rejected
+  Rejected --> Approved: later approval
+  Approved --> Published: explicit asset publish
+  Published --> Withdrawn: asset withdraw
+  Approved --> KnowledgePending: submit delivery, all assets approved
+  Published --> KnowledgePending: submit delivery, all assets approved
+  KnowledgePending --> KnowledgePending: same delivery returns document_id
+  note right of KnowledgePending
+    04 reviews text separately.
+    No knowledge publication or embedding here.
+  end note
 ```
-
-These diagrams describe business or execution states. Diagram aliases are explanatory labels; use the source links above for exact API and persistence names.
-
-同标识异内容 409；空文件与存储不可用受接口校验；素材批准后仍需知识正文审核。
 
 ## Architecture comparison / 技术取舍
 

@@ -59,3 +59,11 @@ Earlier provider runs verified a cited synthetic answer. The isolated browser ve
 - agent.py checks direct fact inquiries.
 
 Claim review: historical, offline and currently validated results are scoped separately in the [evidence register](../../public/VERIFICATION.md).
+
+## 技术表述核对 / Claim boundaries
+
+直接询价图展示的是 Integrated 模式的工具范围约束。模型仍选择工具；通用指代消解及自动分解没有代表性验收。
+
+The direct-facts guard restricts tool selection in Integrated mode. General conversational rewriting and automatic decomposition remain unverified.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

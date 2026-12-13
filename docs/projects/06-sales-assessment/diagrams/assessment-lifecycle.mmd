@@ -1,0 +1,19 @@
+stateDiagram-v2
+  state Quiz {
+    [*] --> pending_review: new quiz
+    pending_review --> approved: review approves
+    pending_review --> rejected: review rejects
+    rejected --> approved: later approval
+  }
+  approved --> answering: authorized candidate starts
+  state Attempt {
+    answering --> submitted: complete nonduplicate answers
+    submitted --> ai_graded: configured LLM grading parses JSON
+    submitted --> human_reviewed: human review without LLM
+    ai_graded --> human_reviewed: store separate human outcome
+    human_reviewed --> human_reviewed: authorized correction
+  }
+  note right of ai_graded
+    LLM errors leave the score unsaved.
+    Attempt access is owner or permitted reviewer.
+  end note

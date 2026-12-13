@@ -1,0 +1,21 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  P["JSONL with reference and prediction"] --> E{"At least one row?"}
+  E -->|no| R["Raise ValueError"]:::error
+  E -->|yes| W["Remove whitespace from both strings"]
+  W --> EM["Exact match · whole string comparison"]
+  W --> C["Multiset overlap · Counter(ref) ∩ Counter(pred)"]
+  C --> F["F1 = 2 × overlap / (len(ref) + len(pred))<br/>both empty → 1"]
+  EM --> AVG["Average each metric across actual rows"]
+  F --> AVG
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

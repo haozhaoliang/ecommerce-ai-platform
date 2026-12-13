@@ -12,7 +12,7 @@
 
 ## 5 分钟技术说明
 
-打开 [业务时序图](ARCHITECTURE.md#interaction-sequence)。以 product_facts → SKU、observed_at、price、available；knowledge_search → 版本化来源；finish → evidence_ids、citations、gaps。 为入口，沿着 [`agent.py`](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py) · [`rag.py`](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py) · [`tools.py`](../../../01-ai-customer-service/customer-service/app/enterprise/tools.py) · [`commerce.py`](../../../01-ai-customer-service/customer-service/app/enterprise/commerce.py) · [`application.py`](../../../01-ai-customer-service/customer-service/app/enterprise/application.py) 说明代码责任、状态门禁及降级。最后交代 库存观测过期时不以报价绕行；显式 SKU 未命中或冲突返回空；撤回后旧索引不能作为答案证据。
+打开 [业务时序图](ARCHITECTURE.md#function-calling-and-real-graph-edges)。以 product_facts → SKU、observed_at、price、available；knowledge_search → 版本化来源；finish → evidence_ids、citations、gaps。 为入口，沿着 [`agent.py`](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py) · [`rag.py`](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py) · [`tools.py`](../../../01-ai-customer-service/customer-service/app/enterprise/tools.py) · [`commerce.py`](../../../01-ai-customer-service/customer-service/app/enterprise/commerce.py) · [`application.py`](../../../01-ai-customer-service/customer-service/app/enterprise/application.py) 说明代码责任、状态门禁及降级。最后交代 库存观测过期时不以报价绕行；显式 SKU 未命中或冲突返回空；撤回后旧索引不能作为答案证据。
 
 ## 20 道实现与验证题
 
@@ -143,3 +143,11 @@ Registry 的 sku_code 只接受明确编码。RAG 在候选打分前应用该限
 ## 容易受到质疑的内容和补强建议
 
 历史真实合成问答已命中发布知识。离线浏览器验证了 ID/版本；本轮新增明确 SKU 与改写范围回归、120 条合成检索对照。没有真实答案正确率大样本。 复习「重排」的对照实验与「模糊检索误混不同 SKU」的失败路径，现场先定位源码再报证据，避免把技术方向陈述为完整生产能力。
+
+## 读图时必须说明的边界
+
+直接询价图展示的是 Integrated 模式的工具范围约束。模型仍选择工具；通用指代消解及自动分解没有代表性验收。
+
+The direct-facts guard restricts tool selection in Integrated mode. General conversational rewriting and automatic decomposition remain unverified.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

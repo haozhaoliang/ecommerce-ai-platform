@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> Pending: received, publication draft
+  Pending --> Approved: review approved
+  Pending --> Rejected: review rejected
+  Rejected --> Approved: later approval
+  Approved --> Published: explicit asset publish
+  Published --> Withdrawn: asset withdraw
+  Approved --> KnowledgePending: submit delivery, all assets approved
+  Published --> KnowledgePending: submit delivery, all assets approved
+  KnowledgePending --> KnowledgePending: same delivery returns document_id
+  note right of KnowledgePending
+    04 reviews text separately.
+    No knowledge publication or embedding here.
+  end note

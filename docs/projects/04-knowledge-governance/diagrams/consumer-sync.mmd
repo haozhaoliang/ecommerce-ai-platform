@@ -1,0 +1,17 @@
+sequenceDiagram
+  participant U as 04 Reviewer
+  participant S as Shared knowledge API
+  participant P as PostgreSQL articles
+  participant A as 01 Integrated Application
+  participant F as Local versioned RAG index
+  U->>S: Approve then POST publish
+  S->>P: Commit published verified article
+  A->>S: GET /api/commerce-flow/knowledge/snapshot
+  S->>P: Filter published, verified and usable
+  S-->>A: complete and documents with versions
+  alt Complete and authorized
+    A->>F: Rebuild when contents or embedding change
+    A->>S: Finish rechecks authoritative snapshot
+  else Missing snapshot or version withdrawn
+    A->>A: Reject stale evidence and stop old citation
+  end

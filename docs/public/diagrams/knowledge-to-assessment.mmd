@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor R as 04 knowledge reviewer
+  participant S as Shared API and PostgreSQL
+  actor T as 06 trainer or reviewer
+  actor C as Candidate
+  R->>S: POST review then publish
+  S->>S: Persist verified KnowledgeArticle
+  T->>S: POST /api/quiz/generate with product and count
+  S->>S: Select published verified article rows
+  alt Knowledge available
+    S-->>T: pending_review quiz with quiz-level source_refs
+    T->>S: Inspect protected preview, then approve
+    C->>S: POST quiz start
+    S-->>C: Owned attempt and questions without answers
+  else No eligible knowledge
+    S-->>T: 422, no draft
+  end

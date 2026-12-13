@@ -16,20 +16,104 @@
 
 ![企业商品知识治理与发布平台 running example](../../screenshots/04-knowledge-publication.png)
 
-## 架构与业务流程
+## 技术架构与执行机制
+
+流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+
+### 真实商品与知识实体关系
+
+实线表示 ORM 外键关系。asset_ids 是 JSON 标识集合，published_knowledge_id 是关联引用而非声明的外键。素材文件由存储服务管理，KnowledgeDocument 保存治理正文。
+
+[Mermaid](diagrams/knowledge-er.mmd) · [SVG](diagrams/knowledge-er.svg) · [catalog.py](../../../shared/ai-sale-suite/backend/app/models/catalog.py) · [commerce_flow.py L23](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py#L23) · [chat.py L288](../../../shared/ai-sale-suite/backend/app/models/chat.py#L288)
 
 ```mermaid
-flowchart LR
-    N0["Review request and role"] -->|"request"| N1["Shared governance API"]
-    N1["Shared governance API"] -->|"validation"| N2["Knowledge document"]
-    N2["Knowledge document"] -->|"dispatch"| N3["Verified snapshot"]
+---
+config:
+  themeCSS: ".edgeLabel text{fill:#162636!important}.edgeLabel rect{fill:#EDF4F8!important;opacity:1}"
+---
+erDiagram
+  PRODUCT ||--o{ SKU : has
+  PRODUCT ||--o{ KNOWLEDGE_DOCUMENT : owns
+  SKU |o--o{ KNOWLEDGE_DOCUMENT : optional_scope
+  SKU ||--o{ MEDIA_ASSET : labels
+  SKU ||--o{ GENERATED_DELIVERY : receives
+  KNOWLEDGE_DOCUMENT |o--o{ GENERATED_DELIVERY : linked_document_fk
+  GENERATED_DELIVERY }o..o{ MEDIA_ASSET : asset_ids_json
+  KNOWLEDGE_DOCUMENT |o..o| KNOWLEDGE_ARTICLE : published_id_reference
+  KNOWLEDGE_DOCUMENT {
+    string id PK
+    string product_id FK
+    string sku_id FK
+    string status
+    string dedup_key UK
+    int version
+    int published_knowledge_id
+  }
+  KNOWLEDGE_ARTICLE {
+    int id PK
+    string status
+    boolean is_verified
+    int version
+    string source_ref
+  }
 ```
 
+### 资料导入、清洗与审核门禁
+
+直接导入接口清洗正文，并可用 Idempotency-Key 去重。交付送审与模型辅助提炼是独立入口。视频资料初始只有元数据，审批需要填写可独立使用的知识正文。
+
+[Mermaid](diagrams/intake-and-review.mmd) · [SVG](diagrams/intake-and-review.svg) · [commerce_flow.py L49](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L49) · [asset_governance.py L115](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L115) · [rag_distiller.py](../../../shared/ai-sale-suite/backend/app/services/rag_distiller.py) · [test_stage9_backflow.py](../../../tests/test_stage9_backflow.py)
+
 ```mermaid
-flowchart LR
-    N0["待审资料 / Pending document"] -->|"input"| N1["正文审核 / Text review"]
-    N1["正文审核 / Text review"] -->|"state"| N2["发布与快照 / Publish and snapshot"]
-    N2["发布与快照 / Publish and snapshot"] -->|"result"| N3["撤回 / Withdrawal"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  DOC["Direct document import<br/>Product + optional SKU + raw text"] --> CLEAN["_clean_text; optional dedup lookup"]:::control
+  CLEAN -->|"new key"| ST[("KnowledgeDocument · pending")]:::data
+  CLEAN -->|"same dedup key"| OLD["Return existing record"]
+  DEL["05 submit-knowledge<br/>all referenced assets approved"] --> LINK["Record delivery, source, SKU and version"]
+  LINK --> ST
+  DIST["Separate RagDistiller<br/>configured provider or rule fallback"]:::llm --> DOUT["Distilled output; outside this commerce publish route"]
+  ST --> RV["04 reviewer reviews or adds usable text"]
+  RV --> D{"Decision and usable body"}
+  D -->|"approve, text present"| AP["approved"]
+  D -->|"video metadata only"| FAIL["Approval blocked"]:::error
+  D -->|reject| REJ["rejected"]
+  AP --> PUB["Explicit publish creates verified article"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
+```
+
+### 发布、撤回与消费端失效
+
+快照只返回已发布、已验证且有可用正文的文章。01 Integrated 读取时检查 complete，数据变化时重建本地索引，并在 Finish 复查文章版本。
+
+[Mermaid](diagrams/publication-state.mmd) · [SVG](diagrams/publication-state.svg) · [commerce_flow.py L161](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L161) · [commerce_flow.py L185](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L185) · [commerce_flow.py L233](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L233) · [commerce_flow.py L251](../../../shared/ai-sale-suite/backend/app/routers/commerce_flow.py#L251) · [application.py L38](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [agent.py L485](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L485)
+
+```mermaid
+stateDiagram-v2
+  [*] --> Pending: import or approved asset submitted
+  Pending --> Approved: reviewer accepts body
+  Pending --> Rejected: reviewer rejects
+  Rejected --> Approved: reviewer reconsiders with valid body
+  Approved --> Published: POST publish creates verified article
+  Published --> Withdrawn: POST withdraw clears verified
+  state Published {
+    [*] --> SnapshotEligible
+    SnapshotEligible --> SnapshotEligible: knowledge.public reads complete snapshot
+  }
+  state Withdrawn {
+    [*] --> SnapshotExcluded
+    SnapshotExcluded --> SnapshotExcluded: later consumers cannot cite withdrawn version
+  }
 ```
 
 ## 代码与契约

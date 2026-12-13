@@ -1,0 +1,27 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  UI["Vue 3 · topics, drafts and review"] --> API["FastAPI /api/v1/workflow<br/>start, state, resume"]
+  API --> AUTH["Shared /api/auth · current user"]
+  API --> GP["LangGraph main graph · AgentState<br/>owner-scoped thread_id"]
+  GP <--> DB[("PostgreSQL · AsyncPostgresSaver")]:::data
+  subgraph Providers["Provider modes"]
+    TXT["Planner + writer → text provider<br/>configured chat or explicit offline"]:::llm
+    IMG["Visual extraction → image node<br/>independent IMAGE_PROVIDER"]:::llm
+  end
+  GP --> TXT & IMG
+  GP --> GATE{"Approved and Product + SKU set?"}
+  GATE -->|not requested| DONE["Complete without delivery"]
+  GATE -->|approved| SV["Scoped 02 service login"]
+  SV --> ASSET["05 /api/asset-governance/generated"]
+  GATE -->|partial IDs| BAD["Reject incomplete delivery identity"]:::error
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

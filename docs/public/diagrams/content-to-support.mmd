@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor O as 02 Operator
+  participant W as LangGraph workflow
+  participant A as Shared 05 asset API
+  actor R as Reviewer
+  participant K as 04 shared knowledge API
+  participant C as 01 Integrated runtime
+  O->>W: Select topic and approve draft
+  W->>A: Scoped login then POST /api/asset-governance/generated
+  Note over W,A: task ID, Product, SKU, version, text and image refs
+  A-->>W: Pending asset receipt
+  R->>A: Review each referenced asset
+  R->>A: POST /generated/{id}/submit-knowledge
+  A->>K: Shared database creates KnowledgeDocument pending
+  R->>K: Review text then publish version
+  C->>K: Authorized GET /api/commerce-flow/knowledge/snapshot
+  K-->>C: Complete verified documents with ID/version
+  C->>C: Index eligible knowledge and validate selected citations

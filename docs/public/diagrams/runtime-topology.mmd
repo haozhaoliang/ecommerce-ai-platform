@@ -1,0 +1,27 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  PORT["Portal :3000 · navigation, status<br/>local SSO via shared identity"]:::control
+  PORT --> UI["01 Customer workspace"]
+  PORT --> FLOW["02 Vue content · 03 React clipping"]
+  PORT --> OPS["04 Knowledge · 05 Assets<br/>06 Assessment"]
+  PORT --> TOOLS["07 management and 08 static status"]
+  UI --> AG["01 Agent + local FAISS/BM25Plus<br/>configured chat / embed / rerank"]
+  FLOW --> WORK["02 LangGraph API · PostgreSQL checkpoints<br/>03 Task API · ASR + plan store"]
+  AG -->|"catalog + authorized snapshot"| SH["Shared API :8004<br/>identity, catalog, assets, knowledge, quiz"]:::control
+  WORK -->|"separate 02/03 service identities"| SH
+  OPS --> SH
+  SH --> PG[("PostgreSQL + pgvector")]:::data
+  SH --> OBJ["Local files or configured TOS"]:::data
+  TOOLS -. "07 health only" .-> GW["07 HTTP Gateway :8007<br/>9001 LLM · 9002 RAG<br/>9003 Memory · 9004 Prompt"]
+  CLI["08 offline export + evaluation CLI"] -. "authorized export reads" .-> PG
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

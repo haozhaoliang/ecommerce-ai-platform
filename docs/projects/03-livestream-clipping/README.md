@@ -16,20 +16,109 @@ Inspect a pre-completed synthetic task and export with its original video or del
 
 ![AI-Powered Livestream Video Intelligence running example](../../screenshots/clip-delivery.png)
 
-## Architecture and workflow
+## Technical architecture and execution
+
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+### Browser and backend media architecture
+
+The audio path uploads extracted audio and the worker persists clip plans with file_key=None. Original media remains with the browser for local cutting. The tested offline guide may start from a completed fixture.
+
+[Mermaid](diagrams/media-architecture.mmd) · [SVG](diagrams/media-architecture.svg) · [audioExtractor.ts](../../../03-live-clipping-agent/frontend/src/services/audioExtractor.ts) · [upload.py](../../../03-live-clipping-agent/backend/app/api/upload.py) · [pipeline.py L28](../../../03-live-clipping-agent/backend/app/workers/pipeline.py#L28) · [videoClipExporter.ts](../../../03-live-clipping-agent/frontend/src/services/videoClipExporter.ts)
 
 ```mermaid
-flowchart LR
-    N0["Editor + original media"] -->|"request"| N1["Task worker"]
-    N1["Task worker"] -->|"validation"| N2["ASR or analysis adapter"]
-    N2["ASR or analysis adapter"] -->|"dispatch"| N3["Browser export and asset API"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  subgraph B["Browser media"]
+    SRC["Original video File"] --> M["WORKERFS mount<br/>extract audio and timing metadata"]
+    SRC --> EXP["Local MP4 exporter<br/>select original or prepared clip"]
+    EXP --> ZIP["fflate ZIP / browser download"]
+  end
+  M -->|"audio blob"| UP["POST /api/upload/audio"]
+  UP -->|"storage key"| API["POST /api/tasks · duration, start offset"]
+  API --> DB[("Task and Clip store")]:::data
+  DB -->|"pending task claim"| W["task_runner → run_video_pipeline(task_id)"]
+  W --> P["ASR + LLM adapters<br/>explicit offline mock or configured Provider"]:::llm
+  P --> W
+  W -->|"transcript, progress and clip plans"| DB
+  DB -->|"GET details / SSE progress"| VIEW["React task detail"]
+  VIEW --> EXP
+  EXP -->|"optional clip bytes + exact SKU"| PROXY["03 delivery proxy → shared 05 intake"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+### ASR segmentation, timing and clip plan
+
+Native Bailian inherits the chunk and offset logic from GroqASRTranscriber. The worker adds a separate video PTS offset when above one second. The analyzer aligns with transcript boundaries and applies scene-specific length rules; absence of a plan fails the task.
+
+[Mermaid](diagrams/asr-clip-analysis.mmd) · [SVG](diagrams/asr-clip-analysis.svg) · [transcriber.py L192](../../../03-live-clipping-agent/backend/app/services/transcriber.py#L192) · [transcriber.py L271](../../../03-live-clipping-agent/backend/app/services/transcriber.py#L271) · [pipeline.py L77](../../../03-live-clipping-agent/backend/app/workers/pipeline.py#L77) · [analyzer.py L421](../../../03-live-clipping-agent/backend/app/services/analyzer.py#L421)
+
 ```mermaid
-flowchart LR
-    N0["本地源视频 / Local media"] -->|"input"| N1["转录与分析 / ASR and LLM"]
-    N1["转录与分析 / ASR and LLM"] -->|"state"| N2["任务状态 / Task state"]
-    N2["任务状态 / Task state"] -->|"result"| N3["切片交付 / Clip delivery"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  S["Stored audio and known duration"] --> MODE{"get_transcriber configuration"}
+  MODE -->|"explicit offline"| MOCK["OfflineMockTranscriber · fixture segments"]
+  MODE -->|"configured Groq / native Bailian"| CUT["_split_audio with chunk offset"]
+  CUT --> CH["Transcribe each chunk"]:::llm
+  CH --> MERGE["Add chunk offset to start/end<br/>merge segments and remove processed temp chunks"]
+  MOCK --> PTS["Worker applies video_start_offset > 1s"]
+  MERGE --> PTS
+  PTS --> VAL{"Nonempty transcript?"}
+  VAL -->|no| ERR["Rollback and record failed"]:::error
+  VAL -->|yes| A["get_analyzer(scene_mode)<br/>offline rules or configured chat plan"]:::llm
+  A --> B["Align plan to transcript<br/>filter/truncate by scene duration"]
+  B --> PLAN{"At least one valid plan?"}
+  PLAN -->|yes| R["Commit Clip rows then done"]
+  PLAN -->|no| ERR
+  CH -->|"ASR failure"| ERR
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
+```
+
+### Browser MP4 export and SKU receipt
+
+The browser sends MP4 bytes in multipart. The shared receiver computes the SHA-256 and returns it with the receipt. Historical acceptance verified clip interval, decodability and ZIP content separately from upload.
+
+[Mermaid](diagrams/export-delivery.mmd) · [SVG](diagrams/export-delivery.svg) · [videoClipExporter.ts](../../../03-live-clipping-agent/frontend/src/services/videoClipExporter.ts) · [ClipDeliveryModal.tsx](../../../03-live-clipping-agent/frontend/src/components/ClipDeliveryModal.tsx) · [delivery.py L98](../../../03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [test_stage5_clip_delivery.py](../../../tests/test_stage5_clip_delivery.py)
+
+```mermaid
+sequenceDiagram
+  actor U as Editor
+  participant B as Browser with original File
+  participant F as FFmpeg.wasm / fflate
+  participant V as 03 delivery proxy
+  participant A as Shared 05 asset API
+  U->>B: Select original video and planned clip
+  B->>F: Apply plan timestamps to browser media
+  F-->>B: MP4 bytes or ZIP
+  opt Operator delivers an exported clip
+    B->>V: GET /api/delivery/skus with exact SKU
+    V->>A: Scoped login and catalog search
+    B->>V: POST /api/delivery/clips with MP4 and clip IDs
+    V->>V: Require done task and matching clip
+    V->>A: POST /api/asset-governance/clips
+    A->>A: Check input, compute SHA-256 and stable key
+    A-->>B: Receipt or conflict via the proxy
+  end
 ```
 
 ## Code and contracts

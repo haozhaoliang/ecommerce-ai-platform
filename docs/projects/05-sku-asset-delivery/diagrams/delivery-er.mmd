@@ -1,0 +1,27 @@
+---
+config:
+  themeCSS: ".edgeLabel text{fill:#162636!important}.edgeLabel rect{fill:#EDF4F8!important;opacity:1}"
+---
+erDiagram
+  PRODUCT ||--o{ SKU : has
+  PRODUCT ||--o{ GENERATED_DELIVERY : receipt_product
+  SKU ||--o{ GENERATED_DELIVERY : receipt_sku
+  SKU ||--o{ MEDIA_ASSET : asset_sku
+  GENERATED_DELIVERY }o..o{ MEDIA_ASSET : asset_ids_json
+  MEDIA_ASSET }o..o| MATERIAL : preview_uri
+  MATERIAL }o..o| STORED_OBJECT : oss_key
+  GENERATED_DELIVERY {
+    string id PK
+    string task_id
+    string sku_id FK
+    string product_id FK
+    string payload_digest
+    int version
+    string document_id FK
+  }
+  MEDIA_ASSET {
+    string id PK
+    string sku_id FK
+    string review_status
+    string publish_status
+  }

@@ -12,7 +12,7 @@
 
 ## 5 分钟技术说明
 
-打开 [业务时序图](ARCHITECTURE.md#interaction-sequence)。以 输入为 approved 结构化对话或预测 JSONL；输出三份 messages JSONL、manifest，或 EM 和字符 F1 摘要。 为入口，沿着 [`prepare_sft.py`](../../../08-model-finetuning/prepare_sft.py) · [`verify_dataset.py`](../../../08-model-finetuning/verify_dataset.py) · [`evaluate_predictions.py`](../../../08-model-finetuning/evaluate_predictions.py) · [`lora_config.json`](../../../08-model-finetuning/lora_config.json) · [`test_close_data_portal.py`](../../../tests/test_close_data_portal.py) 说明代码责任、状态门禁及降级。最后交代 未审核或格式异常拒绝；跨分组和摘要不一致时 verifier 失败。规则脱敏需要人工复查，摘要不具备签名认证功能。
+打开 [业务时序图](ARCHITECTURE.md#manifest-verification-and-leakage-checks)。以 输入为 approved 结构化对话或预测 JSONL；输出三份 messages JSONL、manifest，或 EM 和字符 F1 摘要。 为入口，沿着 [`prepare_sft.py`](../../../08-model-finetuning/prepare_sft.py) · [`verify_dataset.py`](../../../08-model-finetuning/verify_dataset.py) · [`evaluate_predictions.py`](../../../08-model-finetuning/evaluate_predictions.py) · [`lora_config.json`](../../../08-model-finetuning/lora_config.json) · [`test_close_data_portal.py`](../../../tests/test_close_data_portal.py) 说明代码责任、状态门禁及降级。最后交代 未审核或格式异常拒绝；跨分组和摘要不一致时 verifier 失败。规则脱敏需要人工复查，摘要不具备签名认证功能。
 
 ## 20 道实现与验证题
 
@@ -143,3 +143,11 @@ Static and evaluation CLI independent; export uses SQLAlchemy and a read-only au
 ## 容易受到质疑的内容和补强建议
 
 定向合成测试覆盖脱敏、去重、会话拆分、摘要损坏和泄漏拒绝。状态页标记未执行训练。参考脚本未报告 GPU 训练结果。 复习「来源完整性」的对照实验与「数据集传输后需要确认未被更改」的失败路径，现场先定位源码再报证据，避免把技术方向陈述为完整生产能力。
+
+## 读图时必须说明的边界
+
+导出、完整性校验和已有预测评估由独立 CLI 执行。结果不证明已训练模型，也不证明消除语义近重复。
+
+Separate CLI paths export, verify, and score existing predictions. Digests and group checks do not establish training success or semantic isolation.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

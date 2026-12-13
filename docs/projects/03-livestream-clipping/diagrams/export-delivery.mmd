@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor U as Editor
+  participant B as Browser with original File
+  participant F as FFmpeg.wasm / fflate
+  participant V as 03 delivery proxy
+  participant A as Shared 05 asset API
+  U->>B: Select original video and planned clip
+  B->>F: Apply plan timestamps to browser media
+  F-->>B: MP4 bytes or ZIP
+  opt Operator delivers an exported clip
+    B->>V: GET /api/delivery/skus with exact SKU
+    V->>A: Scoped login and catalog search
+    B->>V: POST /api/delivery/clips with MP4 and clip IDs
+    V->>V: Require done task and matching clip
+    V->>A: POST /api/asset-governance/clips
+    A->>A: Check input, compute SHA-256 and stable key
+    A-->>B: Receipt or conflict via the proxy
+  end

@@ -1,0 +1,24 @@
+sequenceDiagram
+  actor U as Customer
+  participant A as Application and Agent.run
+  participant H as Session Store + Memory
+  participant CP as SqliteSaver by task_id
+  participant M as Chat provider
+  U->>A: Task in owned session
+  A->>H: Read bounded history and eligible inherited evidence
+  A->>CP: Read checkpoint
+  A->>M: Context plus permitted tools after token reservation
+  opt Model explicitly requests personal memory save
+    M-->>A: memory_save tool
+    A->>CP: interrupt and persist proposal
+    A-->>U: Await explicit approval
+    U->>A: Resume with current authentication
+    A->>CP: Read state and verify owner, pending interrupt
+    A->>A: Remove expired dynamic facts and recheck inherited evidence
+    alt Approved and allowed
+      A->>H: Write approved personal memory
+    else Rejected or revoked
+      A-->>U: Explicit denial or structured tool error
+    end
+  end
+  A->>H: Persist answer, outcome and full evidence

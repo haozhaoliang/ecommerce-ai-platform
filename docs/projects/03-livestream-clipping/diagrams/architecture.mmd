@@ -1,4 +1,0 @@
-flowchart LR
-    N0["Editor + original media"] -->|"request"| N1["Task worker"]
-    N1["Task worker"] -->|"validation"| N2["ASR or analysis adapter"]
-    N2["ASR or analysis adapter"] -->|"dispatch"| N3["Browser export and asset API"]

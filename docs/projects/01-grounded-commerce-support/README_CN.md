@@ -16,20 +16,117 @@
 
 ![企业级可信智能客服系统 running example](../../screenshots/offline-citation.png)
 
-## 架构与业务流程
+## 技术架构与执行机制
+
+流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+
+### Hybrid Agent 与服务边界
+
+Hybrid Auto 从 reactive 开始，模型可通过 request_plan 升级规划。Integrated 直接询价或查库存时会移除采购工具，仍由模型从剩余工具中选择。
+
+[Mermaid](diagrams/hybrid-agent.mmd) · [SVG](diagrams/hybrid-agent.svg) · [agent.py L108](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L108) · [agent.py L158](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L158) · [tools.py L115](../../../01-ai-customer-service/customer-service/app/enterprise/tools.py#L115) · [application.py L49](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L49) · [context.py L7](../../../01-ai-customer-service/customer-service/app/context.py#L7)
 
 ```mermaid
-flowchart LR
-    N0["Request within caller identity"] -->|"request"| N1["Runtime and Agent"]
-    N1["Runtime and Agent"] -->|"validation"| N2["Registry"]
-    N2["Registry"] -->|"dispatch"| N3["Indexed knowledge or catalog"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  U["Owned session + message<br/>Application.new_task"] --> CTX["build_context · bounded history<br/>sanitize inherited evidence"]
+  CTX --> M
+  subgraph Runtime["One Agent · LangGraph"]
+    M["model · filtered schemas<br/>context and token preflight"]:::llm --> X["execute · Registry.validate<br/>owner, deadline, tool ceiling"]:::tool
+    X -->|knowledge, facts or memory| T["Bounded tool result<br/>or structured error"]:::tool
+    T --> M
+    X -->|request_plan| PL["Hybrid Auto:<br/>record plan and upgrade route"]
+    PL --> M
+    X -->|finish| V["verify + guard_business"]:::control
+    V -->|valid| END["Persist answer and citations"]
+    V -->|"bounded correction"| M
+  end
+  P["Configured or mock<br/>chat Provider"]:::llm -. "chat" .-> M
+  CTX -. "task ID" .-> S[("SQLite checkpoint")]:::data
+  M -->|"cancel, deadline<br/>or budget"| F["Incomplete"]:::error
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
+### 混合检索与可信回答
+
+Integrated 在检索前获取授权完整快照。每个查询变体按代码顺序执行 FAISS，再执行 BM25Plus。最终回答只绑定通过校验的引用。
+
+[Mermaid](diagrams/hybrid-rag.mmd) · [SVG](diagrams/hybrid-rag.svg) · [application.py L38](../../../01-ai-customer-service/customer-service/app/enterprise/application.py#L38) · [rag.py L137](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py#L137) · [agent.py L527](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L527) · [test_rag_explicit_scope.py](../../../tests/test_rag_explicit_scope.py)
+
 ```mermaid
-flowchart LR
-    N0["业务判定 / Business gate"] -->|"input"| N1["工具与权限 / Tools and RBAC"]
-    N1["工具与权限 / Tools and RBAC"] -->|"state"| N2["可信检索 / Trusted retrieval"]
-    N2["可信检索 / Trusted retrieval"] -->|"result"| N3["引用核验 / Citation guard"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  Q["Original query and optional exact sku_code"] --> SNAP["Integrated: validate complete snapshot<br/>Standalone: local verified index"]
+  SNAP --> ACL["Filter published + verified document version<br/>audience, optional document_id and product_id"]:::control
+  ACL --> SKU{"Known SKU in original query?<br/>Explicit SKU intersects matched scope"}
+  SKU -->|empty| EMPTY["Return no items; skip enhancement"]:::error
+  SKU -->|eligible| EXP["Keep original query<br/>optionally append 1–3 validated variants"]
+  EXP --> D["For each query: embed → FAISS IndexFlatIP<br/>top 20 eligible chunks"]:::data
+  D --> S["Same query: BM25Plus over eligible chunks<br/>top 20 lexical ranks"]:::data
+  D --> R["RRF sum; take first 15 candidates"]
+  S --> R
+  R --> RR["Configured remote scorer or offline overlap<br/>filter scores; deduplicate parent_id"]
+  RR --> CUR{"CURRENT still matches snapshot?"}
+  CUR -->|no| STALE["409 knowledge_version_changed"]:::error
+  CUR -->|yes| CTX["Parent text and citation enter bounded tool context"]
+  CTX --> LL["Chat model selects Finish evidence"]:::llm
+  LL --> V["Revalidate evidence and citations"]:::control
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
+```
+
+### 先定范围，再做 Query Rewrite
+
+可选改写回调接收当前工具查询和模式提示词，未把完整对话作为改写输入。没有回调的诊断入口无法启用该路径。通用多轮指代消解尚未验证。
+
+[Mermaid](diagrams/query-rewrite.mmd) · [SVG](diagrams/query-rewrite.svg) · [agent.py L268](../../../01-ai-customer-service/customer-service/app/enterprise/agent.py#L268) · [rag.py L137](../../../01-ai-customer-service/customer-service/app/enterprise/rag.py#L137) · [tools.py L27](../../../01-ai-customer-service/customer-service/app/enterprise/tools.py#L27) · [test_rag_explicit_scope.py](../../../tests/test_rag_explicit_scope.py)
+
+```mermaid
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  IN["Knowledge(query, enhancement, sku_code)"] --> FILTER["Scope original query before any model call"]:::control
+  FILTER --> F{"Role/version/scope intersection empty?"}
+  F -->|yes| NONE["No hits · no rewrite request"]:::error
+  F -->|no| MODE{"Enhancement mode"}
+  MODE -->|none default| ORIGINAL["Queries = original only"]
+  MODE -->|"rewrite / multi_query / hyde"| READY{"Enhancement callback available?"}
+  READY -->|no| E["enhancement_provider_required"]:::error
+  READY -->|yes| L["Agent.call: mode prompt + original tool query<br/>shares deadline and LLM call budget"]:::llm
+  L --> CHECK{"JSON list of 1–3 nonempty strings<br/>each at most 1000 chars"}
+  CHECK -->|"invalid output or provider failure"| BAD["Tool error · no silent substitution"]:::error
+  CHECK -->|valid| KEEP["Queries = original + validated variants"]
+  ORIGINAL --> SEARCH["Search only original eligible chunks"]
+  KEEP --> SEARCH
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
 ## 代码与契约

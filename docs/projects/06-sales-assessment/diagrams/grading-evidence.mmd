@@ -1,0 +1,22 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  A["Submitted attempt"] --> B{"Requested evaluation mode"}
+  B -->|"AI grade: quiz.take + attempt access"| P["Map answers by question_id<br/>combine question and reference answer"]
+  P --> L["Configured chat + prompt rubric<br/>per-question score and feedback"]:::llm
+  L --> J{"Valid items and exact question ID coverage?"}
+  J -->|"no"| ERR["Fail grading; preserve submitted state"]:::error
+  J -->|"yes"| AI["Persist ai_evaluation_json / ai_total_score"]
+  B -->|"assessment.review"| H["Reviewer supplies human_score and human_feedback"]:::control
+  AI --> H
+  H --> V[("human_reviewed · separate fields + audit")]:::data
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

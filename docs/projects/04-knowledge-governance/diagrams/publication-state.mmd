@@ -1,0 +1,15 @@
+stateDiagram-v2
+  [*] --> Pending: import or approved asset submitted
+  Pending --> Approved: reviewer accepts body
+  Pending --> Rejected: reviewer rejects
+  Rejected --> Approved: reviewer reconsiders with valid body
+  Approved --> Published: POST publish creates verified article
+  Published --> Withdrawn: POST withdraw clears verified
+  state Published {
+    [*] --> SnapshotEligible
+    SnapshotEligible --> SnapshotEligible: knowledge.public reads complete snapshot
+  }
+  state Withdrawn {
+    [*] --> SnapshotExcluded
+    SnapshotExcluded --> SnapshotExcluded: later consumers cannot cite withdrawn version
+  }

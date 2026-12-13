@@ -10,67 +10,184 @@ React, TypeScript, FastAPI, SQLAlchemy, ASR, FFmpeg.wasm, FFmpeg, SSE. API :8003
 
 [`pipeline.py`](../../../03-live-clipping-agent/backend/app/workers/pipeline.py) · [`transcriber.py`](../../../03-live-clipping-agent/backend/app/services/transcriber.py) · [`analyzer.py`](../../../03-live-clipping-agent/backend/app/services/analyzer.py) · [`tasks.py`](../../../03-live-clipping-agent/backend/app/api/tasks.py) · [`delivery.py`](../../../03-live-clipping-agent/backend/app/api/delivery.py)
 
-## Architecture
+## Technical diagrams / 技术图解
+
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+
+### Browser and backend media architecture
+
+The audio path uploads extracted audio and the worker persists clip plans with file_key=None. Original media remains with the browser for local cutting. The tested offline guide may start from a completed fixture.
+
+音频路径上传抽取结果，后端写入 file_key=None 的切片计划。浏览器用本地原视频实际切片。离线导航可直接启动已完成的合成夹具。
+
+[Mermaid](diagrams/media-architecture.mmd) · [SVG](diagrams/media-architecture.svg) · [audioExtractor.ts](../../../03-live-clipping-agent/frontend/src/services/audioExtractor.ts) · [upload.py](../../../03-live-clipping-agent/backend/app/api/upload.py) · [pipeline.py L28](../../../03-live-clipping-agent/backend/app/workers/pipeline.py#L28) · [videoClipExporter.ts](../../../03-live-clipping-agent/frontend/src/services/videoClipExporter.ts)
 
 ```mermaid
-flowchart LR
-    N0["Editor + original media"] -->|"request"| N1["Task worker"]
-    N1["Task worker"] -->|"validation"| N2["ASR or analysis adapter"]
-    N2["ASR or analysis adapter"] -->|"dispatch"| N3["Browser export and asset API"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  subgraph B["Browser media"]
+    SRC["Original video File"] --> M["WORKERFS mount<br/>extract audio and timing metadata"]
+    SRC --> EXP["Local MP4 exporter<br/>select original or prepared clip"]
+    EXP --> ZIP["fflate ZIP / browser download"]
+  end
+  M -->|"audio blob"| UP["POST /api/upload/audio"]
+  UP -->|"storage key"| API["POST /api/tasks · duration, start offset"]
+  API --> DB[("Task and Clip store")]:::data
+  DB -->|"pending task claim"| W["task_runner → run_video_pipeline(task_id)"]
+  W --> P["ASR + LLM adapters<br/>explicit offline mock or configured Provider"]:::llm
+  P --> W
+  W -->|"transcript, progress and clip plans"| DB
+  DB -->|"GET details / SSE progress"| VIEW["React task detail"]
+  VIEW --> EXP
+  EXP -->|"optional clip bytes + exact SKU"| PROXY["03 delivery proxy → shared 05 intake"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-## Control and data flow
+### ASR segmentation, timing and clip plan
+
+Native Bailian inherits the chunk and offset logic from GroqASRTranscriber. The worker adds a separate video PTS offset when above one second. The analyzer aligns with transcript boundaries and applies scene-specific length rules; absence of a plan fails the task.
+
+百炼原生适配器继承 GroqASRTranscriber 的分段与偏移逻辑。Worker 另行应用大于一秒的原视频 PTS 偏移。分析器按转录边界对齐并执行场景时长规则，无有效计划进入失败状态。
+
+[Mermaid](diagrams/asr-clip-analysis.mmd) · [SVG](diagrams/asr-clip-analysis.svg) · [transcriber.py L192](../../../03-live-clipping-agent/backend/app/services/transcriber.py#L192) · [transcriber.py L271](../../../03-live-clipping-agent/backend/app/services/transcriber.py#L271) · [pipeline.py L77](../../../03-live-clipping-agent/backend/app/workers/pipeline.py#L77) · [analyzer.py L421](../../../03-live-clipping-agent/backend/app/services/analyzer.py#L421)
 
 ```mermaid
-flowchart LR
-    N0["本地源视频 / Local media"] -->|"input"| N1["转录与分析 / ASR and LLM"]
-    N1["转录与分析 / ASR and LLM"] -->|"state"| N2["任务状态 / Task state"]
-    N2["任务状态 / Task state"] -->|"result"| N3["切片交付 / Clip delivery"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  S["Stored audio and known duration"] --> MODE{"get_transcriber configuration"}
+  MODE -->|"explicit offline"| MOCK["OfflineMockTranscriber · fixture segments"]
+  MODE -->|"configured Groq / native Bailian"| CUT["_split_audio with chunk offset"]
+  CUT --> CH["Transcribe each chunk"]:::llm
+  CH --> MERGE["Add chunk offset to start/end<br/>merge segments and remove processed temp chunks"]
+  MOCK --> PTS["Worker applies video_start_offset > 1s"]
+  MERGE --> PTS
+  PTS --> VAL{"Nonempty transcript?"}
+  VAL -->|no| ERR["Rollback and record failed"]:::error
+  VAL -->|yes| A["get_analyzer(scene_mode)<br/>offline rules or configured chat plan"]:::llm
+  A --> B["Align plan to transcript<br/>filter/truncate by scene duration"]
+  B --> PLAN{"At least one valid plan?"}
+  PLAN -->|yes| R["Commit Clip rows then done"]
+  PLAN -->|no| ERR
+  CH -->|"ASR failure"| ERR
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-## Interaction sequence
+### Persisted task states, SSE and retry
 
-```mermaid
-sequenceDiagram
-    participant C as Editor + original media
-    participant K as Task worker
-    participant G as ASR or analysis adapter
-    participant S as Browser export and asset API
-    C->>K: Submit
-    K->>G: Validate timestamps
-    alt Eligible
-        G-->>K: Validated state
-        K->>S: Confirm bytes and SKU
-        S-->>K: Result or reference
-        K-->>C: Task state to UI and file receipt
-    else Rejected or unavailable
-        G-->>K: Error or empty evidence
-        K-->>C: Explicit status
-    end
-```
+The uploading state at 95% means saving the plan, not uploading a rendered video. SSE derives its updates from task storage. A retry is a new execution of the worker; it is not an automatic provider fallback.
 
-## Lifecycle and failure handling
+95% 的 uploading 阶段实际保存计划，不传输剪辑成片。SSE 从任务状态读取进度。重试重新运行 Worker，不会自动替换失败的 Provider。
+
+[Mermaid](diagrams/sse-retry.mmd) · [SVG](diagrams/sse-retry.svg) · [tasks.py L96](../../../03-live-clipping-agent/backend/app/api/tasks.py#L96) · [tasks.py L159](../../../03-live-clipping-agent/backend/app/api/tasks.py#L159) · [task_progress.py](../../../03-live-clipping-agent/backend/app/services/task_progress.py) · [task_lifecycle.py](../../../03-live-clipping-agent/backend/app/services/task_lifecycle.py) · [task_runner.py](../../../03-live-clipping-agent/backend/app/services/task_runner.py)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Input
-    state "Editor + original media" as Input
-    state "Task worker" as Check
-    state "ASR or analysis adapter" as Work
-    state "Outcome persisted or reported" as Done
-    Input --> Check
-    Check --> Work: allowed
-    Check --> Failed: blocked
-    Work --> Done: completed
-    Work --> Failed: error
-    Work --> Check: Explicit retry
-    Done --> [*]
-    Failed --> [*]
+  [*] --> Pending: create Task row
+  state "downloading · claimed, 0%" as Claimed
+  state "transcribing · 15 to 60%" as Transcribe
+  state "analyzing · 60 to 90%" as Analyze
+  state "uploading · 95%, save plans" as Persist
+  state "done · 100%" as Done
+  state "failed · error_message" as Failed
+  Pending --> Claimed: process-local runner claims oldest pending
+  Claimed --> Transcribe: audio ready
+  Transcribe --> Analyze: transcript saved
+  Analyze --> Persist: plans validated
+  Persist --> Done: Clip rows committed
+  Claimed --> Failed: source missing
+  Claimed --> Pending: recover interrupted state on startup
+  Transcribe --> Failed: ASR error or no speech
+  Analyze --> Failed: no valid clip
+  Persist --> Failed: write failed
+  Failed --> Pending: retry resets outputs for worker scan
+  Done --> Pending: explicit retry clears old output
+  Done --> [*]: SSE terminal snapshot
 ```
 
-These diagrams describe business or execution states. Diagram aliases are explanatory labels; use the source links above for exact API and persistence names.
+### Browser MP4 export and SKU receipt
 
-短片段可能无有效计划；ASR 失败保持失败状态；任务终态以 API 为准；缺存储返回错误。
+The browser sends MP4 bytes in multipart. The shared receiver computes the SHA-256 and returns it with the receipt. Historical acceptance verified clip interval, decodability and ZIP content separately from upload.
+
+浏览器通过 multipart 发送 MP4。本次交付的 SHA-256 由共享接收端计算后通过回执返回。历史验收分别核对了时间区间、视频解码及 ZIP 文件内容。
+
+[Mermaid](diagrams/export-delivery.mmd) · [SVG](diagrams/export-delivery.svg) · [videoClipExporter.ts](../../../03-live-clipping-agent/frontend/src/services/videoClipExporter.ts) · [ClipDeliveryModal.tsx](../../../03-live-clipping-agent/frontend/src/components/ClipDeliveryModal.tsx) · [delivery.py L98](../../../03-live-clipping-agent/backend/app/api/delivery.py#L98) · [asset_governance.py L257](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py#L257) · [test_stage5_clip_delivery.py](../../../tests/test_stage5_clip_delivery.py)
+
+```mermaid
+sequenceDiagram
+  actor U as Editor
+  participant B as Browser with original File
+  participant F as FFmpeg.wasm / fflate
+  participant V as 03 delivery proxy
+  participant A as Shared 05 asset API
+  U->>B: Select original video and planned clip
+  B->>F: Apply plan timestamps to browser media
+  F-->>B: MP4 bytes or ZIP
+  opt Operator delivers an exported clip
+    B->>V: GET /api/delivery/skus with exact SKU
+    V->>A: Scoped login and catalog search
+    B->>V: POST /api/delivery/clips with MP4 and clip IDs
+    V->>V: Require done task and matching clip
+    V->>A: POST /api/asset-governance/clips
+    A->>A: Check input, compute SHA-256 and stable key
+    A-->>B: Receipt or conflict via the proxy
+  end
+```
+
+### SSE progress and terminal task refresh
+
+The backend polls Task every second and emits progress, message, status and queue position. The server emits the terminal status once. React refetches the task details on done, closes EventSource on done or failed, and falls back to polling on stream errors.
+
+后端每秒读取任务记录，发出进度、消息、状态与排队位置。后端推送 done 或 failed 后结束流；React 在任一终态关闭 EventSource，收到 done 时刷新完整任务详情，连接异常时改用轮询。
+
+[Mermaid](diagrams/sse-progress.mmd) · [SVG](diagrams/sse-progress.svg) · [tasks.py L159](../../../03-live-clipping-agent/backend/app/api/tasks.py#L159) · [task_progress.py](../../../03-live-clipping-agent/backend/app/services/task_progress.py) · [TaskDetailPage.tsx L198](../../../03-live-clipping-agent/frontend/src/pages/TaskDetailPage.tsx#L198)
+
+```mermaid
+sequenceDiagram
+  participant W as Background worker
+  participant DB as Task store
+  participant S as task_progress_sse
+  participant B as React TaskDetailPage
+  participant A as Task detail API
+  B->>S: EventSource GET /api/tasks/{id}/progress
+  loop While task is nonterminal
+    W->>DB: update_task_progress stores status and message
+    S->>DB: Read task and queue position
+    S-->>B: data event with progress, message and status
+    B->>B: Update task status shown in the UI
+    Note over S,B: Poll interval is one second
+  end
+  alt done or failed
+    S-->>B: Terminal status and close stream
+    B->>B: Close EventSource
+    opt done
+      B->>A: GET /api/tasks/{id} for final Clip rows
+    end
+  else EventSource error
+    B->>A: Fall back to task-detail polling
+  end
+```
 
 ## Architecture comparison / 技术取舍
 

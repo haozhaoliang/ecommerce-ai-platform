@@ -1,0 +1,26 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  IN["Knowledge(query, enhancement, sku_code)"] --> FILTER["Scope original query before any model call"]:::control
+  FILTER --> F{"Role/version/scope intersection empty?"}
+  F -->|yes| NONE["No hits · no rewrite request"]:::error
+  F -->|no| MODE{"Enhancement mode"}
+  MODE -->|none default| ORIGINAL["Queries = original only"]
+  MODE -->|"rewrite / multi_query / hyde"| READY{"Enhancement callback available?"}
+  READY -->|no| E["enhancement_provider_required"]:::error
+  READY -->|yes| L["Agent.call: mode prompt + original tool query<br/>shares deadline and LLM call budget"]:::llm
+  L --> CHECK{"JSON list of 1–3 nonempty strings<br/>each at most 1000 chars"}
+  CHECK -->|"invalid output or provider failure"| BAD["Tool error · no silent substitution"]:::error
+  CHECK -->|valid| KEEP["Queries = original + validated variants"]
+  ORIGINAL --> SEARCH["Search only original eligible chunks"]
+  KEEP --> SEARCH
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

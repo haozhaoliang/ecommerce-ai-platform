@@ -1,0 +1,25 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  MSG["Original user message"] --> I{"Integrated and direct_facts_inquiry?"}
+  I -->|"price / stock; no purchase, quote or quantity marker"| N["Remove purchase_quote and purchase_plan schemas<br/>execute also rejects those calls"]:::control
+  I -->|"knowledge or purchase markers, or Standalone"| ALL["Use principal-permitted registry schemas"]
+  N --> M["model selects tool from remaining schema"]:::llm
+  ALL --> M
+  M -->|SKU resolved| F["product_facts"]
+  M -->|stable product knowledge| K["knowledge_search"]
+  M -->|purchase intent| Q["purchase_quote / purchase_plan"]
+  M -->|complex goal| PLAN{"request_plan allowed in current mode?"}
+  PLAN -->|Hybrid Auto can upgrade| STEP["Store goal, constraints and steps<br/>continue on deliberative route"]
+  PLAN -->|explicit reactive| R["Plan upgrade rejected"]:::error
+  STEP --> M
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

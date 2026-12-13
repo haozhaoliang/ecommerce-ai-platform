@@ -1,0 +1,28 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  IN["Multipart MP4 bound to task, clip, SKU"] --> CHECK{"Identity, SKU, file and storage valid?"}
+  CHECK -->|no| ERR["403 / 404 / 413 / 422 / 503"]:::error
+  CHECK -->|yes| K["key = SHA-256 JSON(live-clip, task, clip, SKU)<br/>digest = SHA-256(file bytes)"]
+  K --> Q{"Existing GeneratedDelivery by key?"}
+  Q -->|"same digest"| REPLAY["Return prior receipt · created=false"]
+  Q -->|"different digest"| CONFLICT["409 conflict"]:::error
+  Q -->|"absent"| STORE["upload_object<br/>local directory or configured TOS"]:::tool
+  STORE -->|write fails| NO["500 · no committed receipt"]:::error
+  STORE -->|"bytes stored"| TX["DB transaction: Material + MediaAsset<br/>GeneratedDelivery + audit"]
+  TX -->|commit| RESULT["Return receipt and file_sha256"]
+  TX -->|failure| CL["Rollback + delete new object"]:::control
+  CL -->|"unique key race"| REREAD{"Re-read winning receipt"}
+  REREAD -->|same digest| REPLAY
+  REREAD -->|different or absent| CONFLICT
+  CL -->|"other error"| FAIL["Propagate error"]:::error
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

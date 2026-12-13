@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant C as MCP stdio client
+  participant S as catalog-stdio process
+  participant A as Shared auth
+  participant R as Shared catalog API
+  C->>S: Initialize over stdin and stdout
+  C->>S: list_tools then catalog_lookup(sku_code)
+  alt Catalog API is configured
+    S->>A: POST /api/auth/login as scoped service
+    A-->>S: Bearer token
+    S->>R: GET /api/catalog/skus/{sku}/availability
+    R-->>S: Availability, denial or unknown SKU
+  else Explicit synthetic process data
+    S->>S: Search CATALOG_DATA_JSON
+  end
+  S-->>C: Read-only result or tool error

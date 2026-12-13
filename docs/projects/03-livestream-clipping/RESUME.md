@@ -59,3 +59,11 @@ One historical real-ASR synthetic run validated a decodable export. A later requ
 - FFmpeg.wasm extracts audio.
 
 Claim review: historical, offline and currently validated results are scoped separately in the [evidence register](../../public/VERIFICATION.md).
+
+## 技术表述核对 / Claim boundaries
+
+任务 95% 的 uploading 保存计划，实际 MP4 由浏览器 FFmpeg.wasm 导出。重试由后台扫描 pending 任务。
+
+The 95% uploading state persists plans. FFmpeg.wasm exports the MP4 in the browser, and the runner scans pending retries.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

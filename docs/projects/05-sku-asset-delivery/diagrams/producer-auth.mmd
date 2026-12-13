@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant B as 02 approved content workflow
+  participant V as 03 completed task proxy
+  participant A as Shared auth
+  participant I as Shared 05 intake
+  participant D as PostgreSQL and file storage
+  B->>A: Login as scoped content service
+  A-->>B: Bearer access token
+  B->>I: POST /api/asset-governance/generated
+  I->>D: Text and image refs, pending assets and receipt
+  V->>A: Login as scoped clipping service
+  A-->>V: Bearer access token
+  V->>I: POST /api/asset-governance/clips
+  I->>D: Validated MP4 bytes and transaction
+  I-->>V: Receipt and digest

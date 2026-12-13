@@ -10,67 +10,185 @@ FastAPI, FastMCP, streamable HTTP, stdio, Chroma, SQLite. 8007 HTTP gateway; 900
 
 [`auth.py`](../../../07-mcp-agent-platform/gateway/auth.py) · [`quota.py`](../../../07-mcp-agent-platform/gateway/quota.py) · [`router.py`](../../../07-mcp-agent-platform/gateway/router.py) · [`mcp_client_manager.py`](../../../07-mcp-agent-platform/gateway/mcp_client_manager.py) · [`stdio_catalog_server.py`](../../../07-mcp-agent-platform/scripts/stdio_catalog_server.py)
 
-## Architecture
+## Technical diagrams / 技术图解
+
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+
+### Gateway and four MCP services
+
+The HTTP Gateway is used by the two example clients and the management page reads health. The 01 application has a separate MCP bridge. The read-only catalog stdio server is another independent path; it is not registered among the HTTP gateway’s four services.
+
+两个示例客户端使用 HTTP 网关，管理页读取健康检查。01 有自己的 MCP 工具桥。只读商品 stdio 工具是独立接入，未注册进 HTTP 网关的四个下游。
+
+[Mermaid](diagrams/service-topology.mmd) · [SVG](diagrams/service-topology.svg) · [main.py](../../../07-mcp-agent-platform/gateway/main.py) · [config.yaml](../../../07-mcp-agent-platform/gateway/config.yaml) · [mcp_client_manager.py](../../../07-mcp-agent-platform/gateway/mcp_client_manager.py) · [stdio_catalog_server.py](../../../07-mcp-agent-platform/scripts/stdio_catalog_server.py) · [mcp_bridge.py](../../../01-ai-customer-service/customer-service/app/enterprise/mcp_bridge.py)
 
 ```mermaid
-flowchart LR
-    N0["Project request and API key"] -->|"request"| N1["HTTP gateway"]
-    N1["HTTP gateway"] -->|"validation"| N2["Auth and quota"]
-    N2["Auth and quota"] -->|"dispatch"| N3["MCP service"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  UI["07 examples: customer-service / writing-assistant"] --> HTTP["FastAPI HTTP Gateway :8007<br/>X-API-Key, Logger, Auth, QuotaTracker"]:::control
+  MG["07 management page"] -->|public health| HTTP
+  HTTP --> ROUTE["router.py · tool/list, tool/call, prompt/get"]
+  ROUTE --> MCP["MCPClientManager · config.yaml<br/>Streamable HTTP sessions"]:::tool
+  subgraph Services["Loopback MCP servers"]
+    MCP --> L["LLM Gateway :9001"]
+    MCP --> R["RAG Service :9002"]
+    MCP --> M["Memory Service :9003"]
+    MCP --> P["Prompt Hub :9004"]
+  end
+  L -->|"separate configured Chat and Embedding"| PR["OpenAI-compatible endpoints"]:::llm
+  R --> CH[("Per-project Chroma collections")]:::data
+  M --> SQ[("SQLite keyed by project/session")]:::data
+  P --> J["JSON prompt templates"]
+  CLIENT["Separate MCP stdio client"] --> STD["catalog-stdio subprocess<br/>catalog_lookup(sku_code)"]
+  STD -->|"scoped login + availability"| CAT["Shared read-only catalog API"]
+  STD -. "synthetic result when catalog URL unset" .-> OFF["CATALOG_DATA_JSON"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-## Control and data flow
+### HTTP tool discovery and call lifecycle
 
-```mermaid
-flowchart LR
-    N0["项目客户 / Project client"] -->|"input"| N1["授权与配额 / Auth and quota"]
-    N1["授权与配额 / Auth and quota"] -->|"state"| N2["MCP 会话 / MCP sessions"]
-    N2["MCP 会话 / MCP sessions"] -->|"result"| N3["下游服务 / Downstream result"]
-```
+HTTP uses a short-lived streamable session per operation. Prompt get/list use the same manager with MCP prompt methods. Downstream transport errors surface as 502; health reports degraded if a service fails.
 
-## Interaction sequence
+HTTP 每次操作使用短生命周期的 Streamable 会话。Prompt 获取与列表也经同一管理器调用 MCP Prompt 方法。下游调用异常返回 502，健康检查按服务显示 degraded。
+
+[Mermaid](diagrams/http-tool-sequence.mmd) · [SVG](diagrams/http-tool-sequence.svg) · [mcp_client_manager.py](../../../07-mcp-agent-platform/gateway/mcp_client_manager.py) · [router.py L44](../../../07-mcp-agent-platform/gateway/router.py#L44) · [router.py L99](../../../07-mcp-agent-platform/gateway/router.py#L99) · [router.py L144](../../../07-mcp-agent-platform/gateway/router.py#L144)
 
 ```mermaid
 sequenceDiagram
-    participant C as Project request and API key
-    participant K as HTTP gateway
-    participant G as Auth and quota
-    participant S as MCP service
-    C->>K: Submit
-    K->>G: Authorize project
-    alt Eligible
-        G-->>K: Validated state
-        K->>S: Dispatch configured service
-        S-->>K: Result or reference
-        K-->>C: Tool result or clear error
-    else Rejected or unavailable
-        G-->>K: Error or empty evidence
-        K-->>C: Explicit status
-    end
+  participant A as Authenticated example client
+  participant G as 07 HTTP Gateway
+  participant M as MCPClientManager
+  participant S as Configured FastMCP service
+  A->>G: POST /api/tool/list with service
+  G->>M: Resolve service endpoint from config
+  M->>S: Open streamable HTTP and initialize session
+  M->>S: list_tools
+  S-->>A: Discovered names via Gateway
+  A->>G: POST /api/tool/call with arguments
+  G->>G: Validate project namespace where required
+  G->>M: call_tool on selected service
+  M->>S: New session, call tool with schema
+  alt Tool/transport returns successfully
+    S-->>M: Tool result
+    M-->>G: Parsed payload
+    G-->>A: HTTP response with result
+  else Downstream call fails
+    M-->>G: MCPCallError or transport failure
+    G-->>A: 502 with trace_id
+  end
 ```
 
-## Lifecycle and failure handling
+### Project namespace and quota boundary
+
+Both named stateful services receive the authenticated project namespace. Quota is checked before protected routing and updated from returned chat usage only, per project and date in this process. It is not a distributed or pre-reserved budget; HTTP health and docs are exempt.
+
+两个有状态服务用已认证项目作为命名空间。网关在受保护请求前检查配额，只有返回 Chat 使用量后才累加，按进程、项目和日期计数。它不是分布式硬预算或预留配额，健康检查和 API 文档走豁免路径。
+
+[Mermaid](diagrams/auth-and-quota.mmd) · [SVG](diagrams/auth-and-quota.svg) · [auth.py](../../../07-mcp-agent-platform/gateway/auth.py) · [quota.py](../../../07-mcp-agent-platform/gateway/quota.py) · [router.py L46](../../../07-mcp-agent-platform/gateway/router.py#L46) · [test_mcp_project_scope.py](../../../tests/test_mcp_project_scope.py)
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Input
-    state "Project request and API key" as Input
-    state "HTTP gateway" as Check
-    state "Auth and quota" as Work
-    state "Outcome persisted or reported" as Done
-    Input --> Check
-    Check --> Work: allowed
-    Check --> Failed: blocked
-    Work --> Done: completed
-    Work --> Failed: error
-    Work --> Check: Browse another tool
-    Done --> [*]
-    Failed --> [*]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  R["HTTP request"] --> T{"Health or API docs?"}
+  T -->|public| PUB["Health probes / docs; no project budget"]
+  T -->|protected| A{"AuthMiddleware maps X-API-Key"}
+  A -->|invalid| X["401"]:::error
+  A -->|valid| Q{"QuotaTracker daily project usage below limit?"}
+  Q -->|no| TOO["429"]:::error
+  Q -->|yes| ROUTE{"RAG or Memory tool call?"}
+  ROUTE -->|yes| B{"Provided project_id conflicts?"}
+  B -->|conflict| F["403 before forwarding"]:::error
+  B -->|matches or omitted| NS["Bind authenticated project_id"]
+  NS --> MCP["Dispatch to downstream MCP"]
+  ROUTE -->|other protected operation| MCP
+  MCP -->|chat completion usage present| UP["Increment process-local tokens"]
+  MCP -->|other result| OUT["Return response"]
+  UP --> OUT
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-These diagrams describe business or execution states. Diagram aliases are explanatory labels; use the source links above for exact API and persistence names.
+### RAG, memory and prompt execution
 
-无项目 Key 拒绝受保护接口；配额进程内且重启清空；存活或工具发现不代替真实 Provider 测试。
+RAG uses Chroma’s built-in embedding and project collection, independently of the LLM Gateway embedding tool. Memory reads and writes use a project key in SQLite. Prompt Hub formats local templates. The latest 07 isolated smoke checked discovery and memory recall; it did not run paid providers.
+
+RAG 使用 Chroma 内置向量化和项目集合，独立于 LLM Gateway Embedding 工具。Memory 用项目标识读写 SQLite，Prompt Hub 格式化本地模板。隔离烟测覆盖工具发现和记忆读取，未调用付费 Provider。
+
+[Mermaid](diagrams/service-data-paths.mmd) · [SVG](diagrams/service-data-paths.svg) · [retriever.py](../../../07-mcp-agent-platform/shared/rag_service/retriever.py) · [server.py](../../../07-mcp-agent-platform/shared/rag_service/server.py) · [store.py](../../../07-mcp-agent-platform/shared/memory_service/store.py) · [server.py](../../../07-mcp-agent-platform/shared/prompt_hub/server.py)
+
+```mermaid
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  Q["Authorized MCP operator"] --> TYPE{"Service and method"}
+  TYPE -->|ingest_document| CHUNK["chunk_document: text, heading and offsets"]
+  CHUNK --> INS["Chroma collection upsert<br/>built-in embedding"]:::data
+  TYPE -->|search_knowledge| RET["Open project collection<br/>empty collection returns no hits"]
+  RET -->|"nonempty"| MATCH["Chroma query_texts → top_k<br/>document and score"]
+  TYPE -->|"save / recall memory"| SQLITE["SQLite query or write<br/>project_id + session_id or user_id"]:::data
+  TYPE -->|"get_prompt"| TMP["Select template<br/>format given arguments"]
+  MATCH --> OUT["Structured tool result or rendered prompt"]
+  SQLITE --> OUT
+  TMP --> OUT
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
+```
+
+### Independent stdio catalog adapter
+
+The catalog adapter is a FastMCP stdio process. It reads availability via the shared REST catalog when configured; when the API URL is absent, it uses the provided synthetic fixture rather than contacting the gateway.
+
+catalog-stdio 通过 FastMCP 子进程运行。有目录 URL 时读取共享 REST 可售库存，未配置时读注入的合成夹具，不经过 HTTP Gateway。
+
+[Mermaid](diagrams/stdio-catalog.mmd) · [SVG](diagrams/stdio-catalog.svg) · [stdio_catalog_server.py](../../../07-mcp-agent-platform/scripts/stdio_catalog_server.py) · [catalog.py](../../../shared/ai-sale-suite/backend/app/routers/catalog.py)
+
+```mermaid
+sequenceDiagram
+  participant C as MCP stdio client
+  participant S as catalog-stdio process
+  participant A as Shared auth
+  participant R as Shared catalog API
+  C->>S: Initialize over stdin and stdout
+  C->>S: list_tools then catalog_lookup(sku_code)
+  alt Catalog API is configured
+    S->>A: POST /api/auth/login as scoped service
+    A-->>S: Bearer token
+    S->>R: GET /api/catalog/skus/{sku}/availability
+    R-->>S: Availability, denial or unknown SKU
+  else Explicit synthetic process data
+    S->>S: Search CATALOG_DATA_JSON
+  end
+  S-->>C: Read-only result or tool error
+```
 
 ## Architecture comparison / 技术取舍
 

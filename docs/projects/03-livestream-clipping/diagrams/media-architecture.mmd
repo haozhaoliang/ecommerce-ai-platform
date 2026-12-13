@@ -1,0 +1,28 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  subgraph B["Browser media"]
+    SRC["Original video File"] --> M["WORKERFS mount<br/>extract audio and timing metadata"]
+    SRC --> EXP["Local MP4 exporter<br/>select original or prepared clip"]
+    EXP --> ZIP["fflate ZIP / browser download"]
+  end
+  M -->|"audio blob"| UP["POST /api/upload/audio"]
+  UP -->|"storage key"| API["POST /api/tasks · duration, start offset"]
+  API --> DB[("Task and Clip store")]:::data
+  DB -->|"pending task claim"| W["task_runner → run_video_pipeline(task_id)"]
+  W --> P["ASR + LLM adapters<br/>explicit offline mock or configured Provider"]:::llm
+  P --> W
+  W -->|"transcript, progress and clip plans"| DB
+  DB -->|"GET details / SSE progress"| VIEW["React task detail"]
+  VIEW --> EXP
+  EXP -->|"optional clip bytes + exact SKU"| PROXY["03 delivery proxy → shared 05 intake"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

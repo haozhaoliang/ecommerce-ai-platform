@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant A as Authenticated example client
+  participant G as 07 HTTP Gateway
+  participant M as MCPClientManager
+  participant S as Configured FastMCP service
+  A->>G: POST /api/tool/list with service
+  G->>M: Resolve service endpoint from config
+  M->>S: Open streamable HTTP and initialize session
+  M->>S: list_tools
+  S-->>A: Discovered names via Gateway
+  A->>G: POST /api/tool/call with arguments
+  G->>G: Validate project namespace where required
+  G->>M: call_tool on selected service
+  M->>S: New session, call tool with schema
+  alt Tool/transport returns successfully
+    S-->>M: Tool result
+    M-->>G: Parsed payload
+    G-->>A: HTTP response with result
+  else Downstream call fails
+    M-->>G: MCPCallError or transport failure
+    G-->>A: 502 with trace_id
+  end

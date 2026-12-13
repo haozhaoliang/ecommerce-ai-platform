@@ -1,0 +1,15 @@
+sequenceDiagram
+  participant R as 04 Reviewer
+  participant P as Shared PostgreSQL
+  participant Q as 06 generate_quiz
+  participant K as Quiz knowledge selection
+  R->>P: Publish reviewed article through shared API
+  Q->>K: Product scope and category
+  K->>P: Read published and verified KnowledgeArticle
+  alt Eligible sources
+    P-->>K: IDs, version and reviewed body
+    K-->>Q: Approved knowledge context
+    Q->>P: Store pending_review draft and quiz-level source_refs
+  else No trusted sources
+    Q-->>Q: Reject generation with 422
+  end

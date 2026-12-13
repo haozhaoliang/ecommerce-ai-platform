@@ -1,0 +1,28 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  Q["Original query and optional exact sku_code"] --> SNAP["Integrated: validate complete snapshot<br/>Standalone: local verified index"]
+  SNAP --> ACL["Filter published + verified document version<br/>audience, optional document_id and product_id"]:::control
+  ACL --> SKU{"Known SKU in original query?<br/>Explicit SKU intersects matched scope"}
+  SKU -->|empty| EMPTY["Return no items; skip enhancement"]:::error
+  SKU -->|eligible| EXP["Keep original query<br/>optionally append 1–3 validated variants"]
+  EXP --> D["For each query: embed → FAISS IndexFlatIP<br/>top 20 eligible chunks"]:::data
+  D --> S["Same query: BM25Plus over eligible chunks<br/>top 20 lexical ranks"]:::data
+  D --> R["RRF sum; take first 15 candidates"]
+  S --> R
+  R --> RR["Configured remote scorer or offline overlap<br/>filter scores; deduplicate parent_id"]
+  RR --> CUR{"CURRENT still matches snapshot?"}
+  CUR -->|no| STALE["409 knowledge_version_changed"]:::error
+  CUR -->|yes| CTX["Parent text and citation enter bounded tool context"]
+  CTX --> LL["Chat model selects Finish evidence"]:::llm
+  LL --> V["Revalidate evidence and citations"]:::control
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

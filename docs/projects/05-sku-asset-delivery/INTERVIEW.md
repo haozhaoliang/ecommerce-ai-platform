@@ -12,7 +12,7 @@
 
 ## 5 分钟技术说明
 
-打开 [业务时序图](ARCHITECTURE.md#interaction-sequence)。以 generated 与 clips 接收交付；回执记录 SKU、版本、摘要、素材 ID 和审核状态；submit-knowledge 创建 04 待审。 为入口，沿着 [`asset_governance.py`](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py) · [`materials.py`](../../../shared/ai-sale-suite/backend/app/routers/materials.py) · [`commerce_flow.py`](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py) · [`tos_service.py`](../../../shared/ai-sale-suite/backend/app/services/tos_service.py) · [`__init__.py`](../../../shared/ai-sale-suite/backend/app/deps/__init__.py) 说明代码责任、状态门禁及降级。最后交代 同标识异内容 409；空文件与存储不可用受接口校验；素材批准后仍需知识正文审核。
+打开 [业务时序图](ARCHITECTURE.md#mp4-receipt-digest-and-compensation)。以 generated 与 clips 接收交付；回执记录 SKU、版本、摘要、素材 ID 和审核状态；submit-knowledge 创建 04 待审。 为入口，沿着 [`asset_governance.py`](../../../shared/ai-sale-suite/backend/app/routers/asset_governance.py) · [`materials.py`](../../../shared/ai-sale-suite/backend/app/routers/materials.py) · [`commerce_flow.py`](../../../shared/ai-sale-suite/backend/app/models/commerce_flow.py) · [`tos_service.py`](../../../shared/ai-sale-suite/backend/app/services/tos_service.py) · [`__init__.py`](../../../shared/ai-sale-suite/backend/app/deps/__init__.py) 说明代码责任、状态门禁及降级。最后交代 同标识异内容 409；空文件与存储不可用受接口校验；素材批准后仍需知识正文审核。
 
 ## 20 道实现与验证题
 
@@ -143,3 +143,11 @@ UI :3005; shared API :8004; PostgreSQL; writable local or configured object stor
 ## 容易受到质疑的内容和补强建议
 
 历史已验证文件字节一致，同键同文件重放、同键异内容冲突和待审核门禁。远端对象存储仍需验收。 复习「权限」的对照实验与「存储缺失导致 503」的失败路径，现场先定位源码再报证据，避免把技术方向陈述为完整生产能力。
+
+## 读图时必须说明的边界
+
+使用稳定交付键、内容摘要与补偿清理。对象存储和数据库之间没有分布式事务。
+
+Use stable delivery identity, content hashing and compensating object cleanup. This does not constitute exactly-once delivery.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

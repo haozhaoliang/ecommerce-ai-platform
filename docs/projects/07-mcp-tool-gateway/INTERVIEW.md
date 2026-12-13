@@ -12,7 +12,7 @@
 
 ## 5 分钟技术说明
 
-打开 [业务时序图](ARCHITECTURE.md#interaction-sequence)。以 GET /api/health；POST /api/tool/list、/api/tool/call；GET /api/quota/usage。 为入口，沿着 [`auth.py`](../../../07-mcp-agent-platform/gateway/auth.py) · [`quota.py`](../../../07-mcp-agent-platform/gateway/quota.py) · [`router.py`](../../../07-mcp-agent-platform/gateway/router.py) · [`mcp_client_manager.py`](../../../07-mcp-agent-platform/gateway/mcp_client_manager.py) · [`stdio_catalog_server.py`](../../../07-mcp-agent-platform/scripts/stdio_catalog_server.py) 说明代码责任、状态门禁及降级。最后交代 无项目 Key 拒绝受保护接口；配额进程内且重启清空；存活或工具发现不代替真实 Provider 测试。
+打开 [业务时序图](ARCHITECTURE.md#http-tool-discovery-and-call-lifecycle)。以 GET /api/health；POST /api/tool/list、/api/tool/call；GET /api/quota/usage。 为入口，沿着 [`auth.py`](../../../07-mcp-agent-platform/gateway/auth.py) · [`quota.py`](../../../07-mcp-agent-platform/gateway/quota.py) · [`router.py`](../../../07-mcp-agent-platform/gateway/router.py) · [`mcp_client_manager.py`](../../../07-mcp-agent-platform/gateway/mcp_client_manager.py) · [`stdio_catalog_server.py`](../../../07-mcp-agent-platform/scripts/stdio_catalog_server.py) 说明代码责任、状态门禁及降级。最后交代 无项目 Key 拒绝受保护接口；配额进程内且重启清空；存活或工具发现不代替真实 Provider 测试。
 
 ## 20 道实现与验证题
 
@@ -143,3 +143,11 @@ stdio 目录适配通过共享服务读取可售数，保留离线合成路径�
 ## 容易受到质疑的内容和补强建议
 
 历史验证四个服务、项目鉴权和 stdio 目录读取。当前账户不能据此宣称所有模型调用已通过统一网关。 复习「HTTP 会话」的对照实验与「需要复用商品查询工具」的失败路径，现场先定位源码再报证据，避免把技术方向陈述为完整生产能力。
+
+## 读图时必须说明的边界
+
+检索与记忆工具绑定已认证的项目 ID。QuotaTracker 仅进程内按日期计数，独立目录 stdio 不经过 HTTP 网关。
+
+RAG and memory are bound to the authenticated project. Quota is process-local, and the catalog stdio adapter bypasses the HTTP Gateway.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)

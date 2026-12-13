@@ -1,0 +1,20 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  IN["Manifest and three fixed JSONL files"] --> F["Re-read bytes; recompute hashes and line counts"]
+  F --> H{"Hashes, counts and version match?"}
+  H -->|no| X["Reject tampered or incomplete export"]:::error
+  H -->|yes| COLL["Recompute per-sample hashes"]
+  COLL --> Q{"Declared sources match actual rows?<br/>No duplicate digest or cross-split group?"}
+  Q -->|no| L["Reject source mismatch, duplicate or session leakage"]:::error
+  Q -->|yes| OK["verified=true with counts and group summary"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

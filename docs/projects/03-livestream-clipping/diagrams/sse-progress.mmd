@@ -1,0 +1,23 @@
+sequenceDiagram
+  participant W as Background worker
+  participant DB as Task store
+  participant S as task_progress_sse
+  participant B as React TaskDetailPage
+  participant A as Task detail API
+  B->>S: EventSource GET /api/tasks/{id}/progress
+  loop While task is nonterminal
+    W->>DB: update_task_progress stores status and message
+    S->>DB: Read task and queue position
+    S-->>B: data event with progress, message and status
+    B->>B: Update task status shown in the UI
+    Note over S,B: Poll interval is one second
+  end
+  alt done or failed
+    S-->>B: Terminal status and close stream
+    B->>B: Close EventSource
+    opt done
+      B->>A: GET /api/tasks/{id} for final Clip rows
+    end
+  else EventSource error
+    B->>A: Fall back to task-detail polling
+  end

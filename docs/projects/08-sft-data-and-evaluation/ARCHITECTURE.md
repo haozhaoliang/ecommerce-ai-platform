@@ -10,66 +10,145 @@ Python, SQLAlchemy, JSONL, SHA-256, deterministic grouping, EM and F1. Static an
 
 [`prepare_sft.py`](../../../08-model-finetuning/prepare_sft.py) · [`verify_dataset.py`](../../../08-model-finetuning/verify_dataset.py) · [`evaluate_predictions.py`](../../../08-model-finetuning/evaluate_predictions.py) · [`lora_config.json`](../../../08-model-finetuning/lora_config.json) · [`test_close_data_portal.py`](../../../tests/test_close_data_portal.py)
 
-## Architecture
+## Technical diagrams / 技术图解
+
+Blue marks control gates, violet model or provider work, green tools, amber data and red failure paths. Uncolored nodes describe local steps. Mode and runtime boundaries follow the linked source.
+
+流程图用蓝色表示权限或规则，紫色表示模型或 Provider，绿色表示工具，黄色表示存储，红色表示失败。图中标注的模式以源码配置为准。
+
+### Authorized SFT export and verification
+
+The export reads approved rows from an authorized SQLAlchemy connection with a required session prefix. The static page does not start these CLIs. Prediction evaluation is a separate command with no model execution.
+
+导出通过已授权的 SQLAlchemy 连接读取已审核数据，必须显式指定会话前缀。静态页不启动 CLI，预测评估也是独立命令，无模型执行。
+
+[Mermaid](diagrams/dataset-architecture.mmd) · [SVG](diagrams/dataset-architecture.svg) · [prepare_sft.py L19](../../../08-model-finetuning/prepare_sft.py#L19) · [prepare_sft.py L73](../../../08-model-finetuning/prepare_sft.py#L73) · [verify_dataset.py L12](../../../08-model-finetuning/verify_dataset.py#L12) · [evaluate_predictions.py L8](../../../08-model-finetuning/evaluate_predictions.py#L8)
 
 ```mermaid
-flowchart LR
-    N0["Reviewed rows or predictions"] -->|"request"| N1["Export or evaluation CLI"]
-    N1["Export or evaluation CLI"] -->|"validation"| N2["Grouping and format checks"]
-    N2["Grouping and format checks"] -->|"dispatch"| N3["JSONL + manifest"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  USER["Data engineer CLI invocation"] --> A["prepare_sft.py · required session prefix"]
+  A --> DB[("Authorized reviewed dataset<br/>labeled_conversations")]:::data
+  DB --> AP{"Human approval and usable messages?"}
+  AP -->|"no"| RJ["Reject with reason"]
+  AP -->|"yes"| CLEAN["Redact + dedup + group by session"]
+  CLEAN --> FILES[("train, validation, test JSONL<br/>manifest.json with hashes")]:::data
+  FILES --> VERIFY["verify_dataset.py · read-only integrity checks"]
+  EVAL["Separate CLI + precomputed prediction JSONL"] --> SCORE["Exact match and char-overlap F1"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-## Control and data flow
+### Deterministic split and sanitization
+
+The requested 80/10/10 policy partitions SHA-256 buckets, not exact proportions on small datasets. Content hashes cover normalized messages. A missing session_id falls back to record ID; rule masking and digest deduplication do not guarantee semantic anonymization or near-duplicate detection.
+
+80/10/10 是 SHA-256 桶比例，小样本条数不会强制按比例切齐。内容哈希以规范化后的消息为输入。缺会话 ID 时回退到记录 ID，规则脱敏与字节去重无法覆盖所有语义近似或身份线索。
+
+[Mermaid](diagrams/grouped-split.mmd) · [SVG](diagrams/grouped-split.svg) · [prepare_sft.py L10](../../../08-model-finetuning/prepare_sft.py#L10) · [prepare_sft.py L19](../../../08-model-finetuning/prepare_sft.py#L19) · [test_close_data_portal.py](../../../tests/test_close_data_portal.py) · [dataset-offline.json](../../evaluation/dataset-offline.json)
 
 ```mermaid
-flowchart LR
-    N0["已审核输入 / Approved input"] -->|"input"| N1["脱敏与去重 / Redact and deduplicate"]
-    N1["脱敏与去重 / Redact and deduplicate"] -->|"state"| N2["会话分组 / Group and split"]
-    N2["会话分组 / Group and split"] -->|"result"| N3["校验与评分 / Verify and evaluate"]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  S["Rows in stable id order"] --> HUMAN{"approved and reviewer metadata present?"}
+  HUMAN -->|no| BAD["Record rejection reason; no body"]:::error
+  HUMAN -->|yes| STRUCT{"Parsed user/assistant list with valid turn order?"}
+  STRUCT -->|no| BAD
+  STRUCT -->|yes| PII["Regex redaction and stripped message text"]
+  PII --> H{"SHA-256 of canonical messages already seen?"}
+  H -->|yes| BAD
+  H -->|no| GROUP["Group hash of session_id or record ID"]
+  GROUP --> BUCKET["int(first 8 hex chars, 16) % 100"]
+  BUCKET -->|0 to 79| TR["train.jsonl"]
+  BUCKET -->|80 to 89| VA["validation.jsonl"]
+  BUCKET -->|90 to 99| TE["test.jsonl"]
+  TR --> M["Manifest: file hashes, counts, source groups, version"]
+  VA --> M
+  TE --> M
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-## Interaction sequence
+### Manifest verification and leakage checks
+
+The verifier detects mismatches relative to the manifest. A digest is not a signature. Guarantees cover declared session groups and repeated exact content, not semantic leakage between different conversations.
+
+校验器检测实际文件与清单之间的不一致。摘要不具备签名认证能力。检查覆盖声明的会话组和精确重复内容，不能证明不同会话不存在语义泄漏。
+
+[Mermaid](diagrams/manifest-verification.mmd) · [SVG](diagrams/manifest-verification.svg) · [verify_dataset.py L12](../../../08-model-finetuning/verify_dataset.py#L12) · [test_close_data_portal.py](../../../tests/test_close_data_portal.py) · [dataset_benchmark.py](../../../scripts/evaluation/dataset_benchmark.py)
 
 ```mermaid
-sequenceDiagram
-    participant C as Reviewed rows or predictions
-    participant K as Export or evaluation CLI
-    participant G as Grouping and format checks
-    participant S as JSONL + manifest
-    C->>K: Submit
-    K->>G: Validate reviewed sample
-    alt Eligible
-        G-->>K: Validated state
-        K->>S: Verify or score independently
-        S-->>K: Result or reference
-        K-->>C: Artifact verification or metrics
-    else Rejected or unavailable
-        G-->>K: Error or empty evidence
-        K-->>C: Explicit status
-    end
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  IN["Manifest and three fixed JSONL files"] --> F["Re-read bytes; recompute hashes and line counts"]
+  F --> H{"Hashes, counts and version match?"}
+  H -->|no| X["Reject tampered or incomplete export"]:::error
+  H -->|yes| COLL["Recompute per-sample hashes"]
+  COLL --> Q{"Declared sources match actual rows?<br/>No duplicate digest or cross-split group?"}
+  Q -->|no| L["Reject source mismatch, duplicate or session leakage"]:::error
+  Q -->|yes| OK["verified=true with counts and group summary"]
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
 
-## Lifecycle and failure handling
+### Offline prediction scoring
+
+The evaluator consumes precomputed predictions. It removes whitespace and compares full strings for EM; character F1 uses multiset overlap, including repeated characters. It measures neither inference quality in production nor factual grounding.
+
+评估输入是已生成的预测。先去空白，再按整串计算 EM，字符 F1 用多重集交集，保留重复字计数。这个评估不反映生产推理表现或事实可靠性。
+
+[Mermaid](diagrams/prediction-metrics.mmd) · [SVG](diagrams/prediction-metrics.svg) · [evaluate_predictions.py L8](../../../08-model-finetuning/evaluate_predictions.py#L8) · [dataset_benchmark.py](../../../scripts/evaluation/dataset_benchmark.py)
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Input
-    state "Reviewed rows or predictions" as Input
-    state "Export or evaluation CLI" as Check
-    state "Grouping and format checks" as Work
-    state "Outcome persisted or reported" as Done
-    Input --> Check
-    Check --> Work: allowed
-    Check --> Failed: blocked
-    Work --> Done: completed
-    Work --> Failed: error
-    Done --> [*]
-    Failed --> [*]
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  P["JSONL with reference and prediction"] --> E{"At least one row?"}
+  E -->|no| R["Raise ValueError"]:::error
+  E -->|yes| W["Remove whitespace from both strings"]
+  W --> EM["Exact match · whole string comparison"]
+  W --> C["Multiset overlap · Counter(ref) ∩ Counter(pred)"]
+  C --> F["F1 = 2 × overlap / (len(ref) + len(pred))<br/>both empty → 1"]
+  EM --> AVG["Average each metric across actual rows"]
+  F --> AVG
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F
 ```
-
-These diagrams describe business or execution states. Diagram aliases are explanatory labels; use the source links above for exact API and persistence names.
-
-未审核或格式异常拒绝；跨分组和摘要不一致时 verifier 失败。规则脱敏需要人工复查，摘要不具备签名认证功能。
 
 ## Architecture comparison / 技术取舍
 

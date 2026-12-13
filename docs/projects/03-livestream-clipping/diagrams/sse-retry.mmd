@@ -1,0 +1,21 @@
+stateDiagram-v2
+  [*] --> Pending: create Task row
+  state "downloading · claimed, 0%" as Claimed
+  state "transcribing · 15 to 60%" as Transcribe
+  state "analyzing · 60 to 90%" as Analyze
+  state "uploading · 95%, save plans" as Persist
+  state "done · 100%" as Done
+  state "failed · error_message" as Failed
+  Pending --> Claimed: process-local runner claims oldest pending
+  Claimed --> Transcribe: audio ready
+  Transcribe --> Analyze: transcript saved
+  Analyze --> Persist: plans validated
+  Persist --> Done: Clip rows committed
+  Claimed --> Failed: source missing
+  Claimed --> Pending: recover interrupted state on startup
+  Transcribe --> Failed: ASR error or no speech
+  Analyze --> Failed: no valid clip
+  Persist --> Failed: write failed
+  Failed --> Pending: retry resets outputs for worker scan
+  Done --> Pending: explicit retry clears old output
+  Done --> [*]: SSE terminal snapshot

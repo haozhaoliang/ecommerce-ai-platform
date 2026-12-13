@@ -1,0 +1,28 @@
+---
+config:
+  flowchart:
+    subGraphTitleMargin:
+      top: 8
+      bottom: 16
+---
+flowchart TB
+  S["Stored audio and known duration"] --> MODE{"get_transcriber configuration"}
+  MODE -->|"explicit offline"| MOCK["OfflineMockTranscriber · fixture segments"]
+  MODE -->|"configured Groq / native Bailian"| CUT["_split_audio with chunk offset"]
+  CUT --> CH["Transcribe each chunk"]:::llm
+  CH --> MERGE["Add chunk offset to start/end<br/>merge segments and remove processed temp chunks"]
+  MOCK --> PTS["Worker applies video_start_offset > 1s"]
+  MERGE --> PTS
+  PTS --> VAL{"Nonempty transcript?"}
+  VAL -->|no| ERR["Rollback and record failed"]:::error
+  VAL -->|yes| A["get_analyzer(scene_mode)<br/>offline rules or configured chat plan"]:::llm
+  A --> B["Align plan to transcript<br/>filter/truncate by scene duration"]
+  B --> PLAN{"At least one valid plan?"}
+  PLAN -->|yes| R["Commit Clip rows then done"]
+  PLAN -->|no| ERR
+  CH -->|"ASR failure"| ERR
+  classDef llm fill:#E8DDFB,stroke:#6744A6,color:#261543
+  classDef control fill:#DFF3FB,stroke:#116486,color:#113240
+  classDef tool fill:#E0F5EB,stroke:#167452,color:#123B2D
+  classDef data fill:#FFF0D6,stroke:#9D6109,color:#4D2D00
+  classDef error fill:#FBE0E3,stroke:#9D3746,color:#52151F

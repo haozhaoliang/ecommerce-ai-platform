@@ -1,4 +1,0 @@
-flowchart LR
-    N0["Reviewed rows or predictions"] -->|"request"| N1["Export or evaluation CLI"]
-    N1["Export or evaluation CLI"] -->|"validation"| N2["Grouping and format checks"]
-    N2["Grouping and format checks"] -->|"dispatch"| N3["JSONL + manifest"]

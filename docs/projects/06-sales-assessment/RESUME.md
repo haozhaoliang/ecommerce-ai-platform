@@ -59,3 +59,11 @@ Offline browser evidence covers reviewer and candidate isolation. Earlier real g
 - Filter verified product knowledge.
 
 Claim review: historical, offline and currently validated results are scoped separately in the [evidence register](../../public/VERIFICATION.md).
+
+## 技术表述核对 / Claim boundaries
+
+来源保存在试卷级别。服务端分别保护复核预览和开考，尚未验证代表性评分准确率。
+
+Provenance is quiz-level. Protected review and start paths are separate; representative grading accuracy remains unevaluated.
+
+[源码图解](ARCHITECTURE.md#technical-diagrams--技术图解)
